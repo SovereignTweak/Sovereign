@@ -1,0 +1,22 @@
+# Theos build output
+.theos/
+packages/
+*.deb
+*.dylib
+
+# Never commit app binaries. The decrypted IPA is TikTok's, it is ~420 MB, and
+# the build needs it supplied locally anyway.
+*.ipa
+Payload/
+
+# Regenerated in ~3 seconds by re/objcdump.py from the decrypted IPA, so there
+# is no reason to carry ByteDance's extracted class metadata in here.
+re/classdump-*.txt.gz
+re/*.txt
+
+.vscode/
+.DS_Store
+tests/.obj/
+.cyan/
+TikTok-Sovereign.ipa
+__pycache__/

@@ -1,0 +1,120 @@
+# Everything it does
+
+[Ads](#ads) · [Offline](#offline) · [Knowing when to stop](#knowing-when-to-stop) · [Long videos](#long-videos) ·
+[Comments](#comments) · [Your feed, your rules](#your-feed-your-rules) · [Finding things again](#finding-things-again) ·
+[Playing](#playing) · [Saving](#saving) · [Privacy](#privacy) · [Your numbers](#your-numbers) · [Settings](#settings)
+
+Everything lives in one place: the small crown on the feed.
+
+## Ads
+
+- Blocks labeled ads, paid posts TikTok treats like normal videos, videos with a paid label, Shop videos,
+  Shop cards, and captions that read like a sales pitch.
+- Every blocked video comes with the reason, and you can play it anyway.
+- Only For You is filtered, so a Shop video a friend sends you still opens.
+- The crown gets a badge when the video you're watching is selling something. *About this video* shows what
+  TikTok's own data says about it.
+
+## Offline
+
+- **Always ready:** keeps two hours of good videos on your phone and refreshes them on Wi-Fi while you watch.
+  Lose your connection and For You keeps going.
+- **Pack for a flight:** tell it how long, and it packs that much in 720p. The best ones download first, in case
+  you board early.
+
+## Knowing when to stop
+
+Nothing here stops your feed unless you ask it to. The one thing that's on from the start is noticing when you fall
+asleep, and you can turn that off too.
+
+- **Sessions:** pick how many videos or minutes before you start. When they're up, the feed stops. Messages,
+  search and profiles still work.
+- **This is my last one:** lets the video finish, then stops the feed.
+- **Asleep:** notices when you doze off, goes quiet and dark, and offers to take you back the next day.
+- **Just the good ones:** picks ten out of about a hundred, then stops.
+- **Chapters:** groups videos by topic, with a page in between where you can stop.
+- **A feed that fades:** the color drains out a little with each video, or water rises in it, or the video
+  shrinks to a picture on a wall.
+- **Follow the weather:** ten videos become six when it's nice out and fourteen when it rains.
+- **Take a breath:** asks once when you keep coming back.
+- **Messages only:** turns off the feed and leaves the rest of TikTok alone.
+- **Bedtime:** the screen and sound can fade, and there's a nightly cutoff.
+- When the feed stops, the card has one small, kind idea: a glass of water, a song, how much daylight is
+  left. You can add your own.
+
+## Long videos
+
+- **Get to the point:** reads the captions, tells you what it comes down to, quotes it and jumps there.
+- **Read along:** tap a line to jump to it, or turn a recipe into a note.
+- **Part 2:** finds the next part of a series.
+- **Translate:** comments, captions and speech from about 25 languages.
+
+*Get to the point* and *Translate* run on your iPhone. Nothing gets sent anywhere. *Get to the point* needs iOS
+26 and Apple Intelligence.
+
+## Comments
+
+- When several of the first comments call a video AI, staged, stolen or wrong, a line on the video says so.
+- The menu sums up the comments in one sentence and shows you the one worth reading.
+
+## Your feed, your rules
+
+- **Less like this:** mute a creator, sound, hashtag, word or "videos like this one" for a day, a week or forever.
+- Mute words people say, not only words they type.
+- Filter by a video's age or caption language.
+- Quiet hours with their own rules.
+- Just the new posts from people you pick.
+
+## Finding things again
+
+- **History:** a private, searchable record of what you watched and what was blocked. Find a video by a word
+  someone said in it.
+- Go back to a video after the feed refreshes.
+- **Watch later** and **Remind me**, only on your phone.
+
+## Playing
+
+- Scrub, step by frame, loop, set a sleep timer, and remember a speed for each creator.
+- Move on by itself at the end of a video, or after it has played three times.
+- **Listen:** plays videos that are mostly talking, one after another.
+- Next and previous with your headphones, the lock screen or your voice.
+
+## Saving
+
+- Video, photos, sound, links and the caption, from the arrow on a video.
+- *Save in HD* gets the file from tikwm.com, which learns the video's ID.
+
+## Privacy
+
+- **Private preset:** read messages, watch stories, visit profiles and type without anyone being told, and
+  appear offline.
+- **No accidents:** if one tap would send a video, repost it or post an emoji, Sovereign checks first. When TikTok
+  quietly undoes a follow, it tells you.
+- **What TikTok thinks of you:** its topics, reasons and guesses, next to what you actually did. Plus a live view of
+  what it logs and which experiments it runs on you.
+- History and stats stay on your phone and out of its backups. Media in messages is never recorded.
+- **Who it talks to:** TikTok, and two others only if you use them. tikwm.com for *Save in HD*, and
+  [Open-Meteo](https://open-meteo.com) for *Follow the weather* once you pick a city. Open-Meteo sees that city's rough
+  coordinates and your IP address, about every three hours. Without a city, it goes by daylight and asks nobody.
+
+## Your numbers
+
+- **Stats:** your time, how much of the feed was selling something, creators, hashtags and hours.
+- **How far you've scrolled:** the distance your thumb has traveled, next to a giraffe, the Eiffel Tower and the
+  Moon. Also how long your videos would be as real movie film, from city to city.
+
+## Settings
+
+Tap the crown, or the first row of TikTok's own settings.
+
+- What was blocked today, and why.
+- Nine basics, which is all most people need, and about 100 more switches for clutter, comments, the camera and
+  region.
+- **Presets:** Recommended, Just the ads, Calm, Private, and Everything on. You see every change first, and you can undo it.
+- Search across every switch. If you're coming from BHTikTok++, the old names work too.
+- Backup and restore in one file, and a way to start over.
+- **Health:** checks everything Sovereign relies on in your copy of TikTok and tells you in plain English what can't work.
+- One switch that turns all of Sovereign off without losing a setting.
+
+Out of the box, ads, Shop, LIVE in For You, repeats and account suggestions are gone, and nothing makes you stop unless
+you ask for it. Updates never change your settings.
