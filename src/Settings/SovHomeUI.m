@@ -1,3 +1,4 @@
+#import "../SovereignNews.h"
 #import "../SovereignRegion.h"
 #import "../SovereignWelcome.h"
 #import "SovHomeUI.h"
@@ -794,20 +795,38 @@ UITableViewCell *sovTodayCard(SovHomeToday *today) {
 
 #pragma mark - About
 
-@implementation SovHomeAboutScreen
+@implementation SovHomeAboutScreen { NSString *_said; }
 - (instancetype)init {
     self = [super init];
     self.title = @"About";
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     return self;
 }
+// What there is, or a way to look.
+- (NSDictionary *)p_news {
+    SovereignNews *n = SovereignNews.shared;
+    if (n.newer) return @{@"title": [NSString stringWithFormat:@"Sovereign %@ is out", n.newer], @"detail": n.line ?: @"Get it on GitHub.", @"glyph": @"arrow.down.circle.fill", @"color": UIColor.systemBlueColor,
+        @"action": ^(UIViewController *_) { [n open]; }};
+    __weak typeof(self) me = self;
+    NSString *when = n.asked ? [NSDateFormatter localizedStringFromDate:n.asked dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle] : nil;
+    return @{@"title": @"Look for a new version", @"detail": _said ?: (when ? [NSString stringWithFormat:@"You have the newest one. Last checked %@.", when] : @"Asks GitHub."), @"glyph": @"arrow.clockwise", @"color": UIColor.systemBlueColor, @"style": @"plain",
+        @"action": ^(UIViewController *_) {
+            [n look:^(BOOL answered) {
+                typeof(self) us = me;
+                if (!us) return;
+                us->_said = answered ? nil : @"Couldn\u2019t reach GitHub. Are you online?";
+                [us rebuild];
+            }];
+        }};
+}
 - (NSArray *)build {
     void (^(^web)(NSString *))(UIViewController *) = ^(NSString *link) {
         return ^(UIViewController *_) { [UIApplication.sharedApplication openURL:[NSURL URLWithString:link] options:@{} completionHandler:nil]; };
     };
     return @[
-        @{@"rows": @[@{@"title": @"Sovereign 1.0", @"detail": [NSString stringWithFormat:@"Your feed, your data, your time. Made for TikTok %@.", SovBuiltFor], @"glyph": @"crown.fill"}],
+        @{@"rows": @[@{@"title": [@"Sovereign " stringByAppendingString:SovVersion], @"detail": [NSString stringWithFormat:@"Your feed, your data, your time. Made for TikTok %@.", SovBuiltFor], @"glyph": @"crown.fill"}],
           @"footer": @"Everything Sovereign learns stays on your phone."},
+        @{@"title": @"New versions", @"rows": @[[self p_news], [SovHomeCatalog rowForKey:@"sov_news"] ?: @{}]},
         @{@"rows": @[@{@"title": @"Show the welcome again", @"detail": @"Three short cards over the feed.", @"glyph": @"hand.wave.fill", @"color": UIColor.systemYellowColor, @"was": @"onboarding intro tutorial first run", @"action": ^(UIViewController *from) { [SovereignWelcome showFrom:from]; }}]},
         @{@"title": @"Thanks", @"rows": @[
             @{@"title": @"BHTikTok++ by Raul Saeed", @"detail": @"Sovereign started from it. It\u2019s all been rewritten since.", @"glyph": @"link", @"tint": UIColor.systemBlueColor,

@@ -130,7 +130,7 @@ static void sovCopy(NSString *text, NSString *otherwise) {
         }
     } else {
         [save addObject:item(@"Save video", @"film", ^{ sovFetch(one(video), @"mp4", name, @"Couldn\u2019t save this video."); })];
-        // One of two things in Sovereign that ask someone other than TikTok (the other is SovereignWeather): tikwm.com
+        // One of three things in Sovereign that ask someone other than TikTok (with SovereignWeather and SovereignNews): tikwm.com
         // is told the video's number.
         NSURL *better = sovIsVideo(model) ? [NSURL URLWithString:[NSString stringWithFormat:@"https://tikwm.com/video/media/hdplay/%@.mp4", itemID]] : nil;
         UIAction *hd = item(@"Save in HD", @"film.stack", ^{ sovFetch(one(better), @"mp4", name, @"Couldn\u2019t save this video."); });

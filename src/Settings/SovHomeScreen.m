@@ -1,3 +1,4 @@
+#import "../SovereignNews.h"
 #import "SovHomeScreen.h"
 #import "SovHomeHealth.h"
 #import "SovHomeToday.h"
@@ -56,6 +57,16 @@
     }
 
     NSMutableArray *attention = [NSMutableArray array];
+    SovereignNews *news = SovereignNews.shared;
+    SovAnnouncement *note = [SovereignNews on] ? news.announcement : nil;
+    if (note) {
+        [attention addObject:@{@"title": note.title, @"detail": note.text ?: @"", @"glyph": @"megaphone.fill", @"color": UIColor.systemBlueColor,
+            @"action": ^(UIViewController *from) { [news read:note from:from]; [me rebuild]; }}];
+    }
+    if ([SovereignNews on] && news.newer) {
+        [attention addObject:@{@"title": [NSString stringWithFormat:@"Sovereign %@ is out", news.newer], @"detail": news.line ?: @"Get it on GitHub.",
+            @"glyph": @"arrow.down.circle.fill", @"color": UIColor.systemBlueColor, @"action": ^(UIViewController *_) { [news open]; }}];
+    }
     NSInteger fights = [SovHomeCatalog conflicts].count;
     if (fights) {
         [attention addObject:@{@"title": @"Settings that conflict", @"detail": fights == 1 ? @"One pair. Choose which to keep." : [NSString stringWithFormat:@"%ld pairs. Choose which to keep.", (long)fights],

@@ -1,3 +1,4 @@
+#import "SovereignNews.h"
 #import "SovereignPack.h"
 #import "SovereignLens.h"
 #import "SovereignCopies.h"
@@ -576,6 +577,14 @@ static BOOL sovCanOpenMenus(void) {
     self.badge.image = [UIImage systemImageNamed:boosted ? @"flame.fill" : @"dollarsign" withConfiguration:size];
     self.badge.backgroundColor = boosted ? UIColor.systemPinkColor : UIColor.systemOrangeColor;
 }
+// A newer Sovereign or an announcement, on videos that have nothing to say themselves.
+- (void)setNews:(SovereignNews *)news {
+    if (!news.unseen || !self.badge.hidden) return;
+    self.badge.hidden = NO;
+    self.badge.image = [UIImage systemImageNamed:news.announcement ? @"exclamationmark" : @"arrow.down" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:8 weight:UIImageSymbolWeightBold]];
+    self.badge.backgroundColor = UIColor.systemBlueColor;
+    self.accessibilityValue = news.announcement.title ?: @"A new version is out";
+}
 // Where the menu can be opened from code, this view keeps the touches, so that a
 // press can start a drag instead of opening the menu.
 - (UIView *)hitTest:(CGPoint)p withEvent:(UIEvent *)e {
@@ -617,6 +626,7 @@ static BOOL sovCanOpenMenus(void) {
     [ud addObserver:self forKeyPath:kGuess options:0 context:NULL];
 
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(refresh) name:SovGuardChangedNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(refresh) name:SovNewsNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(sessionCovered) name:SovSessionCoverNotification object:nil];
 
     [SovereignHub addAction:@"About this video" symbol:@"info.circle" order:10 visible:nil handler:^(id model, UIViewController *from) {
@@ -625,11 +635,13 @@ static BOOL sovCanOpenMenus(void) {
     [SovereignHub addAction:@"Settings" symbol:@"gearshape" order:90 visible:nil handler:^(id model, UIViewController *from) {
         [from presentViewController:sovNav([SovHomeScreen new]) animated:YES completion:nil];
     }];
+    [ud addObserver:self forKeyPath:@"sov_news" options:0 context:NULL];
     [SovereignRegistry addSection:@"Sovereign button" rows:@[
         @{@"key": kHub, @"title": @"Show the button on For You",
           @"detail": @"Opens the Sovereign menu. Drag it to either edge."},
         @{@"key": kBadge, @"title": @"Mark videos that sell something", @"detail": @"A small badge on the button."},
         @{@"key": kGuess, @"title": @"Show how long TikTok expects you to stay", @"detail": @"Under the button. The rest is in About this video."},
+        SovereignNews.rows[0],
         @{@"title": @"Put the button back", @"detail": @"If you lost it, or don't like where it is.", @"style": @"plain",
           @"action": ^(UIViewController *from) {
               [[SovereignLens shared] resetPosition];
@@ -689,6 +701,7 @@ static BOOL sovCanOpenMenus(void) {
 
     SovereignVerdict *v = [SovereignManager on:kBadge] ? [SovereignVerdict verdictForModel:[self model]] : nil;
     [self.hub setSignals:v.signals headline:v.headline];
+    [self.hub setNews:SovereignNews.shared];
     self.hub.guess.text = [SovereignPack.shared left] ?: [SovereignManager on:kGuess] ? [SovereignReceipts shortGuessForModel:[self model]] : nil;
     if (self.hub.guess.text) self.hub.accessibilityValue = [NSString stringWithFormat:@"%@TikTok expects you to stay %@", self.hub.accessibilityValue ? [self.hub.accessibilityValue stringByAppendingString:@". "] : @"", self.hub.guess.text];
 }
@@ -804,7 +817,26 @@ static NSArray<NSArray *> *sovMenuGroups(void) {   // title, symbol, order, what
     for (NSArray *x in all) [[x[0] integerValue] < 40 ? video : screens addObject:x[1]];
     SovereignVerdict *v = [SovereignVerdict verdictForModel:model];
     UIMenu *(^group)(NSArray *) = ^(NSArray *items) { return [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:items]; };
-    return [UIMenu menuWithTitle:v.signals ? v.headline : @"" children:@[group(video), group(screens)]];
+    NSMutableArray *parts = [@[group(video), group(screens)] mutableCopy];
+    NSArray *news = [self p_news];
+    if (news.count) [parts insertObject:group(news) atIndex:SovereignNews.shared.unseen ? 0 : parts.count];      // on top the first time, then out of the way
+    return [UIMenu menuWithTitle:v.signals ? v.headline : @"" children:parts];
+}
+
+- (NSArray<UIMenuElement *> *)p_news {
+    SovereignNews *n = SovereignNews.shared;
+    NSMutableArray *all = [NSMutableArray array];
+    if (![SovereignNews on]) return all;
+    void (^add)(NSString *, NSString *, NSString *, dispatch_block_t) = ^(NSString *title, NSString *more, NSString *symbol, dispatch_block_t tapped) {
+        UIAction *a = [UIAction actionWithTitle:title image:[UIImage systemImageNamed:symbol] identifier:nil handler:^(UIAction *x) { tapped(); }];
+        a.subtitle = more;
+        [all addObject:a];
+    };
+    SovAnnouncement *a = n.announcement;
+    __weak SovereignLens *me = self;
+    if (a) add(a.title, a.text.length > 90 ? @"Tap to read it." : a.text, @"megaphone", ^{ UIViewController *from = [me presenter]; if (from) [n read:a from:from]; });
+    if (n.newer) add([NSString stringWithFormat:@"Sovereign %@ is out", n.newer], n.line ?: @"Get it on GitHub.", @"arrow.down.circle", ^{ [n open]; });
+    return all;
 }
 
 - (void)openMenu {
@@ -819,6 +851,7 @@ static NSArray<NSArray *> *sovMenuGroups(void) {   // title, symbol, order, what
     h.onActivate = ^{ [me openMenu]; };
     h.button.onMenu = ^(BOOL open) {
         me.menuUp = open;
+        if (!open) [SovereignNews.shared seen];
         [me wake];
     };
     // Before iOS 17.4 the button opens its own menu, filled in as it opens.

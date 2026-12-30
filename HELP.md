@@ -16,6 +16,9 @@ use `python3 inject.py` in there.
 **What's `SovereignMind.dylib`?** It talks to the AI model and the translator on your iPhone. Without it, *Get to the
 point*, the one-sentence summary of the comments and *Translate* don't show up. Everything else works.
 
+**How do I update?** Download the new `.ipa` and install it over the old one, the same way as the first time. Your
+settings stay, and you should still be logged in. In LiveContainer, choose to replace the app you have.
+
 **It stopped opening after a week.** With a free Apple account, apps have to be refreshed every 7 days. SideStore does
 that. Before a flight, Sovereign reminds you.
 

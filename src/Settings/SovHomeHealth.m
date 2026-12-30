@@ -1,3 +1,4 @@
+#import "../SovereignNews.h"
 #import "SovHomeHealth.h"
 #import "SovHomeCatalog.h"
 #import "../SovereignInspector.h"
@@ -122,7 +123,7 @@ static NSString *purpose(NSString *file, NSString *cls, NSString *sel) {
 }
 
 - (NSString *)report {
-    NSMutableString *s = [NSMutableString stringWithFormat:@"Sovereign 1.0, made for TikTok %@, running in %@\n%@\n", SovBuiltFor, self.version.length ? self.version : @"?", [self verdict]];
+    NSMutableString *s = [NSMutableString stringWithFormat:@"Sovereign %@, made for TikTok %@, running in %@\n%@\n", SovVersion, SovBuiltFor, self.version.length ? self.version : @"?", [self verdict]];
     for (SovHealthItem *i in self.broken) {
         [s appendFormat:@"\n%@: %ld of %ld\n", i.title, (long)i.found, (long)i.total];
         for (NSString *m in i.missing) [s appendFormat:@"  missing %@\n", m];

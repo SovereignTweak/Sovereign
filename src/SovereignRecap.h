@@ -13,11 +13,15 @@
 @property (nonatomic, readonly) double worth;                // 0: it only went by
 @end
 
+@interface SovRecapStrip : UIStackView
+@property (nonatomic) BOOL small;                            // for a card that is short of room
+@end
+
 @interface SovereignRecap : NSObject
 + (instancetype)shared;
 + (void)install;
 + (BOOL)on;
 - (NSArray<SovStay *> *)best:(NSUInteger)most;               // the best first; also the one on screen
-- (UIView *)strip;                                           // nil when fewer than two stayed
+- (SovRecapStrip *)strip;                                    // nil when fewer than two stayed
 @property (nonatomic, copy) NSDate *(^clock)(void);          // replaced in tests
 @end

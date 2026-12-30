@@ -92,6 +92,15 @@ SCREEN(SovWowNight) {
     [[SovereignSession shared] rest:[[SovSessionEndCard alloc] initWithState:s cutoff:nil reopens:nil]];
     return nil;
 } @end
+// Everything that can be on it at once.
+SCREEN(SovWowFull) {
+    sovFront(); [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"sov_journal_later"];
+    SovSessionState *s = [SovSessionState new];
+    [s start:SovPlanVideos videos:30 minutes:0]; for (int i = 0; i < 30; i++) [s count:@(i).stringValue commercial:NO tags:nil];
+    s.seconds = 640; s.blocked = 22; s.extensions = 1; s.ended = SovEndExtra;
+    [[SovereignSession shared] rest:[[SovSessionEndCard alloc] initWithState:s cutoff:nil reopens:nil]];
+    return nil;
+} @end
 SCREEN(SovWowPill) {
     sovFront();
     SovListenPill *pill = [SovListenPill buttonWithType:UIButtonTypeCustom];

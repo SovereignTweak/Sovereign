@@ -3,6 +3,9 @@
 //   SovLensQuiet  SovLensBright  SovLensMenu
 //   SovAboutBoosted  SovAboutPaid  SovAboutClean  SovAboutNoVideo  SovAboutFull  SovAboutBigText
 #import "../src/SovereignLens.h"
+#import "../src/SovereignNews.h"
+#import "../src/Settings/SovHomeUI.h"
+#import "../src/Settings/SovHomeScreen.h"
 #import "../src/SovereignManager.h"
 #import <objc/message.h>
 
@@ -123,4 +126,48 @@ static void after(double s, dispatch_block_t b) { dispatch_after(dispatch_time(D
     after(0.2, ^{ [[SovereignLens shared] openMenu]; });
     return nil;
 }
+@end
+
+// A newer Sovereign: the badge, the menu, About and the settings.
+static void sovNews(void) {
+    [SovereignNews install];
+    [NSUserDefaults.standardUserDefaults setObject:@{@"latest": @"9.0.2", @"line": @"The end card fits on one screen, and videos save twice as fast.", @"asked": NSDate.date, @"found": NSDate.date} forKey:@"sov_newsState"];
+}
+@interface SovNewsBadge : SovLensBright @end
+@implementation SovNewsBadge
++ (void)sovPrepare { [super sovPrepare]; sovNews(); }
++ (id)video { return nil; }
+@end
+@interface SovNewsMenu : SovNewsBadge @end
+@implementation SovNewsMenu
++ (UIViewController *)sovPreview { [super sovPreview]; after(0.2, ^{ [[SovereignLens shared] openMenu]; }); return nil; }
+@end
+@interface SovNewsAbout : NSObject @end
+@implementation SovNewsAbout
++ (void)sovPrepare { sovInstallModules(); sovNews(); }
++ (UIViewController *)sovPreview { return [[UINavigationController alloc] initWithRootViewController:[SovHomeAboutScreen new]]; }
+@end
+@interface SovNewsNone : SovNewsAbout @end
+@implementation SovNewsNone
++ (void)sovPrepare { [super sovPrepare]; [NSUserDefaults.standardUserDefaults setObject:@{@"latest": SovVersion, @"asked": NSDate.date} forKey:@"sov_newsState"]; }
+@end
+static void sovTold(void) {
+    NSDateFormatter *f = [NSDateFormatter new]; f.dateFormat = @"yyyy-MM-dd";
+    [NSUserDefaults.standardUserDefaults setObject:@{@"told": @[@{@"id": @"a", @"title": @"Don\u2019t update TikTok yet", @"text": @"TikTok 49 breaks a few things. A fix is on the way.", @"until": [f stringFromDate:[NSDate dateWithTimeIntervalSinceNow:86400 * 5]], @"link": @"https://github.com/SovereignTweak/Sovereign/issues/1"}]} forKey:@"sov_newsState"];
+}
+@interface SovNewsTold : SovNewsMenu @end
+@implementation SovNewsTold
++ (void)sovPrepare { [super sovPrepare]; sovTold(); }
+@end
+@interface SovNewsToldBadge : SovNewsBadge @end
+@implementation SovNewsToldBadge
++ (void)sovPrepare { [super sovPrepare]; sovTold(); }
+@end
+@interface SovNewsRead : SovNewsToldBadge @end
+@implementation SovNewsRead
++ (UIViewController *)sovPreview { [super sovPreview]; after(0.2, ^{ [SovereignNews.shared read:SovereignNews.shared.announcement from:sovFeed()]; }); return nil; }
+@end
+@interface SovNewsHome : SovNewsAbout @end
+@implementation SovNewsHome
++ (UIViewController *)sovPreview { return [[UINavigationController alloc] initWithRootViewController:[SovHomeScreen new]]; }
 @end

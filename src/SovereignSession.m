@@ -343,7 +343,7 @@ static BOOL sovAskYesNo(id obj, NSString *name) {
 
 + (void)install {
     [ud() registerDefaults:@{kAsk: @NO, kNoLine: @NO, kNight: @NO, kAhead: @YES, kLast: @0,
-                             kVideos: @10, kMinutes: @15, kCutoff: @(23 * 60), kTonight: @0}];
+                             kVideos: @30, kMinutes: @15, kCutoff: @(23 * 60), kTonight: @0}];
     void (^open)(UIViewController *) = ^(UIViewController *from) { [SovereignSession present:[SovSessionController new] from:from]; };
     [SovereignRegistry addSection:@"Session" rows:@[
         @{@"key": kAsk, @"title": @"Ask how long", @"detail": @"When For You opens, pick how many videos or minutes. Then the feed stops."},
@@ -873,9 +873,14 @@ static UIButton *sovButton(NSString *title, BOOL prominent, dispatch_block_t tap
 
 @interface SovSessionCover () <UIGestureRecognizerDelegate>
 @property (nonatomic, strong) UIPanGestureRecognizer *stop;
+@property (nonatomic, copy) NSArray<dispatch_block_t> *spare;
 @end
 
-@implementation SovSessionCover
+static const CGFloat kBetween = 28;       // the words and the buttons
+@implementation SovSessionCover {
+    UIView *_page;
+    NSLayoutConstraint *_top, *_bottom;
+}
 - (instancetype)initWithFrame:(CGRect)frame {
     if ((self = [super initWithFrame:frame])) {
         // The feed is always dark, whatever the phone is set to, and so is this.
@@ -895,6 +900,66 @@ static UIButton *sovButton(NSString *title, BOOL prominent, dispatch_block_t tap
     return self;
 }
 - (void)stopped {}
+- (void)layWords:(UIStackView *)words buttons:(UIStackView *)buttons lift:(CGFloat)lift spare:(NSArray<dispatch_block_t> *)spare {
+    UIScrollView *scroll = [UIScrollView new];
+    scroll.alwaysBounceVertical = NO;
+    scroll.delaysContentTouches = NO;
+    scroll.scrollsToTop = NO;
+    // The margins below are all there is. With iOS's own on top, a card that was a little too tall scrolled by a hundred points.
+    scroll.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    scroll.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:scroll];
+    UIView *page = [UIView new];
+    page.translatesAutoresizingMaskIntoConstraints = NO;
+    [page addSubview:words];
+    [page addSubview:buttons];
+    [scroll addSubview:page];
+    _page = page;
+    self.spare = spare;
+    UILayoutGuide *c = scroll.contentLayoutGuide, *f = scroll.frameLayoutGuide;
+    NSLayoutConstraint *wide = [words.widthAnchor constraintEqualToAnchor:page.widthAnchor constant:-56];
+    wide.priority = UILayoutPriorityRequired - 1;        // above what a long line would like
+    NSLayoutConstraint *middle = [words.centerYAnchor constraintEqualToAnchor:page.centerYAnchor constant:-lift];
+    middle.priority = UILayoutPriorityDefaultLow;
+    // One screen tall unless the text is too large for that. Without this the
+    // page would grow to keep the words in its middle.
+    NSLayoutConstraint *oneScreen = [page.heightAnchor constraintEqualToAnchor:f.heightAnchor];
+    oneScreen.priority = UILayoutPriorityDefaultLow + 1;
+    _top = [words.topAnchor constraintGreaterThanOrEqualToAnchor:page.topAnchor];
+    _bottom = [page.bottomAnchor constraintEqualToAnchor:buttons.bottomAnchor];
+    [NSLayoutConstraint activateConstraints:@[
+        [scroll.topAnchor constraintEqualToAnchor:self.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
+        [scroll.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+        [page.topAnchor constraintEqualToAnchor:c.topAnchor], [page.bottomAnchor constraintEqualToAnchor:c.bottomAnchor],
+        [page.leadingAnchor constraintEqualToAnchor:c.leadingAnchor], [page.trailingAnchor constraintEqualToAnchor:c.trailingAnchor],
+        [page.widthAnchor constraintEqualToAnchor:f.widthAnchor], [page.heightAnchor constraintGreaterThanOrEqualToAnchor:f.heightAnchor],
+        wide, middle, oneScreen, [words.widthAnchor constraintLessThanOrEqualToConstant:380], [words.centerXAnchor constraintEqualToAnchor:page.centerXAnchor],
+        _top, _bottom, [buttons.topAnchor constraintGreaterThanOrEqualToAnchor:words.bottomAnchor constant:kBetween],
+        [buttons.widthAnchor constraintEqualToAnchor:words.widthAnchor], [buttons.centerXAnchor constraintEqualToAnchor:page.centerXAnchor],
+    ]];
+    [self p_fit];
+}
+// The window's, because what a view gets depends on what TikTok put around it.
+- (UIEdgeInsets)p_safe { return self.window.safeAreaInsets; }
+// Clear of TikTok's tabs, which lie on top at both ends, and on one screen.
+- (void)p_fit {
+    if (!_page) return;
+    UIEdgeInsets safe = [self p_safe];
+    _top.constant = safe.top + 58;
+    _bottom.constant = safe.bottom + 70;
+    CGSize size = self.bounds.size;
+    if (size.height < 1 || UIContentSizeCategoryIsAccessibilityCategory(self.traitCollection.preferredContentSizeCategory)) return;       // very large text scrolls
+    CGSize wide = CGSizeMake(MIN(size.width - 56, 380), UILayoutFittingCompressedSize.height);
+    CGFloat (^tall)(UIView *) = ^CGFloat(UIView *v) { return [v systemLayoutSizeFittingSize:wide withHorizontalFittingPriority:UILayoutPriorityRequired verticalFittingPriority:UILayoutPriorityFittingSizeLevel].height; };
+    CGFloat room = size.height - _top.constant - kBetween - tall(_page.subviews[1]) - _bottom.constant;
+    while (self.spare.count && tall(_page.subviews[0]) > room + 0.5) {
+        dispatch_block_t less = self.spare.firstObject;
+        self.spare = [self.spare subarrayWithRange:NSMakeRange(1, self.spare.count - 1)];
+        less();
+    }
+}
+- (void)layoutSubviews { [self p_fit]; [super layoutSubviews]; }
+- (void)didMoveToWindow { [super didMoveToWindow]; [self setNeedsLayout]; }
 - (BOOL)isOutside:(UIGestureRecognizer *)other { return other.view && ![other.view isDescendantOfView:self]; }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)g shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)other {
     return g == self.stop && [other isKindOfClass:[UIPanGestureRecognizer class]] && [self isOutside:other];
@@ -1069,6 +1134,7 @@ static UIButton *sovButton(NSString *title, BOOL prominent, dispatch_block_t tap
     UIView *_numbers;
     UIButton *_done, *_week;
     UIImageView *_symbol;
+    NSArray<dispatch_block_t> *_spareAtRest;
 }
 
 static UIView *sovNumber(NSString *value, NSString *caption) {
@@ -1089,18 +1155,12 @@ static UIView *sovNumber(NSString *value, NSString *caption) {
     __weak SovSessionEndCard *weakSelf = self;
 
     UIVisualEffectView *back = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThickMaterialDark]];
-    UIScrollView *scroll = [UIScrollView new];
-    scroll.alwaysBounceVertical = NO;
-    scroll.delaysContentTouches = NO;
-    scroll.scrollsToTop = NO;
-    for (UIView *v in @[back, scroll]) {
-        v.translatesAutoresizingMaskIntoConstraints = NO;
-        [self addSubview:v];
-        [NSLayoutConstraint activateConstraints:@[
-            [v.topAnchor constraintEqualToAnchor:self.topAnchor], [v.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
-            [v.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [v.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
-        ]];
-    }
+    back.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:back];
+    [NSLayoutConstraint activateConstraints:@[
+        [back.topAnchor constraintEqualToAnchor:self.topAnchor], [back.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
+        [back.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [back.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+    ]];
 
     BOOL night = state.ended == SovEndNight;
     _symbol = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:night ? @"moon.stars" : @"checkmark.circle"
@@ -1117,12 +1177,13 @@ static UIView *sovNumber(NSString *value, NSString *caption) {
     _line = sovLabel([state madeOf] ?: (night ? @"You asked For You to stop around now." : @""), UIFontTextStyleBody, 0, UIColor.secondaryLabelColor);
     UIStackView *words = sovStack(@[_symbol, _title, _numbers, _line, self.ahead], UILayoutConstraintAxisVertical, 14);
     SovAfterLine *after = [SovAfterLine line];
-    if (after) { [words insertArrangedSubview:after atIndex:4]; [words setCustomSpacing:26 afterView:_line]; self.ahead.hidden = YES; self.ahead.alpha = 0; }
-    UIView *strip = [[SovereignRecap shared] strip];
-    if (strip && after) { [words insertArrangedSubview:strip atIndex:5]; [words setCustomSpacing:26 afterView:after]; }
-    else if (strip) { [words insertArrangedSubview:strip atIndex:4]; self.ahead.hidden = YES; self.ahead.alpha = 0; [words setCustomSpacing:28 afterView:_line]; }        // there is not room for everything
-    [words setCustomSpacing:28 afterView:_title];
-    [words setCustomSpacing:24 afterView:_numbers];
+    if (after) { [words insertArrangedSubview:after atIndex:4]; self.ahead.hidden = YES; self.ahead.alpha = 0; }
+    SovRecapStrip *strip = [[SovereignRecap shared] strip];
+    if (strip) { [words insertArrangedSubview:strip atIndex:after ? 5 : 4]; self.ahead.hidden = YES; self.ahead.alpha = 0; _symbol.hidden = YES; }        // there is not room for everything
+    [words setCustomSpacing:22 afterView:_title];
+    [words setCustomSpacing:16 afterView:_numbers];
+    if (after || strip) [words setCustomSpacing:22 afterView:_line];
+    if (after) [words setCustomSpacing:22 afterView:after];
 
     _done = sovButton(@"Done", YES, ^{ if (weakSelf.onDone) weakSelf.onDone(); });
     SovSessionHold *hold = [[SovSessionHold alloc] initWithTitle:@"Hold for five more minutes" seconds:state.holdForExtension];
@@ -1138,31 +1199,11 @@ static UIView *sovNumber(NSString *value, NSString *caption) {
     _week.hidden = YES;
     UIStackView *buttons = sovStack(@[_done, hold, _hint, _week], UILayoutConstraintAxisVertical, 12);
 
-    UIView *page = [UIView new];
-    page.translatesAutoresizingMaskIntoConstraints = NO;
-    [page addSubview:words];
-    [page addSubview:buttons];
-    [scroll addSubview:page];
-    UILayoutGuide *c = scroll.contentLayoutGuide, *f = scroll.frameLayoutGuide;
-    NSLayoutConstraint *wide = [words.widthAnchor constraintEqualToAnchor:page.widthAnchor constant:-56];
-    wide.priority = UILayoutPriorityDefaultHigh;
-    NSLayoutConstraint *middle = [words.centerYAnchor constraintEqualToAnchor:page.centerYAnchor constant:-70];
-    middle.priority = UILayoutPriorityDefaultLow;
-    // One screen tall unless the text is too large for that. Without this the
-    // page would grow to keep the words in its middle.
-    NSLayoutConstraint *oneScreen = [page.heightAnchor constraintEqualToAnchor:f.heightAnchor];
-    oneScreen.priority = UILayoutPriorityDefaultLow + 1;
-    [NSLayoutConstraint activateConstraints:@[
-        [page.topAnchor constraintEqualToAnchor:c.topAnchor], [page.bottomAnchor constraintEqualToAnchor:c.bottomAnchor],
-        [page.leadingAnchor constraintEqualToAnchor:c.leadingAnchor], [page.trailingAnchor constraintEqualToAnchor:c.trailingAnchor],
-        [page.widthAnchor constraintEqualToAnchor:f.widthAnchor], [page.heightAnchor constraintGreaterThanOrEqualToAnchor:f.heightAnchor],
-        wide, middle, oneScreen, [words.widthAnchor constraintLessThanOrEqualToConstant:380], [words.centerXAnchor constraintEqualToAnchor:page.centerXAnchor],
-        // Clear of TikTok's tabs, which lie on top at both ends.
-        [words.topAnchor constraintGreaterThanOrEqualToAnchor:page.topAnchor constant:120],
-        [buttons.topAnchor constraintGreaterThanOrEqualToAnchor:words.bottomAnchor constant:32],
-        [buttons.bottomAnchor constraintEqualToAnchor:page.bottomAnchor constant:-112],
-        [buttons.widthAnchor constraintEqualToAnchor:words.widthAnchor], [buttons.centerXAnchor constraintEqualToAnchor:page.centerXAnchor],
-    ]];
+    UILabel *line = _line;
+    UIImageView *symbol = _symbol;
+    dispatch_block_t plain = ^{ symbol.hidden = YES; }, small = ^{ strip.small = YES; }, fewer = ^{ line.hidden = YES; }, alone = ^{ after.hidden = YES; }, bare = ^{ strip.hidden = YES; };
+    [self layWords:words buttons:buttons lift:70 spare:@[plain, small, fewer, alone, bare]];
+    _spareAtRest = @[plain, small, bare, alone];
     if (state.rested) [self rest];
     return self;
 }
@@ -1178,9 +1219,12 @@ static UIView *sovNumber(NSString *value, NSString *caption) {
     _line.text = _state.ended == SovEndNight
         ? [NSString stringWithFormat:@"For You comes back at %@. Messages, search and your profile still work.", _reopens]
         : @"For You comes back after a half hour away. Messages, search and your profile still work.";
+    _symbol.hidden = _line.hidden = NO;       // there is room again without the numbers and the button
+    self.spare = _spareAtRest;
     _numbers.hidden = YES;
     self.ahead.hidden = YES;
     _done.hidden = YES;
+    [self setNeedsLayout];
     UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, _title);
 }
 @end

@@ -73,8 +73,12 @@ Then install the `TikTok-Sovereign.ipa` it makes. [Need help?](HELP.md)
 **Will I get banned?** Nobody can promise you won't. TikTok can tell that the app has been changed. If
 losing your account would ruin your week, don't use any tweak.
 
-**What does it send out?** Nothing to me. It talks to TikTok, plus two others only if you use them:
-tikwm.com for *Save in HD*, and Open-Meteo if you pick a city for the weather option.
+**How do I get updates?** The crown gets a blue badge when there's a new version. Download it and install it over
+the old one. Your settings stay.
+
+**What does it send out?** Nothing to me. It talks to TikTok, and once a day it asks GitHub if there's a new version
+or an announcement. You can turn that off. Two others only if you use them: tikwm.com for *Save in HD*, and Open-Meteo if you pick a city
+for the weather option.
 
 **Will it nag me to stop scrolling?** No. Limits are off until you turn them on.
 

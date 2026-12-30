@@ -368,8 +368,8 @@ int main(void) { @autoreleasepool {
     [ud setBool:NO forKey:@"sov_journal_remind"]; check(![k p_ripe].count, @"switched off, nothing comes up"); [ud setBool:YES forKey:@"sov_journal_remind"];
     // While TikTok is open its own clock does it.
     k.clock = ^{ return [NSDate date]; };
-    [k remind:kept(508) at:[NSDate dateWithTimeIntervalSinceNow:3600] from:feed];
-    check(k.next.valid && fabs(k.next.fireDate.timeIntervalSinceNow - 3599) < 2, @"the next one is on the clock");
+    [k remind:kept(508) at:[NSDate dateWithTimeIntervalSinceNow:30] from:feed];          // before any of the dates above, whatever today is
+    check(k.next.valid && fabs(k.next.fireDate.timeIntervalSinceNow - 29) < 2, @"the next one is on the clock");
     k.clock = ^{ return now; };
 
     // --- the menu, the settings, the screens ---------------------------------------------------------------------

@@ -18,6 +18,17 @@ static NSString *const kRecap = @"sov_calm_recap";
 }
 @end
 
+@interface SovRecapStrip ()
+@property (nonatomic, strong) UIStackView *row;
+@end
+@implementation SovRecapStrip { NSLayoutConstraint *_height; }
+- (void)setSmall:(BOOL)small {
+    _small = small;
+    if (!_height) { _height = [self.row.heightAnchor constraintEqualToConstant:0]; _height.active = YES; }
+    _height.constant = small ? 92 : 128;
+}
+@end
+
 @implementation SovereignRecap {
     NSMutableArray<SovStay *> *_stays;
     SovStay *_now;
@@ -103,7 +114,7 @@ static NSString *const kRecap = @"sov_calm_recap";
 
 #pragma mark - On the card
 
-- (UIView *)strip {
+- (SovRecapStrip *)strip {
     if (![SovereignRecap on] || UIContentSizeCategoryIsAccessibilityCategory(UIScreen.mainScreen.traitCollection.preferredContentSizeCategory)) return nil;
     NSArray<SovStay *> *best = [self best:3];
     if (best.count < 2) return nil;
@@ -138,11 +149,13 @@ static NSString *const kRecap = @"sov_calm_recap";
     }]];
     keep.hidden = ![SovereignManager on:@"sov_journal_later"];
 
-    UIStackView *all = [[UIStackView alloc] initWithArrangedSubviews:@[title, row, keep]];
+    SovRecapStrip *all = [[SovRecapStrip alloc] initWithArrangedSubviews:@[title, row, keep]];
+    all.row = row;
     all.axis = UILayoutConstraintAxisVertical;
     all.alignment = UIStackViewAlignmentCenter;
     all.spacing = 12;
     [all setCustomSpacing:4 afterView:row];
+    all.small = NO;
     return all;
 }
 
@@ -166,7 +179,7 @@ static NSString *const kRecap = @"sov_calm_recap";
     who.shadowOffset = CGSizeMake(0, 1);
     for (UIView *v in @[picture, who]) { v.userInteractionEnabled = NO; v.translatesAutoresizingMaskIntoConstraints = NO; [b addSubview:v]; }
     [NSLayoutConstraint activateConstraints:@[
-        [b.widthAnchor constraintEqualToConstant:96], [b.heightAnchor constraintEqualToConstant:128],
+        [b.widthAnchor constraintEqualToAnchor:b.heightAnchor multiplier:0.75],
         [picture.topAnchor constraintEqualToAnchor:b.topAnchor], [picture.bottomAnchor constraintEqualToAnchor:b.bottomAnchor],
         [picture.leadingAnchor constraintEqualToAnchor:b.leadingAnchor], [picture.trailingAnchor constraintEqualToAnchor:b.trailingAnchor],
         [who.leadingAnchor constraintEqualToAnchor:b.leadingAnchor constant:8], [who.trailingAnchor constraintLessThanOrEqualToAnchor:b.trailingAnchor constant:-8],

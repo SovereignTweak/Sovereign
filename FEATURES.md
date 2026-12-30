@@ -35,7 +35,7 @@ asleep, and you can turn that off too.
 - **Chapters:** groups videos by topic, with a page in between where you can stop.
 - **A feed that fades:** the color drains out a little with each video, or water rises in it, or the video
   shrinks to a picture on a wall.
-- **Follow the weather:** ten videos become six when it's nice out and fourteen when it rains.
+- **Follow the weather:** 30 videos become 18 when it's nice out and 42 when it rains.
 - **Take a breath:** asks once when you keep coming back.
 - **Messages only:** turns off the feed and leaves the rest of TikTok alone.
 - **Bedtime:** the screen and sound can fade, and there's a nightly cutoff.
@@ -93,7 +93,8 @@ asleep, and you can turn that off too.
 - **What TikTok thinks of you:** its topics, reasons and guesses, next to what you actually did. Plus a live view of
   what it logs and which experiments it runs on you.
 - History and stats stay on your phone and out of its backups. Media in messages is never recorded.
-- **Who it talks to:** TikTok, and two others only if you use them. tikwm.com for *Save in HD*, and
+- **Who it talks to:** TikTok. GitHub, once a day, to see if there's a new version or an announcement: it sees your IP address and nothing
+  about you, and you can turn it off. And two others only if you use them: tikwm.com for *Save in HD*, and
   [Open-Meteo](https://open-meteo.com) for *Follow the weather* once you pick a city. Open-Meteo sees that city's rough
   coordinates and your IP address, about every three hours. Without a city, it goes by daylight and asks nobody.
 
@@ -114,6 +115,8 @@ Tap the crown, or the first row of TikTok's own settings.
 - Search across every switch. If you're coming from BHTikTok++, the old names work too.
 - Backup and restore in one file, and a way to start over.
 - **Health:** checks everything Sovereign relies on in your copy of TikTok and tells you in plain English what can't work.
+- **New versions:** the crown gets a blue badge when there's one, and the menu says what's new. It never installs anything
+  by itself. Same for the rare announcement, like "Don't update TikTok yet." No pop-ups.
 - One switch that turns all of Sovereign off without losing a setting.
 
 Out of the box, ads, Shop, LIVE in For You, repeats and account suggestions are gone, and nothing makes you stop unless

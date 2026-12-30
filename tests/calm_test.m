@@ -180,7 +180,7 @@ static void last(void) {
     back();
 
     // With Session: its own question comes after, never on top.
-    set(@"sov_session", @YES);
+    set(@"sov_session", @YES); set(@"sov_session_videos", @10);
     m = swipe(20); [C lastOne:m]; pass(19.9); [P tick];
     check(resting(SovCalmLast), @"with Session on it rests just the same");
     [S ticked]; [S feedLeft:feed]; [S feedAppeared:feed];

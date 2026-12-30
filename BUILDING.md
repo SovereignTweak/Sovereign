@@ -4,7 +4,7 @@ You need a Mac with Xcode, and [Theos](https://theos.dev) with the iOS 16.5 SDK.
 
 ```sh
 export THEOS=$HOME/theos
-make package FINALPACKAGE=1               # packages/tweak.sovereign_1.0_iphoneos-arm.deb
+make package FINALPACKAGE=1               # packages/tweak.sovereign_1.0.1_iphoneos-arm.deb
 mind/build.sh "$PWD/packages/SovereignMind.dylib"   # needs Xcode 26 or later
 make clean && make package DIAG=1         # the same tweak with the feed recorder on
 ```
@@ -77,6 +77,7 @@ Everything here is in `src/`, except `mind/`.
 | --- | --- |
 | `SovereignCore.*` | What modules share: the verdict on a video, shown and blocked events, the feed filter and its reasons, the button's menu, the settings registry |
 | `SovereignLens.*` | The button on the feed, its menu, and About this video |
+| `SovereignNews.*` | Asks GitHub once a day if there is a newer version, and reads the announcements in `news.json`. The version number is here and in `control` |
 | `SovereignRules.*` | Less like this: mutes, quiet hours, age and language |
 | `SovereignJournal.*` | History and Stats, in SQLite |
 | `SovereignSession.*` | How long, and the end of the feed |

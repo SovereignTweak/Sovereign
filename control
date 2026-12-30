@@ -1,6 +1,6 @@
 Package: tweak.sovereign
 Name: Sovereign
-Version: 1.0
+Version: 1.0.1
 Architecture: iphoneos-arm
 Description: TikTok on your terms. Blocks ads, disguised ads and Shop videos, remembers what you watched, holds your rules and your limits, and says what it did. Every hook checked against TikTok 48.3.0.
 Maintainer: Sovereign

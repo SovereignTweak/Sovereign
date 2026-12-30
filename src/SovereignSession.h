@@ -108,6 +108,9 @@ extern NSNotificationName const SovSessionCoverNotification;   // a card went up
 // Lies over the feed and keeps every drag from reaching it.
 @interface SovSessionCover : UIView
 @property (nonatomic, readonly) UILabel *ahead;   // "Next 8 videos: about 4 min", hidden until known
+// The words around the middle, `lift` above it, and the buttons at the bottom, on one screen and clear of TikTok's
+// tabs. While it is too tall, one after another of `spare` is called to take something out.
+- (void)layWords:(UIStackView *)words buttons:(UIStackView *)buttons lift:(CGFloat)lift spare:(NSArray<dispatch_block_t> *)spare;
 @end
 
 @interface SovSessionAskCard : SovSessionCover

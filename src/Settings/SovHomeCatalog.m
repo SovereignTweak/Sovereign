@@ -321,7 +321,7 @@ static NSDictionary *extraFor(NSString *key) {
     return @{
         @"sov_recorder": @{@"skip": @"A tool for finding ads", @"yours": @YES},
         // "Just the ads" keeps these: they are what you chose yourself, or only explain and remember.
-        @"sov_hub": @{@"keep": @YES}, @"sov_hubBadge": @{@"keep": @YES}, @"sov_hubGuess": @{@"keep": @YES}, @"sov_journal": @{@"keep": @YES},
+        @"sov_hub": @{@"keep": @YES}, @"sov_hubBadge": @{@"keep": @YES}, @"sov_hubGuess": @{@"keep": @YES}, @"sov_news": @{@"keep": @YES}, @"sov_journal": @{@"keep": @YES},
         @"sov_rules": @{@"keep": @YES}, @"sov_player": @{@"keep": @YES}, @"sov_player_keep": @{@"keep": @YES},
         @"sov_player_listen": @{@"keep": @YES}, @"sov_session_ahead": @{@"keep": @YES},
         @"sov_player_sheet": @{@"keep": @YES},
@@ -628,7 +628,7 @@ static NSString *whyLeftAlone(NSDictionary *r) {
 
 // What Sovereign remembers rather than what you chose.
 static BOOL isMemory(NSString *key) {
-    return [@[@"sov_seen_ids", @"sov_vids_session", @"sov_vids_today", @"sov_today_stamp", @"sov_calm_breathLog", @"sov_storyQuietSeen", @"sov_crashes", @"sov_setup", @"sov_welcomed", @"sov_moved", @"sov_hadBefore", @"sov_tipsLog", @"sov_calm_onlyUntil", kUndo] containsObject:key];
+    return [@[@"sov_seen_ids", @"sov_vids_session", @"sov_vids_today", @"sov_today_stamp", @"sov_calm_breathLog", @"sov_newsState", @"sov_storyQuietSeen", @"sov_crashes", @"sov_setup", @"sov_welcomed", @"sov_moved", @"sov_hadBefore", @"sov_tipsLog", @"sov_calm_onlyUntil", kUndo] containsObject:key];
 }
 // Choices that belong to today. They stay out of a backup, but starting over ends them.
 static BOOL isPassing(NSString *key) {

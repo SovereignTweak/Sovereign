@@ -8,9 +8,11 @@
 #import "../src/SovereignListen.h"
 #import "../src/SovereignManager.h"
 #import "../src/SovereignRecap.h"
+#import "../src/SovereignSession.h"
 #import "../src/SovereignPoint.h"
 #import "../src/Settings/SovHomeCatalog.h"
 
+#import <objc/runtime.h>
 #define MODEL(name, ...) @interface name : NSObject __VA_ARGS__ @end @implementation name @end
 MODEL(AWEUserModel, @property NSString *userID, *customID, *nickname; @property id followStatus;)
 MODEL(AWEURLModel, @property NSArray *originURLList;)
@@ -95,6 +97,7 @@ static void good(void) {
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"sov_good"]; [g stop];
 }
 
+static void room(void);
 static void recap(void) {
     printf("-- what stayed with you\n");
     SovereignRecap *r = [SovereignRecap shared];
@@ -105,6 +108,7 @@ static void recap(void) {
     NSArray<SovStay *> *best = [r best:3];
     check(best.count == 3 && [best[0].handle isEqual:@"c"] && [[best valueForKey:@"handle"] containsObject:@"a"] && [[best valueForKey:@"handle"] containsObject:@"d"], [NSString stringWithFormat:@"liked first, then the ones you stayed with: %@", [[best valueForKey:@"handle"] componentsJoinedByString:@" "]]);
     check(r.strip != nil, @"there is something to show");
+    room();
     [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationWillResignActiveNotification object:nil]; pass(600);
     [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationDidBecomeActiveNotification object:nil]; pass(1);
     check(![[[r best:9] valueForKey:@"handle"] containsObject:@"e"], @"ten minutes away do not count as watching");
@@ -155,6 +159,39 @@ static void breath(void) {
     __block void (^find)(UIView *) = nil; find = ^(UIView *v) { if ([v isKindOfClass:UIButton.class]) [buttons addObject:(id)v]; for (UIView *s in v.subviews) find(s); }; find(c);
     for (UIButton *x in buttons) [x sendActionsForControlEvents:UIControlEventTouchUpInside];
     check(buttons.count == 2 && opened == 1 && turned == 1, @"two answers, each does its own thing");
+}
+
+// The card at the end, with everything that can be on it, on every size of iPhone: on one screen
+// and clear of TikTok's tabs. 49 points of tabs at the bottom, 41 at the top.
+static UIEdgeInsets safe;          // there is no window here
+static UIView *inside(UIView *v, Class c) { if ([v isKindOfClass:c]) return v; for (UIView *s in v.subviews) { UIView *hit = inside(s, c); if (hit) return hit; } return nil; }
+static BOOL fits(CGSize phone, SovSessionCover *card, NSString **why) {
+    card.frame = (CGRect){CGPointZero, phone}; [card setNeedsLayout]; [card layoutIfNeeded]; [card layoutIfNeeded];
+    UIScrollView *scroll = (UIScrollView *)inside(card, UIScrollView.class);
+    UIView *page = scroll.subviews.firstObject, *words = page.subviews[0], *buttons = page.subviews[1];
+    CGFloat h = phone.height, top = CGRectGetMinY(words.frame), gap = CGRectGetMinY(buttons.frame) - CGRectGetMaxY(words.frame), end = CGRectGetMaxY(buttons.frame);
+    NSMutableString *left = [NSMutableString string];
+    for (UIView *v in ((UIStackView *)words).arrangedSubviews) if (v.hidden) [left appendFormat:@" %@", NSStringFromClass(v.class)];
+    *why = [NSString stringWithFormat:@"%.0f tall: words from %.0f, %.0f to the buttons, which end at %.0f, content %.0f, left out:%@", h, top, gap, end, scroll.contentSize.height, left];
+    return scroll.contentInsetAdjustmentBehavior == UIScrollViewContentInsetAdjustmentNever && scroll.contentSize.height <= h + 0.5 && top >= safe.top + 41 && gap >= 27 && end <= h - safe.bottom - 49 - 12;
+}
+static void room(void) {
+    printf("-- on one screen\n");
+    method_setImplementation(class_getInstanceMethod(SovSessionCover.class, NSSelectorFromString(@"p_safe")), imp_implementationWithBlock(^UIEdgeInsets(id me) { return safe; }));
+    double sizes[][4] = {{375, 667, 20, 0}, {375, 812, 50, 34}, {393, 852, 59, 34}, {402, 874, 62, 34}, {430, 932, 59, 34}, {440, 956, 62, 34}};
+    BOOL later = [SovereignManager on:@"sov_journal_later"]; [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"sov_journal_later"];
+    for (int i = 0; i < 6; i++) {
+        CGSize w = CGSizeMake(sizes[i][0], sizes[i][1]); safe = UIEdgeInsetsMake(sizes[i][2], 0, sizes[i][3], 0);
+        SovSessionState *s = [SovSessionState new]; [s start:SovPlanVideos videos:30 minutes:15];
+        for (int n = 0; n < 30; n++) [s count:@(n).stringValue commercial:n % 4 == 1 tags:@[@"cookingwithgrandma"]];
+        s.videos = 30; s.seconds = 640; s.blocked = 22; s.extensions = 1; s.ended = SovEndExtra;
+        SovSessionEndCard *end = [[SovSessionEndCard alloc] initWithState:s cutoff:@"11:00 PM" reopens:@"5:00 AM"]; end.onWeek = ^{};
+        NSString *why; BOOL ok = fits(w, end, &why); check(ok, [@"the end, " stringByAppendingString:why]);
+        check([end valueForKey:@"_title"] && inside(end, SovRecapStrip.class) && (sizes[i][1] < 800 || !inside(end, SovRecapStrip.class).hidden), @"with the pictures, where there is room");
+        [end performSelector:@selector(rest)]; ok = fits(w, end, &why); check(ok, [@"after Done, " stringByAppendingString:why]);
+        SovCalmCard *calm = [[SovCalmCard alloc] initWithPicked:10 of:84]; ok = fits(w, calm, &why); check(ok, [@"the good ones, " stringByAppendingString:why]);
+    }
+    [NSUserDefaults.standardUserDefaults setBool:later forKey:@"sov_journal_later"];
 }
 
 int main(void) { @autoreleasepool {

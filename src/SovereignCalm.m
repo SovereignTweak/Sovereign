@@ -1296,8 +1296,8 @@ static UIImage *sovSymbol(NSString *name) {
     [words setCustomSpacing:20 afterView:symbol];
     SovAfterLine *after = _why == SovCalmOnly ? nil : [SovAfterLine line];
     if (after) { [words addArrangedSubview:after]; [words setCustomSpacing:30 afterView:words.arrangedSubviews[2]]; }
-    UIView *strip = _why == SovCalmOnly ? nil : [[SovereignRecap shared] strip];
-    if (strip) { UIView *last = words.arrangedSubviews.lastObject; [words addArrangedSubview:strip]; [words setCustomSpacing:34 afterView:last]; }
+    SovRecapStrip *strip = _why == SovCalmOnly ? nil : [[SovereignRecap shared] strip];
+    if (strip) { UIView *last = words.arrangedSubviews.lastObject; [words addArrangedSubview:strip]; [words setCustomSpacing:28 afterView:last]; }
     UIButtonConfiguration *quiet = [UIButtonConfiguration plainButtonConfiguration];
     quiet.baseForegroundColor = UIColor.secondaryLabelColor;
     UIButton *back = sovButton(@"Back to the feed", quiet, UIFontTextStyleBody, 44, ^{ if (me.onBack) me.onBack(); });
@@ -1308,7 +1308,7 @@ static UIImage *sovSymbol(NSString *name) {
         gray.cornerStyle = UIButtonConfigurationCornerStyleLarge;
         [buttons insertObject:sovButton(more, gray, UIFontTextStyleHeadline, 52, ^{ if (me.onMore) me.onMore(); }) atIndex:0];
     }
-    [self p_lay:words buttons:sovStack(buttons, UILayoutConstraintAxisVertical, 8)];
+    [self p_lay:words buttons:sovStack(buttons, UILayoutConstraintAxisVertical, 8) spare:@[^{ symbol.hidden = YES; }, ^{ strip.small = YES; }, ^{ after.hidden = YES; }, ^{ strip.hidden = YES; }]];
 }
 
 - (instancetype)initWithSleep:(SovCalmSleep *)sleep picture:(UIImage *)picture here:(BOOL)here {
@@ -1360,7 +1360,7 @@ static UIImage *sovSymbol(NSString *name) {
     UIButton *there = sovButton(@"Go back there", gray, UIFontTextStyleHeadline, 52, ^{ if (me.onThere) me.onThere(); });
     there.hidden = here;
     UIButton *back = sovButton(here ? @"Back to the feed" : @"Start fresh", plain, UIFontTextStyleBody, 44, ^{ if (me.onBack) me.onBack(); });
-    [self p_lay:words buttons:sovStack(@[there, back], UILayoutConstraintAxisVertical, 8)];
+    [self p_lay:words buttons:sovStack(@[there, back], UILayoutConstraintAxisVertical, 8) spare:@[^{ top.hidden = YES; }]];
 
     // Nothing that shines, until somebody is there to read it.
     _black = [UIView new];
@@ -1388,36 +1388,11 @@ static UIImage *sovSymbol(NSString *name) {
 }
 
 // Almost black, the words in the middle and the buttons where Session has its own.
-- (void)p_lay:(UIStackView *)words buttons:(UIStackView *)buttons {
+- (void)p_lay:(UIStackView *)words buttons:(UIStackView *)buttons spare:(NSArray<dispatch_block_t> *)spare {
     sovFill([[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThickMaterialDark]], self);
     UIView *dark = [UIView new];
     dark.backgroundColor = [UIColor colorWithWhite:0 alpha:0.62];
     sovFill(dark, self);
-    UIScrollView *scroll = [UIScrollView new];
-    scroll.scrollsToTop = NO;
-    scroll.delaysContentTouches = NO;
-    sovFill(scroll, self);
-    UIView *page = [UIView new];
-    page.translatesAutoresizingMaskIntoConstraints = NO;
-    [page addSubview:words];
-    [page addSubview:buttons];
-    [scroll addSubview:page];
-    UILayoutGuide *c = scroll.contentLayoutGuide, *f = scroll.frameLayoutGuide;
-    NSLayoutConstraint *wide = [words.widthAnchor constraintEqualToAnchor:page.widthAnchor constant:-56];
-    wide.priority = UILayoutPriorityRequired - 1;        // above what a long line would like
-    NSLayoutConstraint *middle = [words.centerYAnchor constraintEqualToAnchor:page.centerYAnchor constant:-40];
-    middle.priority = UILayoutPriorityDefaultLow;
-    NSLayoutConstraint *oneScreen = [page.heightAnchor constraintEqualToAnchor:f.heightAnchor];      // unless the text is too large
-    oneScreen.priority = UILayoutPriorityDefaultLow + 1;
-    [NSLayoutConstraint activateConstraints:@[
-        [page.topAnchor constraintEqualToAnchor:c.topAnchor], [page.bottomAnchor constraintEqualToAnchor:c.bottomAnchor],
-        [page.leadingAnchor constraintEqualToAnchor:c.leadingAnchor], [page.trailingAnchor constraintEqualToAnchor:c.trailingAnchor],
-        [page.widthAnchor constraintEqualToAnchor:f.widthAnchor], [page.heightAnchor constraintGreaterThanOrEqualToAnchor:f.heightAnchor],
-        wide, middle, oneScreen, [words.widthAnchor constraintLessThanOrEqualToConstant:380], [words.centerXAnchor constraintEqualToAnchor:page.centerXAnchor],
-        [words.topAnchor constraintGreaterThanOrEqualToAnchor:page.topAnchor constant:120],            // clear of TikTok's tabs
-        [buttons.topAnchor constraintGreaterThanOrEqualToAnchor:words.bottomAnchor constant:32],
-        [buttons.bottomAnchor constraintEqualToAnchor:page.bottomAnchor constant:-112],
-        [buttons.widthAnchor constraintEqualToAnchor:words.widthAnchor], [buttons.centerXAnchor constraintEqualToAnchor:page.centerXAnchor],
-    ]];
+    [self layWords:words buttons:buttons lift:40 spare:spare];
 }
 @end

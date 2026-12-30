@@ -1,3 +1,4 @@
+#import "SovereignNews.h"
 #import "TikTok.h"
 #import "SovereignLens.h"
 
@@ -60,5 +61,6 @@
 
 %ctor {
 	%init;
+	[SovereignNews install];
 	[[SovereignLens shared] install];
 }

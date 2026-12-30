@@ -349,6 +349,8 @@ int main(void) { @autoreleasepool {
     [SovereignManager registerDefaults];
     [SovereignSession install];
     for (NSString *key in @[@"sov_session", @"sov_session_noLine", @"sov_session_night"]) check(![SovereignManager on:key], [key stringByAppendingString:@" is off by default"]);
+    check([NSUserDefaults.standardUserDefaults integerForKey:@"sov_session_videos"] == 30, @"thirty videos, unless you say otherwise: about ten minutes");
+    [NSUserDefaults.standardUserDefaults setInteger:10 forKey:@"sov_session_videos"];          // ten is quicker to test
     logic();
     days();
     feed();

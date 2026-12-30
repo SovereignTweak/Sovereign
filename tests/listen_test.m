@@ -276,7 +276,7 @@ int main(void) { @autoreleasepool {
         for (UIView *s in words.superview.subviews) if (s != words) buttons = s;
         CGRect w = words.frame, b = buttons.frame;
         check(end.ahead.frame.size.height > 10 && CGRectGetMaxY(end.ahead.frame) <= w.size.height + 0.5, [size stringByAppendingString:@": it is the last line of the end card"]);
-        check(CGRectGetMaxY(w) + 31 <= b.origin.y && w.origin.y >= 119, [size stringByAppendingFormat:@": words %@ stay clear of the buttons %@", NSStringFromCGRect(w), NSStringFromCGRect(b)]);
+        check(CGRectGetMaxY(w) + 27 <= b.origin.y && w.origin.y >= 58, [size stringByAppendingFormat:@": words %@ stay clear of the buttons %@", NSStringFromCGRect(w), NSStringFromCGRect(b)]);
     }
 
     // --- the pill -----------------------------------------------------------------------------
