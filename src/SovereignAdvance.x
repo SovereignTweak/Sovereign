@@ -20,5 +20,6 @@
 
 %ctor {
 	%init;
+	// SovereignMeet asks first: a six second video with a lot to read plays more than three times, too.
 	[[NSUserDefaults standardUserDefaults] registerDefaults:@{@"sov_moveOn": @3}];
 }

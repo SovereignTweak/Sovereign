@@ -115,7 +115,7 @@ int main(void) { @autoreleasepool {
     [SovereignSent.shared tapped];
     wait_(^{ return (BOOL)(wanted != nil); });
     check([wanted isEqual:(@[number(11), number(13)])], @"asks for exactly these, the oldest first");
-    check([pillOn(chat).accessibilityLabel isEqual:@"Getting them"], @"and says so");
+    check([pillOn(chat).accessibilityLabel isEqual:@"Getting the videos"], @"and says so");
     late(@[], nil, @"No connection to TikTok.");
     settle(0.3);
     check([chat.shown isKindOfClass:[UIAlertController class]] && [((UIAlertController *)chat.shown).message isEqual:@"No connection to TikTok."], @"a problem is said");

@@ -224,7 +224,7 @@ SovIngredients *sovIngredients(NSString *caption, NSString *said) {
     [NSUserDefaults.standardUserDefaults registerDefaults:@{kNote: @YES}];
     [SovereignRegistry addSection:@"Turn a video into a note" rows:@[
         @{@"key": kNote, @"title": @"Make a note of a video", @"yours": @YES, @"keep": @YES, @"needs": @"sov_spoken",
-          @"detail": @"In \"What was said\": copy or share the caption, the words and the link. Recipes get their ingredients at the top."},
+          @"detail": @"Under What was said, you can copy or share the caption, the words and the link. If it\u2019s a recipe, the ingredients are at the top."},
     ]];
 }
 
@@ -389,7 +389,7 @@ static NSString *sovLink(NSString *handle, NSString *item, BOOL photo) {
     _view.textContainerInset = UIEdgeInsetsMake(12, 16, 16, 16);
     _copy = [self p_button:@"Copy" symbol:@"doc.on.doc" filled:NO action:@selector(p_copy)];
     _share = [self p_button:@"Share" symbol:@"square.and.arrow.up" filled:YES action:@selector(p_share)];
-    _share.accessibilityHint = @"Notes is one of the options";
+    _share.accessibilityHint = @"You can save the note to the Notes app";
     UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[_copy, _share]];
     row.spacing = 12;
     row.distribution = UIStackViewDistributionFillEqually;

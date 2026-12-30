@@ -10,9 +10,9 @@ static NSString *const kRewards = @"sov_noRewards";
 + (void)install {
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{kCaption: @YES, kRewards: @YES}];
     [SovereignRegistry addSection:@"Clutter in your feed" rows:@[
-        @{@"key": kCaption, @"title": @"The creator\u2019s own caption", @"detail": @"Tap more and it opens over the video, without the AI overview.",
+        @{@"key": kCaption, @"title": @"Show the creator\u2019s own caption", @"detail": @"When you tap more, you see the whole caption over the video, without TikTok\u2019s AI overview.",
           @"was": @"ai overview summary description captions more text title panel smart search"},
-        @{@"key": kRewards, @"title": @"No coins or rewards", @"detail": @"Hides the floating coin and its pop-ups, banners and badges.",
+        @{@"key": kRewards, @"title": @"No coins or rewards", @"detail": @"Hides the floating coin and the pop-ups, banners and badges that come with it.",
           @"note": @"You won\u2019t earn anything for watching while this is on.", @"was": @"reward popup widget pendant bonus incentive points campaign referral invite earn money"},
     ]];
 }

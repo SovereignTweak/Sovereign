@@ -36,6 +36,10 @@ static NSDate *at(NSString *iso) { return [[NSISO8601DateFormatter new] dateFrom
 - (void)scrollToNextVideo { self.nexts++; }
 - (void)scrollToPreviousVideo { self.befores++; }
 @end
+@interface Tabs : UITabBarController @property (nonatomic, strong) UITabBar *own; @end
+@implementation Tabs
+- (UITabBar *)tabBar { return self.own ?: super.tabBar; }
+@end
 @interface SovRoomView (Test) - (void)p_leave; - (void)p_twinkle; - (void)p_start:(double)level; - (void)p_swiped:(UISwipeGestureRecognizer *)s; @end
 static BOOL same(CGRect a, CGRect b) { return fabs(a.origin.x - b.origin.x) + fabs(a.origin.y - b.origin.y) + fabs(a.size.width - b.size.width) + fabs(a.size.height - b.size.height) < 0.1; }
 
@@ -78,7 +82,7 @@ int main(void) { @autoreleasepool {
     check([page hitTest:CGPointMake(30, 230) withEvent:nil] == feed.hub, @"our button stays in front of the sky");
     check(![[page hitTest:CGPointMake(220, 900) withEvent:nil] isDescendantOfView:v], @"under the videos it takes nothing");
     printf("      it says %s, %s\n", v.door.accessibilityLabel.UTF8String, v.door.accessibilityValue.UTF8String);
-    check([v.accessibilityElements isEqual:@[v.door]] && [v.door.accessibilityLabel isEqual:@"Leave the feed"] && ([v.door.accessibilityValue containsString:@"7:30"] || [v.door.accessibilityValue containsString:@"19:30"]) && v.door.frame.size.height > 44, @"VoiceOver finds the way out and the time");
+    check([v.accessibilityElements isEqual:@[v.door]] && [v.door.accessibilityLabel isEqual:@"Leave my feed"] && ([v.door.accessibilityValue containsString:@"7:30"] || [v.door.accessibilityValue containsString:@"19:30"]) && v.door.frame.size.height > 44, @"VoiceOver finds the way out and the time");
     __block int left = 0; SovereignRoom.onLeave = ^{ left++; };
     [v p_leave]; check(left == 1, @"a tap on the sky leaves");
     UISwipeGestureRecognizer *up = [UISwipeGestureRecognizer new], *down = [UISwipeGestureRecognizer new]; up.direction = UISwipeGestureRecognizerDirectionUp; down.direction = UISwipeGestureRecognizerDirectionDown;
@@ -119,6 +123,22 @@ int main(void) { @autoreleasepool {
     [v step:-3]; [v step:NAN]; [v step:INFINITY]; check(v.now == 0.5, @"whatever the clock says");
     [v look]; spin(1.5); check([[v valueForKey:@"_picture"] contents] != nil, @"with a picture of the sky");
     [SovereignRoom set:0 on:page over:0.3]; check(!v.superview && CATransform3DIsIdentity(feed.root.layer.sublayerTransform), @"and takes itself away");
+
+    // Glass tabs (SovereignGlass.h): the list goes on behind them, down to the edge of the screen.
+    @autoreleasepool {
+        AWENewFeedTableViewController *deep = [AWENewFeedTableViewController new];
+        Tabs *tabs = [Tabs new];
+        tabs.view.frame = CGRectMake(0, 0, 440, 956);
+        [tabs addChildViewController:deep]; [tabs.view addSubview:deep.view]; deep.view.frame = tabs.view.bounds;
+        tabs.own = [[UITabBar alloc] initWithFrame:CGRectMake(0, 873, 440, 83)]; [tabs.view addSubview:tabs.own];
+        [SovereignRoom set:1 on:deep.view over:1]; SovRoomView *r = [SovereignRoom view]; r.level = 1; [r step:0]; CGRect before = r.seen;
+        deep.list.frame = CGRectMake(0, 0, 440, 956); [r step:0];
+        check(r.videos == deep.root && CGRectGetMaxY(before) < 873 && CGRectGetMaxY(r.seen) <= 863.1 && r.seen.origin.y > 200 && fabs(r.seen.size.width - 264) < 0.1,
+              [NSString stringWithFormat:@"with glass tabs the picture still hangs clear of them (to %.0f, before %.0f)", CGRectGetMaxY(r.seen), CGRectGetMaxY(before)]);
+        double low = 0; BOOL calm = YES; for (int i = 0; i <= 20; i++) { [r p_start:i / 20.0]; r.level = i / 20.0; double y = CGRectGetMaxY(r.seen); if (i) calm &= y <= low + 0.01; low = y; }
+        check(calm, @"and gets there without a jump");
+        [SovereignRoom set:0 on:deep.view over:1];
+    }
 
     // From the count, in place of the other two.
     [SovereignManager registerDefaults]; [SovereignSession install]; [SovereignCalm install];

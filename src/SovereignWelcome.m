@@ -1,15 +1,22 @@
 #import "SovereignWelcome.h"
+#import "SovereignCalm.h"
 #import "SovereignCore.h"
 #import "SovereignGray.h"
 #import "SovereignGuard.h"
 #import "SovereignInspector.h"
+#import "SovereignLens.h"
 #import "SovereignManager.h"
+#import "SovereignMeet.h"
 #import "SovereignSession.h"
 #import "SovereignTide.h"
 
 static NSString *const kSetup = @"sov_setup";        // which set of defaults this phone started with
 static NSString *const kSeen = @"sov_welcomed";
+static NSString *const kOffer = @"sov_newDefaults";  // there is something to look at after an update
 static NSUserDefaults *ud(void) { return [NSUserDefaults standardUserDefaults]; }
+
+static UIView *sovFindHub(UIView *v);
+static void sovRing(UIView *around, BOOL (^stays)(void));
 
 @implementation SovereignWelcome
 
@@ -24,33 +31,61 @@ static NSUserDefaults *ud(void) { return [NSUserDefaults standardUserDefaults]; 
              @"sov_calm_drain": @YES, @"sov_calm_breath": @1, @"sov_calm_dull": @YES, @"sov_calm_good": @YES, @"sov_hubGuess": @YES};
 }
 
+// 1.1 starts out with less that surprises. Who has 1.0 keeps what they are used to ("Updates never change
+// your settings") and gets one row in Settings that shows what is different now.
++ (NSDictionary *)changed {
+    return @{@"sov_bg_speaker": @NO, @"sov_calm_drainAfter": @50, @"sov_killAddToCart": @NO};
+}
++ (NSDictionary *)unchanged {
+    // One switch used to hide product links and all the others.
+    return @{@"sov_killPlaces": @([SovereignManager on:@"sov_killAnchors"]), @"sov_bg_speaker": @YES, @"sov_calm_drainAfter": @20, @"sov_killAddToCart": @YES};
+}
++ (NSDictionary *)offer {
+    if (![ud() boolForKey:kOffer]) return nil;
+    NSMutableDictionary *out = [NSMutableDictionary dictionary];
+    NSDictionary *all = [self changed];
+    for (NSString *k in all) if ([ud() integerForKey:k] != [all[k] integerValue]) out[k] = all[k];
+    return out.count ? out : nil;
+}
++ (void)offered { [ud() removeObjectForKey:kOffer]; }
+
+// Writes down as chosen what was only offered so far. What somebody did choose stays.
+static void sovKeep(NSDictionary *was) {
+    NSDictionary *offered = [ud() volatileDomainForName:NSRegistrationDomain];
+    NSMutableDictionary *rest = [offered mutableCopy] ?: [NSMutableDictionary dictionary];
+    [rest removeObjectsForKeys:was.allKeys];            // without what is only offered: what was really chosen
+    [ud() removeVolatileDomainForName:NSRegistrationDomain];
+    [ud() setVolatileDomain:rest forName:NSRegistrationDomain];
+    for (NSString *k in was) if (![ud() objectForKey:k]) [ud() setObject:was[k] forKey:k];
+    [ud() removeVolatileDomainForName:NSRegistrationDomain];
+    [ud() setVolatileDomain:offered ?: @{} forName:NSRegistrationDomain];
+}
+
 + (void)launched {
     BOOL fresh = ![ud() boolForKey:@"sov_hadBefore"];
-    if ([ud() integerForKey:kSetup] < 1) {
-        // SovereignMove.m ran before this and has seen whether there was anything.
-        // An update must not change a phone that is set up: what was on by itself is written down as chosen.
-        if (!fresh) {
-            NSDictionary *was = [self before], *offered = [ud() volatileDomainForName:NSRegistrationDomain];
-            NSMutableDictionary *rest = [offered mutableCopy] ?: [NSMutableDictionary dictionary];
-            [rest removeObjectsForKeys:was.allKeys];            // without what is only offered: what was really chosen
-            [ud() removeVolatileDomainForName:NSRegistrationDomain];
-            [ud() setVolatileDomain:rest forName:NSRegistrationDomain];
-            for (NSString *k in was) if (![ud() objectForKey:k]) [ud() setObject:was[k] forKey:k];
-            [ud() removeVolatileDomainForName:NSRegistrationDomain];
-            [ud() setVolatileDomain:offered ?: @{} forName:NSRegistrationDomain];
-            [ud() setBool:YES forKey:kSeen];
-        }
-        [ud() setInteger:1 forKey:kSetup];
+    NSInteger set = [ud() integerForKey:kSetup];
+    if (set >= 2) { [SovereignMeet launched]; return; }
+    // SovereignMove.m ran before this and has seen whether there was anything.
+    // An update must not change a phone that is set up.
+    if (set == 1 || !fresh) {
+        sovKeep([self unchanged]);
+        [ud() setBool:YES forKey:kOffer];
+        [SovereignMeet beginNew];
+    } else [SovereignMeet begin];
+    if (set < 1 && !fresh) {
+        sovKeep([self before]);
+        [ud() setBool:YES forKey:kSeen];
     }
+    [ud() setInteger:2 forKey:kSetup];
 }
 
 + (void)choose:(SovWelcomeEnd)end {
-    BOOL help = end != SovWelcomeNothing;
-    [ud() setBool:help forKey:@"sov_calm_drain"];
-    if (help) [ud() setInteger:end == SovWelcomeWater ? 1 : 0 forKey:@"sov_calm_drainHow"];
-    [ud() setInteger:help ? 1 : 0 forKey:@"sov_calm_breath"];
-    [ud() setBool:help forKey:@"sov_calm_good"];
-    [ud() setBool:help forKey:@"sov_calm_dull"];
+    if (end == SovWelcomeNothing) { [ud() setBool:NO forKey:@"sov_calm_drain"]; return; }        // the rest was not asked about
+    [ud() setBool:YES forKey:@"sov_calm_drain"];
+    [ud() setInteger:end == SovWelcomeWater ? 1 : 0 forKey:@"sov_calm_drainHow"];
+    [ud() setInteger:1 forKey:@"sov_calm_breath"];
+    [ud() setBool:YES forKey:@"sov_calm_good"];
+    [ud() setBool:YES forKey:@"sov_calm_dull"];
 }
 
 + (void)install {
@@ -59,8 +94,8 @@ static NSUserDefaults *ud(void) { return [NSUserDefaults standardUserDefaults]; 
         // Not on top of the first thing they see: a moment of TikTok, already without the ads.
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             UIViewController *feed = [SovereignSession shared].feedInFront;
-            if (!feed || [ud() boolForKey:kSeen] || [SovereignSession shared].cover) return;
-            [self p_showOn:feed];
+            if (!feed || [ud() boolForKey:kSeen] || ![SovereignCalm shared].maySpeak) return;
+            [self p_greet:feed];
         });
     }];
 }
@@ -73,10 +108,24 @@ static NSUserDefaults *ud(void) { return [NSUserDefaults standardUserDefaults]; 
     }];
 }
 
-+ (void)p_showOn:(UIViewController *)feed {
+// The whole welcome: one line and a ring around the crown. Cards at the start do not teach (NN/g
+// tested that), and everything else speaks up when it is there. The cards are in About.
++ (void)p_greet:(UIViewController *)feed {
+    [ud() setBool:YES forKey:kSeen];
+    SovereignCalm *calm = [SovereignCalm shared];
+    [calm say:@"Ads, TikTok Shop and repeat videos are already hidden. To change anything else, tap the crown." symbol:@"crown.fill" color:[UIColor colorWithRed:0.96 green:0.70 blue:0.20 alpha:1] buttons:@[@"Got it", @"Show me"] for:14 picked:^(NSInteger i) { if (i == 1) [[SovereignLens shared] openMenu]; }];
+    [SovereignMeet chatted];
+    UIView *hub = sovFindHub(feed.view.window);
+    __weak SovCalmLine *line = calm.line;
+    if (hub) sovRing(hub, ^BOOL { return line && calm.line == line; });
+}
++ (void)p_showOn:(UIViewController *)feed { [self p_show:nil on:feed]; }
++ (void)p_show:(NSArray *)pages on:(UIViewController *)feed {
     UIViewController *top = feed.view.window.rootViewController;
     if (!top || top.presentedViewController) return;
     SovWelcomeScreen *s = [SovWelcomeScreen new];
+    if (pages) s.pages = pages;
+    BOOL asks = [s.pages containsObject:@1];
     __weak UIViewController *weak = feed;
     UIView *(^page)(void) = ^UIView *{ UIView *v = weak.viewIfLoaded; return [v isKindOfClass:UIScrollView.class] ? v.superview : v; };
     double had = [SovereignTide amount];
@@ -87,7 +136,7 @@ static NSUserDefaults *ud(void) { return [NSUserDefaults standardUserDefaults]; 
         for (int i = 1; i < 4; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(i * 0.9 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [SovereignTide splash]; });
     };
     s.done = ^(SovWelcomeEnd end, BOOL skipped) {
-        if (!skipped || ![ud() boolForKey:kSeen]) [self choose:end];
+        if (asks && !skipped) [self choose:end];
         [ud() setBool:YES forKey:kSeen];
         [SovereignInspector log:[NSString stringWithFormat:@"welcome: %ld%@", (long)end, skipped ? @", skipped" : @""]];
     };
@@ -116,13 +165,17 @@ static UILabel *sovLine(NSString *text, UIFontTextStyle style, UIFontWeight weig
     CAShapeLayer *_ring;
     UISelectionFeedbackGenerator *_tick;
     BOOL _over;
+    NSUInteger _at;
 }
+- (BOOL)p_last { return _at + 1 >= _pages.count; }
+- (NSInteger)page { return _pages[_at].integerValue; }
 
 - (instancetype)init {
     if ((self = [super init])) {
         self.modalPresentationStyle = UIModalPresentationOverFullScreen;
         self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
         _tick = [UISelectionFeedbackGenerator new];
+        _pages = @[@0, @1, @2];
     }
     return self;
 }
@@ -155,7 +208,8 @@ static UILabel *sovLine(NSString *text, UIFontTextStyle style, UIFontWeight weig
     [_go.heightAnchor constraintGreaterThanOrEqualToConstant:52].active = YES;
     _dots = [UIStackView new];
     _dots.spacing = 6;
-    for (int i = 0; i < 3; i++) {
+    _dots.hidden = _pages.count < 2;
+    for (NSUInteger i = 0; i < _pages.count; i++) {
         UIView *d = [UIView new];
         d.layer.cornerRadius = 3;
         [d.heightAnchor constraintEqualToConstant:6].active = YES;
@@ -232,31 +286,31 @@ static UILabel *sovLine(NSString *text, UIFontTextStyle style, UIFontWeight weig
 
 - (NSArray<UIView *> *)p_views {
     UIColor *green = [UIColor colorWithRed:0.42 green:0.86 blue:0.56 alpha:1], *gold = [UIColor colorWithRed:1 green:0.80 blue:0.36 alpha:1];
-    switch (_page) {
+    switch (self.page) {
         case 0: return @[
             sovLine(@"TikTok, without the junk", UIFontTextStyleTitle1, UIFontWeightBold, UIColor.labelColor),
-            [self p_point:@"checkmark.circle.fill" color:green title:@"No ads" text:@"Including the ones disguised as normal videos."],
-            [self p_point:@"checkmark.circle.fill" color:green title:@"No Shop and no LIVE in your feed" text:nil],
-            [self p_point:@"checkmark.circle.fill" color:green title:@"No repeats" text:@"Videos you\u2019ve seen don\u2019t come back."],
-            sovLine(@"It\u2019s all on already. Anything Sovereign remembers stays on your phone.", UIFontTextStyleFootnote, UIFontWeightRegular, UIColor.secondaryLabelColor),
+            [self p_point:@"checkmark.circle.fill" color:green title:@"No ads" text:@"That includes ads disguised as normal videos."],
+            [self p_point:@"checkmark.circle.fill" color:green title:@"No TikTok Shop" text:nil],
+            [self p_point:@"checkmark.circle.fill" color:green title:@"No repeat videos" text:@"Videos you\u2019ve already seen don\u2019t show up again."],
+            sovLine(@"All of this is already on. For things people disagree about, like LIVEs, Sovereign asks you when one comes up.", UIFontTextStyleFootnote, UIFontWeightRegular, UIColor.secondaryLabelColor),
         ];
         case 1: {
-            _choices = @[[self p_choice:SovWelcomeNothing symbol:@"play.fill" title:@"No, just TikTok" text:@"It never ends, like always."],
-                         [self p_choice:SovWelcomeColor symbol:@"circle.lefthalf.filled" title:@"The color fades" text:@"The longer you scroll, the grayer it gets."],
-                         [self p_choice:SovWelcomeWater symbol:@"water.waves" title:@"Water rises" text:@"A little with each video. Try tilting your phone."]];
+            _choices = @[[self p_choice:SovWelcomeNothing symbol:@"play.fill" title:@"No, just TikTok" text:@"Your feed never ends, like always."],
+                         [self p_choice:SovWelcomeColor symbol:@"circle.lefthalf.filled" title:@"The color fades" text:@"The longer you scroll, the grayer your videos get."],
+                         [self p_choice:SovWelcomeWater symbol:@"water.waves" title:@"Water rises" text:@"The water rises a little with each video. Try tilting your phone."]];
             UIStackView *list = [[UIStackView alloc] initWithArrangedSubviews:_choices];
             list.axis = UILayoutConstraintAxisVertical;
             list.spacing = 8;
-            return @[sovLine(@"Want help stopping?", UIFontTextStyleTitle1, UIFontWeightBold, UIColor.labelColor),
-                     sovLine(@"Tap one to preview it behind this card.", UIFontTextStyleSubheadline, UIFontWeightRegular, UIColor.secondaryLabelColor), list,
-                     sovLine(@"After 45 videos the feed stops. Take a break and it comes back.", UIFontTextStyleFootnote, UIFontWeightRegular, UIColor.secondaryLabelColor)];
+            return @[sovLine(@"Want help putting TikTok down?", UIFontTextStyleTitle1, UIFontWeightBold, UIColor.labelColor),
+                     sovLine(@"Tap an option to preview it behind this card.", UIFontTextStyleSubheadline, UIFontWeightRegular, UIColor.secondaryLabelColor), list,
+                     sovLine(@"After about 100 videos, your feed stops. Take a break and you can scroll again.", UIFontTextStyleFootnote, UIFontWeightRegular, UIColor.secondaryLabelColor)];
         }
         default: return @[
-            sovLine(@"The rest is in the crown", UIFontTextStyleTitle1, UIFontWeightBold, UIColor.labelColor),
-            [self p_point:@"text.bubble.fill" color:gold title:@"What people say" text:@"The comments in one sentence. Staged? AI? Wrong?"],
-            [self p_point:@"scope" color:gold title:@"Get to the point" text:@"Skips to the part of a long video that matters."],
-            [self p_point:@"sparkles" color:gold title:@"Just the good ones" text:@"Ten videos picked out of about a hundred. Then you\u2019re done."],
-            sovLine(@"Tap it on any video. Settings are in there too.", UIFontTextStyleFootnote, UIFontWeightRegular, UIColor.secondaryLabelColor),
+            sovLine(@"Tap the crown for everything else", UIFontTextStyleTitle1, UIFontWeightBold, UIColor.labelColor),
+            [self p_point:@"text.bubble.fill" color:gold title:@"What people say" text:@"Sums up the comments in one sentence, like whether people think a video is staged, AI or wrong."],
+            [self p_point:@"scope" color:gold title:@"Get to the point" text:@"Jumps to the part of a long video that matters."],
+            [self p_point:@"sparkles" color:gold title:@"Just the good ones" text:@"Sovereign picks ten videos out of about a hundred. After those, your feed stops."],
+            sovLine(@"You can tap the crown on any video. Your settings are in there, too.", UIFontTextStyleFootnote, UIFontWeightRegular, UIColor.secondaryLabelColor),
         ];
     }
 }
@@ -271,10 +325,10 @@ static UILabel *sovLine(NSString *text, UIFontTextStyle style, UIFontWeight weig
     [NSLayoutConstraint activateConstraints:@[[s.topAnchor constraintEqualToAnchor:_body.topAnchor], [s.bottomAnchor constraintEqualToAnchor:_body.bottomAnchor],
         [s.leadingAnchor constraintEqualToAnchor:_body.leadingAnchor], [s.trailingAnchor constraintEqualToAnchor:_body.trailingAnchor]]];
     UIButtonConfiguration *b = _go.configuration;
-    b.attributedTitle = [[NSAttributedString alloc] initWithString:_page == 2 ? @"Start watching" : @"Continue" attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold]}];
+    b.attributedTitle = [[NSAttributedString alloc] initWithString:self.page == 2 ? @"Start watching" : self.p_last ? @"Done" : @"Continue" attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold]}];
     _go.configuration = b;
-    _skip.hidden = _page == 2;
-    [_dots.arrangedSubviews enumerateObjectsUsingBlock:^(UIView *d, NSUInteger i, BOOL *stop) { d.backgroundColor = [UIColor colorWithWhite:1 alpha:(NSInteger)i == self->_page ? 0.9 : 0.25]; }];
+    _skip.hidden = self.page == 2;
+    [_dots.arrangedSubviews enumerateObjectsUsingBlock:^(UIView *d, NSUInteger i, BOOL *stop) { d.backgroundColor = [UIColor colorWithWhite:1 alpha:i == self->_at ? 0.9 : 0.25]; }];
     [self p_mark];
 }
 - (void)p_mark {
@@ -288,7 +342,7 @@ static UILabel *sovLine(NSString *text, UIFontTextStyle style, UIFontWeight weig
 }
 
 - (void)pick:(SovWelcomeEnd)end {
-    if (_page != 1) return;
+    if (self.page != 1) return;
     [_tick selectionChanged];
     _end = end;
     [UIView animateWithDuration:0.2 animations:^{ [self p_mark]; }];
@@ -296,9 +350,9 @@ static UILabel *sovLine(NSString *text, UIFontTextStyle style, UIFontWeight weig
 }
 
 - (void)next {
-    if (_page == 2) { [self p_leave:NO]; return; }
-    if (_page == 1 && self.preview) self.preview(SovWelcomeNothing);
-    _page++;
+    if (self.page == 1 && self.preview) self.preview(SovWelcomeNothing);
+    if (self.p_last) { [self p_leave:NO]; return; }
+    _at++;
     [_tick selectionChanged];
     UIView *old = [_body snapshotViewAfterScreenUpdates:NO];
     if (old && !UIAccessibilityIsReduceMotionEnabled()) {
@@ -311,7 +365,7 @@ static UILabel *sovLine(NSString *text, UIFontTextStyle style, UIFontWeight weig
         [UIView animateWithDuration:0.5 delay:0.06 usingSpringWithDamping:0.9 initialSpringVelocity:0 options:UIViewAnimationOptionAllowUserInteraction
                          animations:^{ self->_body.alpha = 1; self->_body.transform = CGAffineTransformIdentity; [self.view layoutIfNeeded]; } completion:nil];
     } else [self p_fill];
-    if (_page == 2) [self p_showCrown];
+    if (self.page == 2) [self p_showCrown];
     UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, _body);
 }
 - (void)skip { _end = SovWelcomeNothing; if (self.preview) self.preview(SovWelcomeNothing); [self p_leave:YES]; }
@@ -327,6 +381,25 @@ static UILabel *sovLine(NSString *text, UIFontTextStyle style, UIFontWeight weig
 }
 
 // A ring around the real crown, wherever it was dragged to.
+// Grows and fades around the crown for as long as there is a reason to look there.
+static void sovRing(UIView *hub, BOOL (^stays)(void)) {
+    CGFloat size = MIN(hub.bounds.size.width, hub.bounds.size.height) + 14;
+    CAShapeLayer *ring = [CAShapeLayer layer];
+    ring.frame = CGRectMake(CGRectGetMidX(hub.bounds) - size / 2, MIN(hub.bounds.size.width, hub.bounds.size.height) / 2 - size / 2, size, size);
+    ring.path = [UIBezierPath bezierPathWithOvalInRect:ring.bounds].CGPath;
+    ring.fillColor = nil; ring.strokeColor = [UIColor colorWithRed:1 green:0.80 blue:0.36 alpha:1].CGColor; ring.lineWidth = 3;
+    [hub.layer addSublayer:ring];
+    if (!UIAccessibilityIsReduceMotionEnabled()) {
+        CABasicAnimation *grow = [CABasicAnimation animationWithKeyPath:@"transform.scale"], *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
+        grow.fromValue = @0.9; grow.toValue = @1.55; fade.fromValue = @1; fade.toValue = @0;
+        CAAnimationGroup *both = [CAAnimationGroup animation]; both.animations = @[grow, fade]; both.duration = 1.4; both.repeatCount = HUGE_VALF;
+        [ring addAnimation:both forKey:nil];
+    }
+    __block void (^look)(void) = nil;
+    void (^again)(void) = ^{ if (stays()) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), look); else { [ring removeFromSuperlayer]; look = nil; } };
+    look = again;
+    again();
+}
 static UIView *sovFindHub(UIView *v) {
     if ([NSStringFromClass(v.class) isEqual:@"SovHubView"] && !v.hidden && v.alpha > 0.3) return v;
     for (UIView *s in v.subviews) { UIView *f = sovFindHub(s); if (f) return f; }

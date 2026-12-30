@@ -7,7 +7,7 @@
 #import <objc/runtime.h>
 
 #define MODEL(name, ...) @interface name : NSObject __VA_ARGS__ @end @implementation name @end
-MODEL(Author, @property NSString *userID;)
+MODEL(Author, @property NSString *userID; @property NSInteger followStatus;)
 MODEL(AWEAwemeModel, @property NSString *itemID; @property Author *author; @property NSInteger awemeType; @property id cellRoom, photoAlbum;)
 MODEL(Source, @property AWEAwemeModel *awemeModel;)
 
@@ -118,6 +118,8 @@ int main(void) { @autoreleasepool {
     set(@"sov_noLive", @NO); check([SovereignFeedFilter filter:@[live, plain] where:@"t"].count == 2, @"off: it stays");
     set(@"sov_noLive", @YES); check([[SovereignFeedFilter filter:@[live, plain] where:@"t"] isEqual:@[plain]], @"on: it is left out of For You");
     check([[SovereignFeedFilter ruleBlocking:live].source isEqual:@"feed.live"] && ![SovereignFeedFilter ruleBlocking:plain], @"with a reason to show");
+    AWEAwemeModel *friend = video(@"11", @"c"); friend.awemeType = 101; friend.author.followStatus = 1;
+    check(![SovereignFeedFilter ruleBlocking:friend], @"but one from somebody you follow stays");
 
     printf("-- the corner\n");
     Cell *c = [Cell new]; c.frame = CGRectMake(0, 0, 400, 800); c.viewController = [Page new]; c.viewController.interactionController = [Controls new];

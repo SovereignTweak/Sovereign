@@ -80,8 +80,8 @@ int main(void) { @autoreleasepool {
     [NSNotificationCenter.defaultCenter addObserverForName:SovVideoBlockedNotification object:nil queue:nil usingBlock:^(NSNotification *n) { last = n.userInfo; }];
     [SovereignBus postShown:a];
     check([page(@[b, x]) isEqual:@[x]], @"on: a copy of one you saw is left out");
-    check([last[@"rule"] isEqual:@"TikTok counts it as a video you\u2019ve seen"] && [last[@"source"] isEqual:@"feed.copy"], @"with a reason of its own");
-    check(sovKindOf(0, last[@"rule"], last[@"source"]) == SovKindCopy && sovKindOf(0, @"You\u2019ve seen it", @"feed.seen") == SovKindFilter, @"and a count of its own");
+    check([last[@"rule"] isEqual:@"TikTok says you\u2019ve already seen this video"] && [last[@"source"] isEqual:@"feed.copy"], @"with a reason of its own");
+    check(sovKindOf(0, last[@"rule"], last[@"source"]) == SovKindCopy && sovKindOf(0, @"You\u2019ve already seen this video", @"feed.seen") == SovKindFilter, @"and a count of its own");
     check([page(@[a, x]) isEqual:(@[a, x])], @"a video is never a copy of itself");
     check(![SovereignFeedFilter ruleBlocking:b], @"the one on screen is not skipped for it");
     [SovereignBus postShown:b forYou:NO];   // opened on purpose, say
@@ -100,7 +100,7 @@ int main(void) { @autoreleasepool {
     [SovereignBus postBlocked:p reason:[SovereignReason text:@"You muted @noodle.nook" source:@"R1"] where:@"on screen"];
     check(page(@[q, x]).count == 2, @"a video that was scrolled past at once does not count as seen");
     [SovereignBus postShown:p];
-    [SovereignBus postBlocked:p reason:[SovereignReason text:@"You\u2019ve seen it" source:@"feed.seen"] where:@"For You load more"];
+    [SovereignBus postBlocked:p reason:[SovereignReason text:@"You\u2019ve already seen this video" source:@"feed.seen"] where:@"For You load more"];
     check([page(@[q, x]) isEqual:@[x]], @"one that only turned up again in a page still does");
     [SovereignBus postShown:p]; [SovereignBus postShown:q];
     [SovereignBus postBlocked:q reason:[SovereignReason text:@"You muted @noodle.nook" source:@"R1"] where:@"on screen"];
@@ -173,9 +173,9 @@ int main(void) { @autoreleasepool {
     NSArray *rows = [SovereignCopies copiesOf:b2 seen:@[] now:today];
     check(rows.count == 1 && [rows[0][0] isEqual:@"An older post"] && [rows[0][1] containsString:@"2026"] && [((SovJournalEntry *)rows[0][2]).item isEqual:old], say(rows));
     rows = [SovereignCopies copiesOf:b2 seen:@[was(copy, @"second", 2), was(old, @"first.poster", 7)] now:today];
-    check(rows.count == 2 && [rows[0][0] isEqual:@"An older post, seen last week"] && [rows[1][0] isEqual:@"One you saw 2 days ago"] && [rows[1][1] isEqual:@"@second"], say(rows));
+    check(rows.count == 2 && [rows[0][0] isEqual:@"An older post, seen last week"] && [rows[1][0] isEqual:@"A post you saw 2 days ago"] && [rows[1][1] isEqual:@"@second"], say(rows));
     rows = [SovereignCopies copiesOf:b2 seen:@[was(@"1", @"a", 1), was(@"2", @"b", 2), was(@"3", nil, 3), was(@"4", @"d", 4), was(@"5", @"e", 5)] now:today];
-    check(rows.count == 5 && [rows[3][1] isEqual:@"Open"] && [rows[4] isEqual:(@[@"Others you saw", @"2"])], say(rows));
+    check(rows.count == 5 && [rows[3][1] isEqual:@"Open"] && [rows[4] isEqual:(@[@"Other posts you saw", @"2"])], say(rows));
     check(![SovereignCopies copiesOf:a seen:@[] now:today].count && ![SovereignCopies copiesOf:video(number(900), number(0)) seen:@[] now:today].count, @"a video on its own, or minutes younger, has nothing to say");
     check([SovereignCopies copiesOf:video(number(0), number(864000)) seen:@[] now:today].count == 0, @"nor has the older one of the two");
     check(![SovereignCopies copiesOf:nil seen:nil now:today].count, @"nor has nothing");
@@ -188,7 +188,7 @@ int main(void) { @autoreleasepool {
     m.contentOriginalType = 2; m.creationInfo.usedFunctions = @[@"filter", @"subtitle", @"beautify_used", @"editor_pro", @"high_quality_upload", @7];
     m.music.extraModel.extractItemId = @(copy.longLongValue);
     rows = [SovereignCopies howItWasMade:m];
-    check([say(rows) isEqual:@"Source: Filmed in TikTok | Tools: TikTok\u2019s editor, filter, beauty tool, captions | Sound: Its own"], say(rows));
+    check([say(rows) isEqual:@"Source: Filmed in TikTok | Tools: TikTok\u2019s editor, filter, beauty tool, captions | Sound: TikTok\u2019s own"], say(rows));
     m.contentOriginalType = 1; m.aigcInfoModel.aigcLabelType = 1; m.creationInfo.usedFunctions = @[@"ai_livephoto", @"something_new"];
     m.music.extraModel.extractItemId = @(old.longLongValue);
     rows = [SovereignCopies howItWasMade:m];

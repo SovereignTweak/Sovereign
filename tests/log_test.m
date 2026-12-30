@@ -235,15 +235,15 @@ int main(void) { @autoreleasepool {
     check(!odd.known && !odd.aboutYou && [odd.title isEqual:@"nxet_brand_new"] && !odd.line && [UIImage systemImageNamed:odd.symbol], @"the rest keep TikTok's name");
 
     NSString *preload = @"{\"head\":0.0038,\"staytime_ds\":19.503,\"skip\":0.4658,\"finish\":0.3747,\"click_comment\":0.163,\"dislike\":0.00004,\"like\":0.006}";
-    check([reads(@"play_time", @{@"duration": @"39704", @"video_duration": @65113, @"preload": preload}) isEqual:@"You stayed 40s of 1m 5s. TikTok expected 20s."], @"play_time: how long you stayed, next to TikTok's guess");
-    check([reads(@"play_time", @{@"duration": @4935, @"video_duration": @0}) isEqual:@"You stayed 4.9s."] && !reads(@"play_time", @{@"duration": @""}) && !reads(@"play_time", @{}), @"and only what is there");
+    check([reads(@"play_time", @{@"duration": @"39704", @"video_duration": @65113, @"preload": preload}) isEqual:@"You watched 40s of 1m 5s. TikTok expected 20s."], @"play_time: how long you stayed, next to TikTok's guess");
+    check([reads(@"play_time", @{@"duration": @4935, @"video_duration": @0}) isEqual:@"You stayed for 4.9s."] && !reads(@"play_time", @{@"duration": @""}) && !reads(@"play_time", @{}), @"and only what is there");
     NSArray *g = SovLogGuesses(@{@"preload": preload});
-    check(g.count == 6 && [g[0] isEqual:@[@"You stay", @"20s"]] && [g[1] isEqual:@[@"You watch to the end", @"37%"]] && [g.lastObject isEqual:@[@"You say you're not interested", @"Under 0.1%"]], @"its other guesses are read out");
+    check(g.count == 6 && [g[0] isEqual:@[@"You\u2019ll watch for", @"20s"]] && [g[1] isEqual:@[@"You\u2019ll watch to the end", @"37%"]] && [g.lastObject isEqual:@[@"You\u2019ll say you\u2019re not interested", @"Under 0.1%"]], @"its other guesses are read out");
     check(!SovLogGuesses(@{@"preload": @"{broken"}).count && !SovLogGuesses(@{@"preload": @[]}).count && !SovLogGuesses(@{}).count, @"or nothing");
-    check([reads(@"perf_feed_response", @{@"recent_video_playtime": @"00022222"}) isEqual:@"You stayed on all of the last 5 videos."], @"perf_feed_response: 2 is a stay");
-    check([reads(@"perf_feed_response", @{@"recent_video_playtime": @"12211222"}) isEqual:@"Of the last 8 videos you left 3 within 2 seconds."], @"1 is leaving within 2 seconds");
+    check([reads(@"perf_feed_response", @{@"recent_video_playtime": @"00022222"}) isEqual:@"You watched all of the last 5 videos for more than 2 seconds."], @"perf_feed_response: 2 is a stay");
+    check([reads(@"perf_feed_response", @{@"recent_video_playtime": @"12211222"}) isEqual:@"Of the last 8 videos, you left 3 within 2 seconds."], @"1 is leaving within 2 seconds");
     check(!reads(@"perf_feed_response", @{@"recent_video_playtime": @"00000000"}) && !reads(@"perf_feed_response", @{@"recent_video_playtime": @"00021230"}) && !reads(@"perf_feed_response", @{}), @"a code nobody knows is not read");
-    check([reads(@"nxet_page_stay", @{@"nxet_duration": @6007, @"nxet_undefined_xpath": @"TTKTabBarController.SovHomeGroupScreen.UIView"}) isEqual:@"It names one of Sovereign\u2019s screens: SovHomeGroupScreen."], @"an entry that names one of our screens says so");
+    check([reads(@"nxet_page_stay", @{@"nxet_duration": @6007, @"nxet_undefined_xpath": @"TTKTabBarController.SovHomeGroupScreen.UIView"}) isEqual:@"This entry names one of Sovereign\u2019s screens: SovHomeGroupScreen."], @"an entry that names one of our screens says so");
     check([reads(@"nxet_page_stay", @{@"nxet_duration": @6007, @"s_class_name": @"AWEFeedRootViewController"}) isEqual:@"6.0s on AWEFeedRootViewController."], @"one that does not, does not");
     check([reads(@"tt_ad_feature_upload", @{@"content": @"{\"cl_is_wifi\": 1, \"cnt_video_click_comment_button_7d\": 258}"}) isEqual:@"2 numbers. You opened the comments 258 times in 7 days."], @"the summary for ads is read");
     check([reads(@"play_session_events", @{@"audio_route": @"BluetoothA2DPOutput", @"access": @"wifi"}) isEqual:@"The sound went to Bluetooth, the video came over Wi-Fi."] && !reads(@"play_session_events", @{@"audio_route": @"New"}), @"where the sound went");

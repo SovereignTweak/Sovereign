@@ -29,8 +29,8 @@ static const NSUInteger kLook = 60, kPlay = 20;      // entries looked at; video
 }
 + (void)install { [NSUserDefaults.standardUserDefaults registerDefaults:@{kOn: @NO}]; }
 + (NSDictionary *)row {
-    return @{@"key": kOn, @"title": @"Play what someone sent you", @"detail": @"Adds a small button to chats with videos you haven\u2019t seen. It never reads your messages.",
-             @"note": @"Needs Remember videos to know which ones you\u2019ve seen.", @"was": @"catch up messages chat shared videos", @"skip": @"Puts a button in your chats"};
+    return @{@"key": kOn, @"title": @"Play videos people sent me", @"detail": @"Adds a small button to your chats that plays the videos you haven\u2019t seen yet. Sovereign never reads your messages.",
+             @"note": @"Needs Remember videos to know which ones you\u2019ve seen.", @"was": @"catch up messages chat shared videos", @"skip": @"Adds a button to your chats"};
 }
 
 + (NSArray<NSString *> *)pick:(NSArray<NSArray<NSString *> *> *)shared notFrom:(NSString *)me seen:(NSSet<NSString *> *)seen {
@@ -118,7 +118,7 @@ static NSArray<NSArray<NSString *> *> *sovSharedIn(id conversation) {
     SovPartPill *pill = self.pill = [SovPartPill buttonWithType:UIButtonTypeCustom];
     [pill addTarget:self action:@selector(tapped) forControlEvents:UIControlEventTouchUpInside];
     __weak SovereignSent *me = self;
-    pill.menu = [UIMenu menuWithTitle:@"" children:@[[UIAction actionWithTitle:@"Hide for now" image:[UIImage systemImageNamed:@"xmark"] identifier:nil handler:^(UIAction *a) { [me p_clear]; }]]];
+    pill.menu = [UIMenu menuWithTitle:@"" children:@[[UIAction actionWithTitle:@"Hide this button for now" image:[UIImage systemImageNamed:@"xmark"] identifier:nil handler:^(UIAction *a) { [me p_clear]; }]]];
     [chat.view addSubview:pill];
     [NSLayoutConstraint activateConstraints:@[
         [pill.centerXAnchor constraintEqualToAnchor:chat.view.centerXAnchor],
@@ -148,7 +148,7 @@ static NSArray<NSArray<NSString *> *> *sovSharedIn(id conversation) {
     UIViewController *chat = self.chat;
     if (!chat || self.asking || !self.videos.count) return;
     self.asking = YES;
-    [self.pill showText:@"Getting them" spoken:@"Getting them" busy:YES];
+    [self.pill showText:@"Getting the videos" spoken:@"Getting the videos" busy:YES];
     NSUInteger turn = self.turn, wanted = self.videos.count;
     [SovereignPosts.shared videos:self.videos then:^(NSArray *posts, id next, NSString *problem) {
         if (turn != self.turn) return;                 // another chat by now
@@ -157,8 +157,8 @@ static NSArray<NSArray<NSString *> *> *sovSharedIn(id conversation) {
         if (!chat.viewIfLoaded.window) return;         // you left it while waiting
         SovereignReel *reel = posts.count ? [SovereignReel play:posts title:nil enterFrom:@"chat" from:nil on:[self p_host]] : nil;
         if (!reel) {
-            NSString *why = problem ?: (posts.count ? @"This version of TikTok shows videos differently." : @"They may have been deleted or made private.");
-            UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Couldn\u2019t play them" message:why preferredStyle:UIAlertControllerStyleAlert];
+            NSString *why = problem ?: (posts.count ? @"This version of TikTok shows videos differently." : @"The videos may have been deleted or made private.");
+            UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Couldn\u2019t play the videos" message:why preferredStyle:UIAlertControllerStyleAlert];
             [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
             [chat presentViewController:a animated:YES completion:nil];
             return;

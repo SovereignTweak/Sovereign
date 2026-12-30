@@ -283,33 +283,33 @@ static NSArray *sovSpans(void) { return @[@[@"30 days", @30], @[@"90 days", @90]
     }];
     [SovereignRegistry addSection:@"Watch history" rows:@[
         @{@"key": kOn, @"title": @"Remember videos",
-          @"detail": @"Keeps a private list of what you saw and what was blocked. It never leaves your phone."},
-        @{@"title": @"Find a video", @"detail": @"Search everything you\u2019ve seen",
+          @"detail": @"Keeps a private list of the videos you\u2019ve seen and the ones Sovereign blocked. The list never leaves your phone."},
+        @{@"title": @"Find a video", @"detail": @"Search every video you\u2019ve seen.",
           @"action": ^(UIViewController *from) { [SovJournalFind presentFrom:from search:nil]; }},
-        @{@"title": @"Stats", @"detail": @"Time, ads, creators and hashtags",
+        @{@"title": @"Stats", @"detail": @"See how much time you spent, how many ads you got, and your top creators and hashtags.",
           @"action": ^(UIViewController *from) { [SovJournalFeed presentFrom:from]; }},
         [SovereignFar row],
-        @{@"title": @"Blocked videos", @"detail": @"What was blocked and why, and how to see it anyway",
+        @{@"title": @"Blocked videos", @"detail": @"See which videos were blocked and why, and watch them anyway if you want.",
           @"action": ^(UIViewController *from) { [SovJournalBlocked presentFrom:from]; }},
-        @{@"title": @"Keep history for", @"detail": @"Older videos are deleted from this phone", @"style": @"plain",
+        @{@"title": @"Keep history for", @"detail": @"Sovereign deletes older videos from your history.", @"style": @"plain",
           @"value": ^NSString * {
               NSInteger days = [NSUserDefaults.standardUserDefaults integerForKey:kDays];
               for (NSArray *s in sovSpans()) if ([s[1] integerValue] == days) return s[0];
               return [NSString stringWithFormat:@"%ld days", (long)days];
           },
           @"action": ^(UIViewController *from) { [SovJournalKeeper chooseRetentionFrom:from]; }},
-        @{@"title": @"Export history", @"detail": @"Everything in one JSON file", @"style": @"plain",
+        @{@"title": @"Export history", @"detail": @"Saves your whole history as one JSON file.", @"style": @"plain",
           @"action": ^(UIViewController *from) { [SovJournalKeeper exportFrom:from]; }},
-        @{@"title": @"Forget the last hour", @"detail": @"Removes every video from the past hour", @"style": @"destructive", @"action": ^(UIViewController *from) {
+        @{@"title": @"Forget the last hour", @"detail": @"Removes every video from the past hour from your history.", @"style": @"destructive", @"action": ^(UIViewController *from) {
             __weak UIViewController *page = from;
             UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Forget the last hour?" message:@"You can\u2019t undo this." preferredStyle:UIAlertControllerStyleAlert];
             [a addAction:[UIAlertAction actionWithTitle:@"Forget" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) {
-                [SovereignJournal.shared forgetSince:[NSDate dateWithTimeIntervalSinceNow:-3600] under:0 then:^(NSInteger n) { if (page) sovJournalToast(n == 1 ? @"1 video forgotten" : [NSString stringWithFormat:@"%ld videos forgotten", (long)n], page.view, nil); }];
+                [SovereignJournal.shared forgetSince:[NSDate dateWithTimeIntervalSinceNow:-3600] under:0 then:^(NSInteger n) { if (page) sovJournalToast(n == 1 ? @"Removed 1 video from your history" : [NSString stringWithFormat:@"Removed %ld videos from your history", (long)n], page.view, nil); }];
             }]];
             [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
             [from presentViewController:a animated:YES completion:nil];
         }},
-        @{@"title": @"Erase history", @"detail": @"Deletes all of it from this phone", @"style": @"destructive",
+        @{@"title": @"Erase history", @"detail": @"Deletes your whole history from this phone.", @"style": @"destructive",
           @"action": ^(UIViewController *from) { [SovJournalKeeper eraseFrom:from then:nil]; }},
     ]];
 }
@@ -1160,7 +1160,7 @@ void sovJournalToast(NSString *text, UIView *in, void (^undo)(void)) {
     UIViewController *root = from.view.window.rootViewController ?: from;
     BOOL (*ask)(id, SEL, id) = (BOOL (*)(id, SEL, id))objc_msgSend;
     void (^sorry)(void) = ^{
-        UIAlertController *a = [UIAlertController alertControllerWithTitle:@"TikTok didn\u2019t open it" message:@"It may have been deleted or made private. You can copy the link instead." preferredStyle:UIAlertControllerStyleAlert];
+        UIAlertController *a = [UIAlertController alertControllerWithTitle:@"TikTok didn\u2019t open the video" message:@"The video may have been deleted or made private. You can copy its link instead." preferredStyle:UIAlertControllerStyleAlert];
         [a addAction:[UIAlertAction actionWithTitle:@"Copy link" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { UIPasteboard.generalPasteboard.string = web; }]];
         [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
         [sovTop(root) presentViewController:a animated:YES completion:nil];
@@ -1189,7 +1189,7 @@ void sovJournalToast(NSString *text, UIView *in, void (^undo)(void)) {
 + (void)chooseRetentionFrom:(UIViewController *)from {
     NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
     NSInteger now = [ud integerForKey:kDays];
-    UIAlertController *a = sovChoices(@"Keep history for", @"Older videos are deleted from this phone.", from.view);
+    UIAlertController *a = sovChoices(@"Keep history for", @"Sovereign deletes videos older than this from your history.", from.view);
     for (NSArray *c in sovSpans()) {
         NSInteger days = [c[1] integerValue];
         NSString *title = days == now ? [c[0] stringByAppendingString:@" (now)"] : c[0];
@@ -1216,7 +1216,7 @@ void sovJournalToast(NSString *text, UIView *in, void (^undo)(void)) {
 }
 
 + (void)eraseFrom:(UIViewController *)from then:(void (^)(void))done {
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Erase everything?" message:@"This deletes your whole watch history, stats and blocked list from this phone. You can\u2019t undo it." preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Erase your whole history?" message:@"This deletes your watch history, your stats and your list of blocked videos from this phone. You can\u2019t undo it." preferredStyle:UIAlertControllerStyleAlert];
     [a addAction:[UIAlertAction actionWithTitle:@"Erase" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) {
         [SovereignSession.shared eraseLog];   // Stats shows those too
         [SovereignJournal.shared eraseAll:^{
@@ -1453,14 +1453,14 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     __weak SovJournalFind *weak = self;
     if (self.text.length) {
-        self.tableView.backgroundView = sovEmpty(@"magnifyingglass", @"No matches", [NSString stringWithFormat:@"Nothing you\u2019ve seen matches \"%@\".", self.text], nil, nil);
+        self.tableView.backgroundView = sovEmpty(@"magnifyingglass", @"No videos found", [NSString stringWithFormat:@"Nothing you\u2019ve seen matches \"%@\".", self.text], nil, nil);
     } else if (![SovereignJournal isOn]) {
-        self.tableView.backgroundView = sovEmpty(@"eye.slash", @"History is off", @"Turn this on to find videos you\u2019ve seen.", @"Remember videos", ^{
+        self.tableView.backgroundView = sovEmpty(@"eye.slash", @"History is off", @"Turn this on to search the videos you\u2019ve seen.", @"Remember videos", ^{
             [NSUserDefaults.standardUserDefaults setBool:YES forKey:kOn];
             [weak p_showEmpty];
         });
     } else {
-        self.tableView.backgroundView = sovEmpty(@"film.stack", @"Nothing here yet", @"Every video you watch from now on shows up here. It all stays on your phone.", nil, nil);
+        self.tableView.backgroundView = sovEmpty(@"film.stack", @"Nothing here yet", @"Every video you watch from now on shows up here. Your history stays on your phone.", nil, nil);
     }
 }
 
@@ -1575,7 +1575,7 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
     }
     UIBarButtonItem *filter = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:self.kind < 0 ? @"line.3.horizontal.decrease.circle" : @"line.3.horizontal.decrease.circle.fill"]
                                                                 menu:[UIMenu menuWithTitle:@"" children:items]];
-    filter.accessibilityLabel = @"Show only one kind";
+    filter.accessibilityLabel = @"Filter by reason";
     UIBarButtonItem *done = nil;
     for (UIBarButtonItem *b in self.navigationItem.rightBarButtonItems) if (!b.menu) done = b;
     self.navigationItem.rightBarButtonItems = done ? @[done, filter] : @[filter];
@@ -1597,7 +1597,7 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
         me.tableView.separatorStyle = me.days.count ? UITableViewCellSeparatorStyleSingleLine : UITableViewCellSeparatorStyleNone;
         me.tableView.backgroundView = me.days.count ? nil : ![SovereignJournal isOn]
             ? sovEmpty(@"eye.slash", @"History is off", @"Turn on \"Remember videos\" in Sovereign settings to keep this list.", nil, nil)
-            : sovEmpty(@"checkmark.circle", @"Nothing blocked", @"Ads and anything else Sovereign blocks show up here, with the reason.", nil, nil);
+            : sovEmpty(@"checkmark.circle", @"No videos blocked yet", @"Ads and anything else Sovereign blocks show up here, with the reason.", nil, nil);
         [me.tableView reloadData];
     }];
 }
@@ -1638,8 +1638,8 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
     if (!e) return;
     BOOL yours = e.kind == SovKindRule || e.kind == SovKindFilter || e.kind == SovKindCopy;
     NSString *why = yours ? e.rule ?: @"One of your rules" : [e.reasons componentsJoinedByString:@"\n"];
-    UIAlertController *a = sovChoices(yours ? @"Blocked by you" : @"Why it was blocked", why, [t cellForRowAtIndexPath:p] ?: t);
-    [a addAction:[UIAlertAction actionWithTitle:@"Show it anyway" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { [SovJournalKeeper open:e from:self]; }]];
+    UIAlertController *a = sovChoices(yours ? @"You blocked this" : @"Why it was blocked", why, [t cellForRowAtIndexPath:p] ?: t);
+    [a addAction:[UIAlertAction actionWithTitle:@"Watch this video anyway" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { [SovJournalKeeper open:e from:self]; }]];
     if (e.kind == SovKindRule) [a addAction:[UIAlertAction actionWithTitle:@"Change your rules" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
         [SovereignRulesUI showRulesFrom:self];
     }]];
@@ -1696,7 +1696,12 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
 - (void)traitCollectionDidChange:(UITraitCollection *)old { [super traitCollectionDidChange:old]; [self setNeedsDisplay]; }
 
 - (UIFont *)p_font { return [[UIFontMetrics metricsForTextStyle:UIFontTextStyleCaption2] scaledFontForFont:[UIFont systemFontOfSize:11] maximumPointSize:15]; }
-- (CGRect)p_plot { return CGRectMake(0, 8, self.bounds.size.width - 38, self.bounds.size.height - 8 - 22); }
+// As much room at the right as the two times there need: "1h 30m" is wider than "3h".
+- (CGRect)p_plot {
+    CGFloat most = 33;
+    for (int i = 1; i <= 2; i++) most = MAX(most, ceil([sovDuration([self p_top] * i / 2) sizeWithAttributes:@{NSFontAttributeName: [self p_font]}].width));
+    return CGRectMake(0, 8, self.bounds.size.width - 5 - most, self.bounds.size.height - 8 - 22);
+}
 
 // The top of the scale: the first round time above the tallest bar.
 - (double)p_top {
@@ -1908,7 +1913,7 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
     UIAction *(^item)(NSString *, NSString *, void (^)(void)) = ^(NSString *title, NSString *symbol, void (^go)(void)) {
         return [UIAction actionWithTitle:title image:[UIImage systemImageNamed:symbol] identifier:nil handler:^(UIAction *a) { go(); }];
     };
-    UIAction *erase = item(@"Erase everything", @"trash", ^{ [SovJournalKeeper eraseFrom:weak then:^{ [weak p_restart]; }]; });
+    UIAction *erase = item(@"Erase my whole history", @"trash", ^{ [SovJournalKeeper eraseFrom:weak then:^{ [weak p_restart]; }]; });
     erase.attributes = UIMenuElementAttributesDestructive;
     return [UIMenu menuWithTitle:@"" children:@[
         item(@"Find a video", @"magnifyingglass", ^{ [weak p_find:nil]; }),
@@ -2078,7 +2083,7 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
 
     self.scale.hidden = self.time.hidden = !self.start;
     if (!self.start) {
-        UIView *none = sovEmpty(@"chart.bar", @"Nothing here yet", [SovereignJournal isOn] ? @"Watch a few videos and come back. It all stays on your phone."
+        UIView *none = sovEmpty(@"chart.bar", @"Nothing here yet", [SovereignJournal isOn] ? @"Watch a few videos, then come back here. Your stats stay on your phone."
                                                                                            : @"Turn on \"Remember videos\" in Sovereign settings to see what your feed is made of.", nil, nil);
         [none.heightAnchor constraintEqualToConstant:420].active = YES;
         [self.below addArrangedSubview:none];
@@ -2108,19 +2113,19 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
         SovJournalSplit *split = [SovJournalSplit new];
         split.parts = @[@(s.commercial), @(s.boosted), @(rest)];
         split.colors = @[sovOrange(), sovPink(), UIColor.systemGray3Color];
-        UIStackView *keys = sovStack(UILayoutConstraintAxisVertical, 8, @[split, [self p_key:sovOrange() name:@"Selling something" value:sovPercent(s.commercial, s.arrived)]]);
+        UIStackView *keys = sovStack(UILayoutConstraintAxisVertical, 8, @[split, [self p_key:sovOrange() name:@"Videos selling something" value:sovPercent(s.commercial, s.arrived)]]);
         // TikTok sends its boost record to few accounts, so most people never have one.
         if (s.boosted) [keys addArrangedSubview:[self p_key:sovPink() name:@"Boosted by TikTok" value:sovPercent(s.boosted, s.arrived)]];
         [keys addArrangedSubview:[self p_key:UIColor.systemGray3Color name:@"Everything else" value:[NSString stringWithFormat:@"%ld%%", MAX(0, left)]]];
         [keys setCustomSpacing:12 afterView:split];
-        [self.below addArrangedSubview:[self p_card:@"What TikTok sent you" note:[NSString stringWithFormat:@"%@ in For You, counting the ones Sovereign blocked.", sovVideos(s.arrived)] rows:@[keys]]];
+        [self.below addArrangedSubview:[self p_card:@"What TikTok sent you" note:[NSString stringWithFormat:@"TikTok sent %@ to For You, counting the ones Sovereign blocked.", sovVideos(s.arrived)] rows:@[keys]]];
     }
 
     if (s.guessed) {
         NSMutableArray *rows = [NSMutableArray arrayWithObjects:
-            [self p_row:@"TikTok expected" value:[sovDuration(s.expected / s.guessed) stringByAppendingString:@" on each"] symbol:nil color:nil share:-1 tap:nil],
-            [self p_row:@"You stayed" value:[sovDuration(s.stayed / s.guessed) stringByAppendingString:@" on each"] symbol:nil color:nil share:-1 tap:nil],
-            [self p_row:@"Longer than expected" value:sovPercent(s.longer, s.guessed) symbol:nil color:nil share:-1 tap:nil], nil];
+            [self p_row:@"TikTok expected you to watch for" value:[sovDuration(s.expected / s.guessed) stringByAppendingString:@" on each"] symbol:nil color:nil share:-1 tap:nil],
+            [self p_row:@"You watched for" value:[sovDuration(s.stayed / s.guessed) stringByAppendingString:@" on each"] symbol:nil color:nil share:-1 tap:nil],
+            [self p_row:@"You watched longer than TikTok expected" value:sovPercent(s.longer, s.guessed) symbol:nil color:nil share:-1 tap:nil], nil];
         // Where it is most wrong, either way: at most three of each.
         NSArray<SovJournalTop *> *t = s.topics;
         for (NSUInteger i = 0; i < t.count; i++) {
@@ -2129,7 +2134,7 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
             [rows addObject:[self p_row:t[i].name value:[NSString stringWithFormat:@"%@, not %@", sovDuration(t[i].seconds / t[i].count), sovDuration(t[i].guess / t[i].count)]
                                  symbol:more ? @"arrow.up.right" : @"arrow.down.right" color:more ? UIColor.systemGreenColor : sovOrange() share:-1 tap:nil]];
         }
-        [self.below addArrangedSubview:[self p_card:@"TikTok\u2019s guess and you" note:[NSString stringWithFormat:@"%@ in For You came with a guess of how long you\u2019d stay.", sovVideos(s.guessed)] rows:rows]];
+        [self.below addArrangedSubview:[self p_card:@"TikTok\u2019s guesses compared to what you did" note:[NSString stringWithFormat:@"For %@ in For You, TikTok guessed how long you\u2019d watch.", sovVideos(s.guessed)] rows:rows]];
     }
 
     NSMutableArray *kinds = [NSMutableArray array];
@@ -2143,12 +2148,12 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
             [weak.navigationController pushViewController:b animated:YES];
         }]];
     }
-    [self.below addArrangedSubview:[self p_card:@"Blocked" note:s.blocked ? [NSString stringWithFormat:@"%@ blocked.", sovVideos(s.blocked)] : @"Nothing was blocked during this time." rows:kinds]];
+    [self.below addArrangedSubview:[self p_card:@"Blocked" note:s.blocked ? [NSString stringWithFormat:@"Sovereign blocked %@.", sovVideos(s.blocked)] : @"Sovereign didn\u2019t block any videos during this time." rows:kinds]];
 
     NSDictionary<NSString *, NSNumber *> *sessions = [SovereignSession.shared sessionsFrom:from to:to];
     NSInteger planned = sessions[@"planned"].integerValue, extra = sessions[@"extra"].integerValue;
     if (planned) {
-        NSMutableArray *rows = [NSMutableArray arrayWithObject:[self p_row:@"Stopped where you planned" value:[NSString stringWithFormat:@"%ld of %ld", (long)MAX(0, planned - sessions[@"passed"].integerValue), (long)planned] symbol:nil color:nil share:-1 tap:nil]];
+        NSMutableArray *rows = [NSMutableArray arrayWithObject:[self p_row:@"Stopped scrolling when you planned to" value:[NSString stringWithFormat:@"%ld of %ld", (long)MAX(0, planned - sessions[@"passed"].integerValue), (long)planned] symbol:nil color:nil share:-1 tap:nil]];
         if (extra) [rows addObject:[self p_row:@"Five more minutes" value:extra == 1 ? @"once" : [NSString stringWithFormat:@"%@ times", sovCount(extra)] symbol:nil color:nil share:-1 tap:nil]];
         [self.below addArrangedSubview:[self p_card:@"Sessions" note:nil rows:rows]];
     }
@@ -2178,9 +2183,9 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
         [tags addObject:[self p_row:name value:sovCount(t.count) symbol:nil color:nil share:t.count / widest tap:^{ [weak p_find:name]; }]];
     }
     if (people.count) [self.below addArrangedSubview:[self p_card:@"Most watched creators" note:nil rows:people]];
-    if (tags.count) [self.below addArrangedSubview:[self p_card:@"Most seen hashtags" note:@"By number of videos. Leaves out #fyp and similar tags." rows:tags]];
+    if (tags.count) [self.below addArrangedSubview:[self p_card:@"Most seen hashtags" note:@"Sorted by number of videos. #fyp and similar tags aren\u2019t included." rows:tags]];
 
-    UILabel *foot = sovLabel([NSString stringWithFormat:@"Since %@. Only on your phone.", sovFormat(sovDate(self.start), @"dMMMMyyyy")], UIFontTextStyleFootnote, UIColor.secondaryLabelColor, NO);
+    UILabel *foot = sovLabel([NSString stringWithFormat:@"Counted since %@. Your stats stay on your phone.", sovFormat(sovDate(self.start), @"dMMMMyyyy")], UIFontTextStyleFootnote, UIColor.secondaryLabelColor, NO);
     foot.textAlignment = NSTextAlignmentCenter;
     [self.below addArrangedSubview:foot];
 }

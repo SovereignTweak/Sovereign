@@ -249,7 +249,7 @@ static void flip(UITableViewController *c, NSString *title) {
     tap(all, @"#grwm");
     SovRuleEditController *edit = (SovRuleEditController *)nav.topViewController;
     [edit loadViewIfNeeded];
-    tap(edit, @"A day from now");
+    tap(edit, @"Ends in a day");
     flip(edit, @"Only in quiet hours");
     SovRule *r = [R ruleLike:[SovRule ruleFromText:@"#grwm"]];
     ok(r.quietOnly && r.expires > 0 && r.expires < week, @"the editor changes length and quiet hours");

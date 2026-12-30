@@ -83,8 +83,8 @@ static const double kLooked = 3;                           // shorter than this 
 + (void)install {
     [NSUserDefaults.standardUserDefaults registerDefaults:@{kRecall: @NO}];
     [SovereignRegistry addSection:@"Noticing time" rows:@[
-        @{@"key": kRecall, @"title": @"Ask which one you just saw", @"detail": @"Once a day, after 25 videos, it shows three pictures and asks which one you just saw.", @"was": @"memory quiz blur remember doomscroll",
-          @"skip": @"A matter of taste"},
+        @{@"key": kRecall, @"title": @"Ask which video I just saw", @"detail": @"Once a day, after 25 videos, Sovereign shows you three pictures and asks which video you just saw.", @"was": @"memory quiz blur remember doomscroll",
+          @"skip": @"This depends on what you like"},
     ]];
     NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
     [nc addObserver:[self shared] selector:@selector(p_shown:) name:SovVideoShownNotification object:nil];
@@ -231,10 +231,10 @@ static UIButton *sovPress(NSString *title, BOOL white, dispatch_block_t then) {
     }
     __weak SovRecallCard *me = self;
     _head = sovWords(UIFontTextStyleTitle2, YES, [UIColor colorWithWhite:1 alpha:0.9]);
-    _head.text = _title = @"Which one did you just see?";
+    _head.text = _title = @"Which of these videos did you just see?";
     _head.accessibilityTraits |= UIAccessibilityTraitHeader;
     _line = sovWords(UIFontTextStyleBody, NO, UIColor.secondaryLabelColor);
-    _line.text = _text = @"One of these was in your last ten videos.";
+    _line.text = _text = @"You saw one of these in your last ten videos.";
     UIStackView *row = [UIStackView new];
     row.spacing = 12;
     row.distribution = UIStackViewDistributionFillEqually;
@@ -259,8 +259,8 @@ static UIButton *sovPress(NSString *title, BOOL white, dispatch_block_t then) {
         [self->_covers addObject:b];
     }];
     _unsure = sovPress(@"Not sure", NO, ^{ [me answer:-1]; });
-    _enough = sovPress(@"That\u2019s enough for now", YES, ^{ if (me.onEnough) me.onEnough(); });
-    _go = sovPress(@"Go on", NO, ^{ [me p_go]; });
+    _enough = sovPress(@"I\u2019m done scrolling for now", YES, ^{ if (me.onEnough) me.onEnough(); });
+    _go = sovPress(@"Keep scrolling", NO, ^{ [me p_go]; });
     UIStackView *words = [[UIStackView alloc] initWithArrangedSubviews:@[_head, _line]], *buttons = [[UIStackView alloc] initWithArrangedSubviews:@[_unsure, _enough, _go]];
     for (UIStackView *s in @[words, buttons]) { s.axis = UILayoutConstraintAxisVertical; s.spacing = 8; }
     _enough.hidden = _go.hidden = YES;
@@ -298,9 +298,9 @@ static UIButton *sovPress(NSString *title, BOOL white, dispatch_block_t then) {
     if (right == NSNotFound) { [self p_go]; return; }
     BOOL knew = index == (NSInteger)right;
     _blurred = !knew;
-    NSArray *where = @[@"the first one", @"the one in the middle", @"the last one"];
-    _title = knew ? @"That\u2019s the one" : @"They\u2019re starting to blur together";
-    _text = knew ? @"Still sharp." : [NSString stringWithFormat:@"It was %@.", right < where.count ? where[right] : @"another one"];
+    NSArray *where = @[@"the first picture", @"the picture in the middle", @"the last picture"];
+    _title = knew ? @"Yes, that\u2019s the video" : @"The videos are starting to blur together";
+    _text = knew ? @"You\u2019re still paying attention." : [NSString stringWithFormat:@"The right answer was %@.", right < where.count ? where[right] : @"another video"];
     void (^change)(void) = ^{
         self->_head.text = self->_title;
         self->_line.text = self->_text;

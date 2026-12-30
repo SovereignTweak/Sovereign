@@ -44,8 +44,8 @@ static const NSTimeInterval kJust = 1;           // it stopped this shortly befo
     [nc addObserver:me selector:@selector(p_left) name:UIApplicationWillResignActiveNotification object:nil];
     [nc addObserver:me selector:@selector(interruptionOver) name:UIApplicationDidBecomeActiveNotification object:nil];
     [nc addObserver:me selector:@selector(p_sound:) name:AVAudioSessionInterruptionNotification object:nil];
-    return @{@"key": kRewind, @"title": @"Go back a little after a break", @"keep": @YES, @"was": @"rewind resume interruption call siri 5 seconds",
-             @"detail": @"After a call, Siri or a break, videos pick up 5 seconds earlier. Not when you pause them yourself."};
+    return @{@"key": kRewind, @"title": @"Rewind 5 seconds after a break", @"keep": @YES, @"was": @"rewind resume interruption call siri 5 seconds",
+             @"detail": @"When you come back from a call, Siri or another app, your video goes back 5 seconds. It doesn\u2019t if you paused the video yourself."};
 }
 
 - (void)p_left { [self interrupted:NO]; }

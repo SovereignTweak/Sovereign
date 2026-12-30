@@ -99,7 +99,7 @@ int main(void) { @autoreleasepool {
     check(told == 41 && asked == 40, @"known already: at once, and not asked again");
     reply = nil;
     [SovereignPoint find:video(100, 0.9) then:take]; pump(0.05);
-    check(!got && [why containsString:@"talk about this one"], why);
+    check(!got && [why containsString:@"sum up this video"], why);
     said = nil;
     [SovereignPoint find:video(100, 0.9) then:take]; pump(0.05);
     check(!got && [why containsString:@"no captions"], why);

@@ -78,8 +78,8 @@ const NSInteger SovPeopleMost = 20;
 }
 
 + (NSArray<NSDictionary *> *)rows {
-    return @[@{@"key": kOn, @"title": @"My people in the Sovereign menu", @"detail": @"Shows up once you\u2019ve picked someone.", @"was": @"favorite creators new videos finite", @"keep": @YES},
-             @{@"title": @"My people", @"detail": @"Pick creators and play only what they\u2019ve posted since last time.",
+    return @[@{@"key": kOn, @"title": @"Show My people in the Sovereign menu", @"detail": @"You\u2019ll see it there once you\u2019ve picked someone.", @"was": @"favorite creators new videos finite", @"keep": @YES},
+             @{@"title": @"My people", @"detail": @"Pick your favorite creators and watch only what they\u2019ve posted since the last time you looked.",
                @"value": ^NSString * { NSUInteger n = SovereignPeople.shared.people.count; return n ? @(n).stringValue : nil; },
                @"action": ^(UIViewController *from) { [SovPeopleScreen presentFrom:from]; }}];
 }
@@ -216,7 +216,7 @@ const NSInteger SovPeopleMost = 20;
     reel.onEnd = ^SovReelEnd * {
         NSString *line = [NSString stringWithFormat:@"%ld %@ from %ld %@, %@.", (long)videos.count, videos.count == 1 ? @"video" : @"videos", (long)who.count, who.count == 1 ? @"person" : @"people", sovDuration(seconds)];
         // Only the newest of each are asked for.
-        if (more) return [[SovReelEnd alloc] initWithTitle:@"That was the newest" line:[line stringByAppendingString:@" Someone posted more than that. The rest is on their profile."]];
+        if (more) return [[SovReelEnd alloc] initWithTitle:@"That was their newest video" line:[line stringByAppendingString:@" Someone posted more than that. The rest is on their profile."]];
         return [[SovReelEnd alloc] initWithTitle:@"You\u2019re all caught up" line:line];
     };
     return YES;
@@ -244,7 +244,7 @@ const NSInteger SovPeopleMost = 20;
     __weak SovPeopleScreen *me = self;
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone primaryAction:[UIAction actionWithHandler:^(UIAction *a) { [me dismissViewControllerAnimated:YES completion:nil]; }]];
     UIBarButtonItem *add = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd primaryAction:[UIAction actionWithHandler:^(UIAction *a) { [me add]; }]];
-    add.accessibilityLabel = @"Add someone";
+    add.accessibilityLabel = @"Add a creator";
     self.navigationItem.leftBarButtonItem = add;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.tableHeaderView = [self p_header];
@@ -303,8 +303,8 @@ const NSInteger SovPeopleMost = 20;
     _big.enabled = YES;
     NSString *said = nil;
     if (!people) {
-        c.title = @"Choose someone";
-        said = @"Pick the creators you\u2019d actually miss. You\u2019ll get their new videos, oldest first, and then you\u2019re done.";
+        c.title = @"Choose a creator";
+        said = @"Pick the creators you\u2019d actually miss. You\u2019ll see their new videos, oldest first, and nothing else.";
     } else if (all.looking) {
         c.title = @"Stop";
         c.showsActivityIndicator = YES;
@@ -312,11 +312,11 @@ const NSInteger SovPeopleMost = 20;
     } else if (videos) {
         c.title = [NSString stringWithFormat:@"Play %ld new %@", (long)videos, videos == 1 ? @"video" : @"videos"];
         c.image = [UIImage systemImageNamed:@"play.fill"];
-        said = [NSString stringWithFormat:@"%@, oldest first. It stops after the last one.", sovDuration(all.seconds)];
+        said = [NSString stringWithFormat:@"%@, oldest first. Playing stops after the last video.", sovDuration(all.seconds)];
     } else {
-        c.title = _looked ? @"Look again" : @"Look for new videos";
+        c.title = _looked ? @"Check again" : @"Look for new videos";
         NSString *problem = [[all.people valueForKeyPath:@"@distinctUnionOfObjects.problem"] firstObject];
-        said = problem ?: (_looked ? @"Nothing new. You\u2019re all caught up." : @"Only checks with TikTok when you tap this.");
+        said = problem ?: (_looked ? @"Nothing new. You\u2019re all caught up." : @"Sovereign only checks with TikTok when you tap this.");
     }
     _big.configuration = c;
     _said.text = said;
@@ -356,7 +356,7 @@ const NSInteger SovPeopleMost = 20;
 
 - (void)add {
     if ((NSInteger)self.all.people.count >= SovPeopleMost) {
-        [self p_say:[NSString stringWithFormat:@"%ld people is the limit", (long)SovPeopleMost] detail:@"Sovereign has to check with TikTok for each person. Swipe someone away to make room."];
+        [self p_say:[NSString stringWithFormat:@"You can add up to %ld people", (long)SovPeopleMost] detail:@"Sovereign has to check with TikTok for each person. To add someone else, swipe to remove a person first."];
         return;
     }
     SovPeoplePicker *picker = [[SovPeoplePicker alloc] initWithStyle:UITableViewStyleInsetGrouped];
@@ -375,7 +375,7 @@ const NSInteger SovPeopleMost = 20;
 
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return (NSInteger)self.all.people.count; }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
-    return self.all.people.count ? @"New people start with their last 7 days. Anything you already saw in For You is left out. The list stays on your phone." : nil;
+    return self.all.people.count ? @"When you add someone, you\u2019ll see their videos from the last 7 days, except the ones you\u2019ve already seen. The list stays on your phone." : nil;
 }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     UITableViewCell *c = [t dequeueReusableCellWithIdentifier:@"person"] ?: [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"person"];
@@ -418,7 +418,7 @@ const NSInteger SovPeopleMost = 20;
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Add someone";
+    self.title = @"Add a creator";
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     SovPerson *here = [SovPerson personFrom:[SovereignHub currentModel]];
     if (here && ![SovereignPeople.shared has:here.uid]) _here = here;
@@ -465,11 +465,11 @@ const NSInteger SovPeopleMost = 20;
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 2; }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return s == 0 ? self.p_showsHere : (NSInteger)_known.count; }
-- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return s == 0 ? (self.p_showsHere ? @"On screen now" : nil) : _known.count ? @"You watched the most" : nil; }
+- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return s == 0 ? (self.p_showsHere ? @"In the video you\u2019re watching" : nil) : _known.count ? @"Creators you watch the most" : nil; }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
     if (s == 0 || !_asked || _known.count) return nil;
     if (![SovereignJournal isOn]) return @"Turn on Remember videos to choose from everyone you\u2019ve watched.";
-    return _search.searchBar.text.length ? @"Nobody by that name in your watch history. Open one of their videos in For You, then add them here." : @"Nobody in your watch history yet.";
+    return _search.searchBar.text.length ? @"There\u2019s nobody with that name in your watch history. Watch one of their videos in For You, then add them here." : @"There\u2019s nobody in your watch history yet.";
 }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     UITableViewCell *c = [t dequeueReusableCellWithIdentifier:@"person"] ?: [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"person"];

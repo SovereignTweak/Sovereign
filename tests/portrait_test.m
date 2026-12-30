@@ -57,24 +57,24 @@ static void logic(void) {
     const NSInteger today = 20260103;   // the days before are in another year
     SovPortrait *p = [SovPortrait portraitOf:@[] today:today];
     check(!p.ready && !p.headline && p.videos == 0 && p.expected == -1, @"no videos, nothing to say");
-    check([waits(p, @"What it fills your feed with") isEqual:(@[@"What it fills your feed with", @0, @30])], @"and it says how many it takes");
+    check([waits(p, @"What TikTok fills your feed with") isEqual:(@[@"What TikTok fills your feed with", @0, @30])], @"and it says how many it takes");
     check([SovPortraitPoster pictureOf:p] == nil, @"nor a picture");
 
     NSMutableArray *r = rows();
     add(r, 29, ^(int i) { return row(today, who(i), @"Comedy", 20, 20, kRecent4); });
     p = [SovPortrait portraitOf:r today:today];
-    check(!p.ready && [waits(p, @"What it expects from you")[1] isEqual:@29], @"29 videos are not enough");
+    check(!p.ready && [waits(p, @"What TikTok expects you to do")[1] isEqual:@29], @"29 videos are not enough");
     [r addObject:row(today, @"one.more", @"Comedy", 20, 20, kRecent4)];
     p = [SovPortrait portraitOf:r today:today];
     check(p.ready && p.topics.count == 1 && near(p.topics[0].share, 1) && [p.headline isEqual:@"Mostly Comedy"] && p.rest == 0 && p.large == 1, @"30 are");
     check(near(p.expected, 20) && near(p.stayed, 20) && near(p.finish, 0.2) && near(p.comments, 0.3) && near(p.like, 0.004), @"its guesses are averaged");
-    check(!p.movedSince && [waits(p, @"How it moves") isEqual:(@[@"How it moves", @20260106])], @"on the first day it says when it can tell what moved");
+    check(!p.movedSince && [waits(p, @"How your topics change over time") isEqual:(@[@"How your topics change over time", @20260106])], @"on the first day it says when it can tell what moved");
     NSMutableArray *late = [r mutableCopy];
     [late insertObject:row(20251230, @"untagged", nil, 0, 5, nil) atIndex:0];
-    check([waits([SovPortrait portraitOf:late today:today], @"How it moves")[1] isEqual:@20260106], @"counted from the first day with topics");
+    check([waits([SovPortrait portraitOf:late today:today], @"How your topics change over time")[1] isEqual:@20260106], @"counted from the first day with topics");
     check(p.days.count == 0, @"one day is no row of days");
     check(!p.miss && p.comparable, @"a guess that is right is not a miss");
-    check(!p.pushed.count && [waits(p, @"Who it keeps sending you")[2] isEqual:@100], @"\"nobody\" takes a hundred videos");
+    check(!p.pushed.count && [waits(p, @"Creators TikTok keeps sending you")[2] isEqual:@100], @"\"nobody\" takes a hundred videos");
     [r addObject:@[@1]]; [r addObject:with(r[0], @{@0: NSNull.null, @1: NSNull.null, @2: NSNull.null, @3: NSNull.null, @10: @7, @11: @[], @12: @"x"})];
     check([SovPortrait portraitOf:r today:today] != nil, @"odd rows do no harm");
 
@@ -138,7 +138,7 @@ static void logic(void) {
     check([p.miss.text isEqual:@"This video is longer, and you seem to like longer videos"] || [p.miss.text isEqual:@"News"], [@"the furthest guess is found: " stringByAppendingString:p.miss.text ?: @"none"]);
     check(p.miss.count == 12 && near(p.miss.expected, 40) && near(p.miss.stayed, 9), @"with both numbers, not from six odd videos nor from one long one");
     NSString *hopes = [[p.hopes valueForKey:@"what"] componentsJoinedByString:@", "], *topics = [[p.hopes valueForKey:@"topic"] componentsJoinedByString:@", "], *values = [[p.hopes valueForKey:@"value"] componentsJoinedByString:@", "];
-    check([hopes isEqual:@"You stay longest, You watch to the end, You open the comments, You like it"] && [topics isEqual:@"News, Pets, News, Pets"] && [values isEqual:@"40s, 50%, 60%, 2.0%"] && p.hopes[0].count == 12, [NSString stringWithFormat:@"where it expects the most: %@ | %@", topics, values]);
+    check([hopes isEqual:@"What you watch the longest, You\u2019ll watch to the end, You\u2019ll open the comments, You\u2019ll like it"] && [topics isEqual:@"News, Pets, News, Pets"] && [values isEqual:@"40s, 50%, 60%, 2.0%"] && p.hopes[0].count == 12, [NSString stringWithFormat:@"where it expects the most: %@ | %@", topics, values]);
     NSInteger ends = 0;   // 30 s long, on screen for 29 or more
     for (NSArray *x in r) ends += [x[2] doubleValue] >= [x[7] doubleValue] - 1;
     check(p.timed == 72 && near(p.finished, ends / 72.0), [NSString stringWithFormat:@"watched to the end is counted (%ld of 72)", (long)ends]);
@@ -154,7 +154,7 @@ static void logic(void) {
     // --- who it keeps sending ---
     r = rows();
     add(r, 100, ^(int i) { return row(today, who(i), nil, 0, 20, nil); });
-    check([SovPortrait portraitOf:r today:today].nobody && !waits([SovPortrait portraitOf:r today:today], @"Who it keeps sending you"), @"nobody, and enough videos to say so");
+    check([SovPortrait portraitOf:r today:today].nobody && !waits([SovPortrait portraitOf:r today:today], @"Creators TikTok keeps sending you"), @"nobody, and enough videos to say so");
     NSMutableArray *old = [r mutableCopy];
     add(old, 4, ^(int i) { return with(row(today, @"from.before", nil, 0, 1, nil), @{@15: NSNull.null}); });
     p = [SovPortrait portraitOf:old today:today];

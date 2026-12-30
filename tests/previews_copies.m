@@ -41,7 +41,7 @@ static void sovHistory(BOOL seen) {
         add(number(9), @"catnamedgerald", @"Gerald has discovered the dishwasher", 5, nil);
         add(number(40), @"dailypaws", @"he does this every night", 31, nil);
     }
-    NSDictionary *copy = @{@"blocked": @YES, @"rule": @"TikTok counts it as a video you\u2019ve seen", @"source": @"feed.copy"};
+    NSDictionary *copy = @{@"blocked": @YES, @"rule": @"TikTok says you\u2019ve already seen this video", @"source": @"feed.copy"};
     add(number(1), @"funny.animals.tv", @"POV: your cat is a plumber", 0.02, copy);
     add(number(1.5), @"meme.archive", @"this one again lol", 0.1, copy);
     add(number(3), @"dealsbydana", @"run don't walk", 0.12, @{@"blocked": @YES, @"signals": @(SovSignalShop), @"reasons": @[@"Sells a TikTok Shop product: Pasta maker"]});

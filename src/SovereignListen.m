@@ -65,10 +65,10 @@ static atomic_bool sovListening;
     [SovereignHub addAction:@"Listen" symbol:@"waveform" order:45
                     visible:^BOOL { return [SovereignManager on:kListen] && ![SovereignListen on] && !me.ending; }
                     handler:^(id model, UIViewController *from) { [from presentViewController:[SovListenChoices sheet] animated:YES completion:nil]; }];
-    [SovereignHub addAction:@"Stop listening" symbol:@"stop.circle" order:45 visible:^BOOL { return [SovereignListen on] || me.ending; }
+    [SovereignHub addAction:@"Turn off Listen" symbol:@"stop.circle" order:45 visible:^BOOL { return [SovereignListen on] || me.ending; }
                     handler:^(id model, UIViewController *from) { [me stop]; }];
     [SovereignRegistry addSection:@"Listen" rows:@[
-        @{@"key": kListen, @"title": @"Listen", @"detail": @"In the Sovereign menu. Plays videos that are mostly talking, one after another."},
+        @{@"key": kListen, @"title": @"Listen", @"detail": @"In the Sovereign menu. Plays videos with a lot of talking, one after another."},
         [SovereignVoice row],
     ]];
     NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
@@ -105,7 +105,7 @@ static double sovWorth(id model) {
     return speech < 0 ? 0.5 : speech;           // not measured: could be either
 }
 
-static SovereignReason *sovWhy(void) { return [SovereignReason text:@"You\u2019re in Listen, and this one isn\u2019t mostly talking" source:@"feed.listen"]; }
+static SovereignReason *sovWhy(void) { return [SovereignReason text:@"You\u2019re using Listen, and this video doesn\u2019t have much talking" source:@"feed.listen"]; }
 
 // The videos that may stay although they are not mostly talking.
 static NSMutableSet<NSString *> *sovAllowed(void) {
@@ -196,7 +196,7 @@ static BOOL sovIsAllowed(NSString *item) { @synchronized (sovAllowed()) { return
     if (self.ending) [[SovereignPlayer shared] cancelSleep];
     [self p_finish];
     [[UIImpactFeedbackGenerator new] impactOccurred];
-    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, @"Stopped listening");
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, @"Listen is off");
 }
 
 - (void)p_finish {
@@ -296,7 +296,7 @@ static BOOL sovIsAllowed(NSString *item) { @synchronized (sovAllowed()) { return
     if (voice.note) {
         [pill showText:voice.note spoken:voice.note symbol:voice.open ? @"mic.fill" : @"mic.slash.fill"];
     } else if (self.ending) {
-        [pill showText:@"Stops after this video" spoken:@"TikTok pauses after this video" symbol:@"moon.zzz"];
+        [pill showText:@"Stopping after this video" spoken:@"TikTok pauses after this video" symbol:@"moon.zzz"];
     } else if (self.until) {
         long m = self.p_minutesLeft;
         [pill showText:[NSString stringWithFormat:@"Listening, %ld min", m] spoken:[NSString stringWithFormat:@"Listening, %ld %@ left", m, m == 1 ? @"minute" : @"minutes"] symbol:voice.open ? @"mic.fill" : @"waveform"];
@@ -315,7 +315,7 @@ static BOOL sovIsAllowed(NSString *item) { @synchronized (sovAllowed()) { return
     _opens = opens;
     _cross.image = [UIImage systemImageNamed:opens ? @"chevron.right" : @"xmark.circle.fill"];
     _cross.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithTextStyle:opens ? UIFontTextStyleCaption1 : UIFontTextStyleSubheadline];
-    self.accessibilityHint = opens ? @"Shows what they say" : @"Goes back to the normal feed";
+    self.accessibilityHint = opens ? @"Shows the words in this video" : @"Goes back to your normal feed";
 }
 - (instancetype)initWithFrame:(CGRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
@@ -355,7 +355,7 @@ static BOOL sovIsAllowed(NSString *item) { @synchronized (sovAllowed()) { return
         [self.heightAnchor constraintGreaterThanOrEqualToConstant:44],
     ]];
     self.isAccessibilityElement = YES;
-    self.accessibilityHint = @"Goes back to the normal feed";
+    self.accessibilityHint = @"Goes back to your normal feed";
     return self;
 }
 - (void)showText:(NSString *)text spoken:(NSString *)spoken symbol:(NSString *)symbol {
@@ -371,7 +371,7 @@ static BOOL sovIsAllowed(NSString *item) { @synchronized (sovAllowed()) { return
 
 @implementation SovListenChoices
 
-static NSArray<NSArray *> *sovTimes(void) { return @[@[@"Until I stop", @0], @[@"10 minutes", @10], @[@"30 minutes", @30], @[@"1 hour", @60]]; }
+static NSArray<NSArray *> *sovTimes(void) { return @[@[@"Until I turn it off", @0], @[@"10 minutes", @10], @[@"30 minutes", @30], @[@"1 hour", @60]]; }
 
 + (UIViewController *)sheet {
     UINavigationController *nav = sovNav([[self alloc] initWithStyle:UITableViewStyleInsetGrouped]);
@@ -390,10 +390,10 @@ static NSArray<NSArray *> *sovTimes(void) { return @[@[@"Until I stop", @0], @[@
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 2; }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return s ? 1 : (NSInteger)sovTimes().count; }
-- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return s ? nil : @"For how long"; }
+- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return s ? nil : @"How long to listen"; }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
-    if (s) return [SovereignVoice shared].problem ?: @"Say next, back, pause or play. The mic is only on while you listen without headphones. Your phone recognizes the words itself, and nothing gets sent.";
-    return @"For You only plays videos that are mostly talking, once each. Leave the screen on. With it off, TikTok won\u2019t move to the next one.";
+    if (s) return [SovereignVoice shared].problem ?: @"You can say \u201Cnext\u201D, \u201Cback\u201D, \u201Cpause\u201D or \u201Cplay\u201D. Your mic is only on while you use Listen without headphones. Your phone understands the words by itself, and nothing gets sent.";
+    return @"For You only plays videos with a lot of talking, and it plays each one once. Leave your screen on. If you turn it off, TikTok won\u2019t go to the next video.";
 }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];

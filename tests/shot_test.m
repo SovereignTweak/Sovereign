@@ -80,7 +80,7 @@ int main(void) { @autoreleasepool {
     [SovereignShare install];
     method_setImplementation(class_getClassMethod([SovereignPlayer class], @selector(saveImage:then:)), imp_implementationWithBlock(^(id me, UIImage *i, void (^done)(BOOL, NSString *)) {
         saves++;
-        done(works, works ? @"Saved to Photos" : @"Let TikTok use Photos in Settings");
+        done(works, works ? @"Saved to Photos" : @"Allow TikTok to use Photos in the Settings app");
     }));
 
     check(![SovereignShot cardNow], @"nothing on screen, no card");
@@ -97,7 +97,7 @@ int main(void) { @autoreleasepool {
     view.somewhere = NSObject.new;
     SovShotCard *card = [SovereignShot cardNow];
     check(card && p.asked == 1, @"a video on screen: one picture, one card");
-    check(says(card, @"Clean frame") && says(card, @"1080 \u00d7 1920"), @"it says how large the picture is");
+    check(says(card, @"Clean screenshot") && says(card, @"1080 \u00d7 1920"), @"it says how large the picture is");
     [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"sov_player_shot"];
     check(![SovereignShot cardNow] && p.asked == 1, @"switched off, the player is not even asked");
     [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"sov_player_shot"];
@@ -134,7 +134,7 @@ int main(void) { @autoreleasepool {
     check(card.left == 6, @"in front it does");
     works = NO;
     [card.saveButton sendActionsForControlEvents:UIControlEventTouchUpInside];
-    check(saves == 1 && says(card, @"Let TikTok use Photos in Settings") && card.saveButton.enabled && card.left == 8, @"not allowed: it says what to do, and can be tried again");
+    check(saves == 1 && says(card, @"Allow TikTok to use Photos in the Settings app") && card.saveButton.enabled && card.left == 8, @"not allowed: it says what to do, and can be tried again");
     works = YES;
     [card.saveButton sendActionsForControlEvents:UIControlEventTouchUpInside];
     check(saves == 2 && says(card, @"Saved to Photos") && !card.saveButton.enabled && card.left == 3, @"saved, once, and it leaves soon");

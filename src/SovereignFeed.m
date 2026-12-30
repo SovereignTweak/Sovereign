@@ -13,7 +13,7 @@ static NSString *length(NSInteger seconds) {
 
 + (SovereignReason *)reasonAlreadySeen:(id)model {
     if (![SovereignManager dedupeSeen] || ![SovereignManager hasSeenAwemeId:sovString(model, @"itemID").lowercaseString]) return [[SovereignCopies shared] reasonToDrop:model];
-    return because(@"seen", @"You\u2019ve seen it");
+    return because(@"seen", @"You\u2019ve already seen this video");
 }
 
 // TikTok's label, and what makers write themselves. "#ai" alone is not here: people who talk about it use that too.

@@ -420,7 +420,7 @@ static NSString *sovVideos(NSInteger n) { return [NSString stringWithFormat:@"%@
     UIView *sky = [SovFarSkyView new];
     sky.userInteractionEnabled = NO;
     sovPin(sky, card, UIEdgeInsetsZero);
-    UILabel *head = sovLabel(way == SovFarThumb ? @"Your thumb" : @"On 35 mm film", sovFont(UIFontTextStyleSubheadline), sovWhite(0.85)), *big = sovLabel(@"", sovFont(UIFontTextStyleBody), UIColor.whiteColor);
+    UILabel *head = sovLabel(way == SovFarThumb ? @"How far your thumb went" : @"Your videos as 35 mm film", sovFont(UIFontTextStyleSubheadline), sovWhite(0.85)), *big = sovLabel(@"", sovFont(UIFontTextStyleBody), UIColor.whiteColor);
     big.attributedText = sovBig(metres, sovRound(UIFontTextStyleLargeTitle, 40, UIFontWeightBold, 64));
     big.numberOfLines = 1; big.adjustsFontSizeToFitWidth = YES; big.minimumScaleFactor = 0.5;
     UILabel *line = sovLabel(say.text, sovRound(UIFontTextStyleHeadline, 17, UIFontWeightSemibold, 40), UIColor.whiteColor);
@@ -443,7 +443,7 @@ static NSString *sovVideos(NSInteger n) { return [NSString stringWithFormat:@"%@
     card.isAccessibilityElement = YES;
     card.accessibilityTraits = UIAccessibilityTraitButton;
     card.accessibilityLabel = [NSString stringWithFormat:@"%@: %@. %@.", head.text, SovFarLength(metres, YES), say.text];
-    card.accessibilityHint = @"Shows how far that is";
+    card.accessibilityHint = @"Shows how far your thumb went";
     return card;
 }
 - (void)setHighlighted:(BOOL)h { [super setHighlighted:h]; self.alpha = h ? 0.8 : 1; }
@@ -630,11 +630,11 @@ static const double kDecade = 290;                      // points for ten times 
     double metres = [_story metres:_way];
     _caption.text = _way == SovFarThumb ? [@"Your thumb, " stringByAppendingString:sovVideos(_story.videos)] : @"Your videos on 35 mm film";
     SovFarSaying *s = _sayings.count ? _sayings[_pick % _sayings.count] : nil;
-    _line.text = s.text ?: @"Nothing yet";
+    _line.text = s.text ?: @"Nothing here yet";
     [_picture show:s.thing ratio:s.ratio];
     _turn.hidden = _sayings.count < 2;
     SovFarThing *next = [_story next:_way];
-    _next.text = !_story.videos ? @"" : !next ? @"That\u2019s it. There\u2019s nothing farther." : [NSString stringWithFormat:@"Next: %@, %@", next.name, SovFarWhen([_story daysTo:next by:_way], NSDate.date)];
+    _next.text = !_story.videos ? @"" : !next ? @"That\u2019s everything. Nothing on this list is farther." : [NSString stringWithFormat:@"Next: %@, %@", next.name, SovFarWhen([_story daysTo:next by:_way], NSDate.date)];
     _big.accessibilityLabel = SovFarLength(metres, YES);
 }
 - (void)p_another {
@@ -1041,7 +1041,7 @@ static NSString *sovDayName(NSDate *day, NSDate *now) {
         [big addAttribute:NSForegroundColorAttributeName value:UIColor.whiteColor range:NSMakeRange(0, big.length)];
         say(plain(way == SovFarThumb ? @"My thumb went" : @"What I watched, on 35 mm film", sovRound(nil, 17, UIFontWeightMedium, 0), 0.9), -4);
         say(big, -2);
-        say(plain(saying.text ?: @"Nothing yet", sovRound(nil, saying.text.length > 44 ? 20 : 24, UIFontWeightSemibold, 0), 1), 0);
+        say(plain(saying.text ?: @"Nothing here yet", sovRound(nil, saying.text.length > 44 ? 20 : 24, UIFontWeightSemibold, 0), 1), 0);
         NSAttributedString *foot = plain([sovVideos(story.videos) stringByAppendingString:@" on TikTok"], sovRound(nil, 13, UIFontWeightMedium, 0), 0.85);
         [foot drawAtPoint:CGPointMake(28, size.height - 38)];
     }];

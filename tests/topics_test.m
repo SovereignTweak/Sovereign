@@ -434,7 +434,7 @@ int main(void) { @autoreleasepool {
         return [on componentsJoinedByString:@"+"];
     };
     SovRule *pets = [SovRule topic:@"Pets"];
-    is(ticked(pets), @"As usual", @"the menu starts at as usual");
+    is(ticked(pets), @"The usual amount", @"the menu starts at as usual");
     press(@"At most 1 in 5", pets, SovRuleWeek);
     SovRule *now = [R ruleLike:pets];
     check(now.every == 5 && fabs(now.expires - now.created - 7 * 86400) < 1, @"less, for as long as the sheet says");
@@ -448,7 +448,7 @@ int main(void) { @autoreleasepool {
     check([R ruleLike:pets].every == 2 && ![R ruleLike:pets].timed, @"those hours were for muting");
     press(@"Mute", pets, SovRuleDay);
     is(ticked(pets), @"Mute", @"mute is mute");
-    press(@"As usual", pets, SovRuleDay);
+    press(@"The usual amount", pets, SovRuleDay);
     check(![R ruleLike:pets] && [R.undoTitle isEqual:@"Pets as usual"], @"and back to as usual");
 
     printf("\n-- what this phone has seen\n");

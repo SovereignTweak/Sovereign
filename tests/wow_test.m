@@ -59,7 +59,7 @@ static void good(void) {
     why = nil;
     double food = [taste for:@"noodle.nook" topics:@[@"Food & Drink"] why:&why], fun = [taste for:@"loud" topics:@[@"Comedy"] why:nil], new = [taste for:@"nobody" topics:@[] why:nil], once = [taste for:@"once" topics:@[] why:nil];
     check(food > 0.8 && fun < 0.5 && new == 0.5 && once < 0.75 && once > 0.5, [NSString stringWithFormat:@"what you stay for %.2f, what you skip %.2f, unknown %.2f, one time only %.2f", food, fun, new, once]);
-    check([why hasPrefix:@"You stay for"], why);
+    check([why hasPrefix:@"You usually watch @"], why);
     check([[SovTaste tasteFrom:@[]] for:@"x" topics:@[@"y"] why:nil] == 0.5, @"an empty history has no opinion");
 
     AWEAwemeModel *best = video(@"noodle.nook", 40, 1e6, 1.5e5, 2.5e4, 5e3), *poor = video(@"loud", 40, 1e6, 2e4, 9e2, 2e2), *bait = video(@"noodle.nook", 40, 1e6, 1.5e5, 2.5e4, 5e3), *ad = video(@"noodle.nook", 40, 1e6, 1.5e5, 2.5e4, 5e3);
@@ -115,7 +115,7 @@ static void recap(void) {
     AWEAwemeModel *f = video(@"f", 20, 1, 1, 1, 1); show(f); pass(25); [SovereignBus postBlocked:f reason:nil where:@"on screen"];
     check(![[[r best:9] valueForKey:@"handle"] containsObject:@"f"], @"one that Sovereign skipped is not one of them");
     SovCalmCard *card = [[SovCalmCard alloc] initWithWhy:SovCalmLast night:NO bedtime:nil];
-    check([card.text containsString:@"last one"], @"the card still says why");
+    check([card.text containsString:@"last video"], @"the card still says why");
     card = [[SovCalmCard alloc] initWithPicked:10 of:84];
     check([card.text isEqual:@"The best 10 out of 84 videos."] && card.why == SovCalmPicked, card.text);
     [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationWillResignActiveNotification object:nil]; pass(1900);
@@ -137,21 +137,21 @@ static void breath(void) {
     void (^visit)(double, double) = ^(double away, double stay) { shown = nil; pass(away); plays = before; [b coming]; plays = YES; [b opened]; pump(0.02); pass(stay); plays = NO; [b left]; };      // TikTok plays again before it says that it is open
     visit(0, 60); check(!shown, @"the first time: nothing");
     visit(120, 60); check(!shown, @"the second: nothing");
-    visit(120, 30); check([shown isEqual:@"Third time this hour"], shown ?: @"the third time in an hour, straight back: it asks");
+    visit(120, 30); check([shown isEqual:@"This is the third time you\u2019ve opened your feed this hour"], shown ?: @"the third time in an hour, straight back: it asks");
     before = YES; visit(60, 30); check(!shown, @"it played on with the screen off: that was listening"); before = NO;
     visit(1, 30); check(!shown && b.today == 4, @"a look at a notification is not leaving");
     visit(1200, 30); check(!shown, @"twenty minutes later is no reflex");
-    visit(60, 30); check([shown isEqual:@"Sixth time this hour"], shown ?: @"but the next one is");
+    visit(60, 30); check([shown isEqual:@"This is the sixth time you\u2019ve opened your feed this hour"], shown ?: @"but the next one is");
     visit(2 * 3600, 30); check(!shown, @"two hours later: nothing");
     free = NO; shown = nil; pass(60); [b opened]; pass(60); [b left]; pass(60); [b opened]; pump(0.05); check(!shown, @"not over another screen");
     free = YES; pump(0.4); check(shown != nil, @"but when the feed is there a moment later");
     [b forgive]; shown = nil; pass(5); [b opened]; pump(0.02); check(!shown, @"not when Sovereign itself opened it again"); [b left];
     [NSUserDefaults.standardUserDefaults setInteger:SovBreathOff forKey:@"sov_calm_breath"]; visit(60, 5); visit(60, 5); visit(60, 5); check(!shown, @"never, when it is off");
     [NSUserDefaults.standardUserDefaults setInteger:SovBreathAlways forKey:@"sov_calm_breath"]; visit(5 * 3600, 5); check(shown != nil, shown ?: @"every time, when you want that");
-    pass(86400); visit(0, 5); check([shown isEqual:@"First time today"], shown);
+    pass(86400); visit(0, 5); check([shown isEqual:@"This is the first time you\u2019ve opened your feed today"], shown);
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"sov_calm_breath"];
 
-    SovBreathCard *c = [[SovBreathCard alloc] initWithWhy:@"Third time this hour" turned:2 asked:5];
+    SovBreathCard *c = [[SovBreathCard alloc] initWithWhy:@"This is the third time you\u2019ve opened your feed this hour" turned:2 asked:5];
     __block int opened = 0, turned = 0; c.onOpen = ^{ opened++; }; c.onTurn = ^{ turned++; };
     c.frame = CGRectMake(0, 0, 393, 700); [c layoutIfNeeded];
     check(!c.asking, @"first the breath"); [c finish]; check(c.asking, @"then the question");

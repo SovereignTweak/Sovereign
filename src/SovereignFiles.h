@@ -13,5 +13,6 @@
 @interface SovereignFiles : NSObject
 + (void)keep:(NSArray<NSURL *> *)files then:(void (^)(NSString *problem))then;   // in Photos. nil: all of them are there. Main thread
 + (void)share:(NSArray *)things from:(UIViewController *)from;    // the usual sheet; files, or an address
++ (NSURL *)file:(NSData *)data as:(NSString *)name;               // in that folder, under this very name. nil: it did not work. Any thread
 + (void)tidy;                                                     // at launch: what earlier downloads left behind
 @end

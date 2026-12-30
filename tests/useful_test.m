@@ -385,7 +385,7 @@ static void choice(void) {
     NSString *useful = @"b|a|c|😂|🔥|e|d|first|💀";
     is(texts(d.dataList), useful, @"two pages in order");
     UIButton *b = p.button;
-    is(b.accessibilityValue, @"Useful first", @"the button says which order it is");
+    is(b.accessibilityValue, @"On", @"the button says that it is on");
     check(b && CGRectGetMaxX(b.frame) < 179 && b.frame.size.width > 80 && fabs(CGRectGetMidY(b.frame) - 56.5) <= 1, [@"left of the title: " stringByAppendingString:NSStringFromCGRect(b.frame)]);
     check([b pointInside:CGPointMake(40, -8) withEvent:nil] && [b pointInside:CGPointMake(40, 34) withEvent:nil], @"44 points to touch");
     p.list.tableView.contentOffset = CGPointMake(0, 50);
@@ -394,7 +394,7 @@ static void choice(void) {
     settle();
     is(texts(d.dataList), texts([one arrayByAddingObjectsFromArray:two]), @"one tap brings back TikTok's order exactly");
     check(![[p heights] containsObject:@0], @"with nothing folded");
-    is(p.button.accessibilityValue, @"TikTok’s order", @"and says so");
+    is(p.button.accessibilityValue, @"Off", @"and says so");
     check(p.list.tableView.contentOffset.y == 0, @"from the top");
     more(d, @[say(@"🙃"), answered(@"f", 1)]);
     is(texts([d.dataList subarrayWithRange:NSMakeRange(9, 2)]), @"🙃|f", @"the next page comes as TikTok sent it");
@@ -402,7 +402,7 @@ static void choice(void) {
     tap(p.button);
     settle();
     is(texts(d.dataList), [useful stringByAppendingString:@"|f|🙃"], @"another tap puts all three pages in order");
-    is(p.button.accessibilityValue, @"Useful first", @"and says so");
+    is(p.button.accessibilityValue, @"On", @"and says so");
 
     // Another list that was loaded before the choice changed.
     TTKCommentListDataController *old = list();
@@ -460,6 +460,7 @@ static void quick(void) {
 
 int main(void) {
     @autoreleasepool {
+        [NSUserDefaults.standardUserDefaults removePersistentDomainForName:NSProcessInfo.processInfo.processName];
         [SovereignUseful install];
         check([SovereignManager on:@"sov_usefulComments"] && [SovereignManager on:@"sov_foldComments"] && ![SovereignManager on:@"sov_commentsTheirs"], @"on to begin with");
         words(); kinds(); order(); stays(); copies(); folds(); pictures(); choice(); quick();

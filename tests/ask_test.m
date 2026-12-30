@@ -41,7 +41,7 @@ int main(void) { @autoreleasepool {
         for (NSUInteger j = 0; j < 4; j++) if (j != i) all[j]();
         check(done == 3 && !alert, [keys[i] stringByAppendingString:@" asks about nothing else"]);
         all[i]();
-        check(done == 3 && [alert[@"title"] isEqual:titles[i]] && [alert[@"yes"] isEqual:yes[i]] && [alert[@"text"] isEqual:@"You asked Sovereign to check first."], titles[i]);
+        check(done == 3 && [alert[@"title"] isEqual:titles[i]] && [alert[@"yes"] isEqual:yes[i]] && [alert[@"text"] isEqual:@"You told Sovereign to ask you first."], titles[i]);
         ((dispatch_block_t)alert[@"go"])();
         check(done == 4, @"a yes does it, once");
     }

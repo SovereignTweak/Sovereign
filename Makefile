@@ -5,8 +5,9 @@ include $(THEOS)/makefiles/common.mk
 TWEAK_NAME = Sovereign
 
 # Every hook file (.x) and everything behind them.
-Sovereign_FILES = $(wildcard src/*.x src/*.m src/*.c src/Settings/*.m)
-Sovereign_FRAMEWORKS = UIKit Foundation CoreGraphics Photos CoreServices SystemConfiguration SafariServices Security QuartzCore AVFoundation LocalAuthentication UniformTypeIdentifiers Network
+# SovereignMove.m first: what is linked first starts first, and it has to run before anything reads a setting.
+Sovereign_FILES = src/SovereignMove.m $(filter-out src/SovereignMove.m,$(wildcard src/*.x src/*.m src/*.c src/Settings/*.m))
+Sovereign_FRAMEWORKS = UIKit Foundation CoreGraphics Photos CoreServices SystemConfiguration SafariServices Security QuartzCore AVFoundation LocalAuthentication UniformTypeIdentifiers Network ImageIO
 Sovereign_LIBRARIES = sqlite3
 Sovereign_CFLAGS = -fobjc-arc -Wno-unused-variable -Wno-unused-value -Wno-deprecated-declarations -Wno-nullability-completeness -Wno-unused-function -Wno-incompatible-pointer-types
 

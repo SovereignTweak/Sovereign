@@ -20,7 +20,7 @@ static NSDate *sovNow(void) { return SovereignKeep.shared.clock(); }
 }
 
 static NSString *sovTabKey(SovKeepTab t) { return @[@"sov_journal_back", @"sov_journal_later", @"sov_journal_remind"][t]; }
-static NSString *sovTabName(SovKeepTab t) { return @[@"Just seen", @"Watch later", @"Reminders"][t]; }
+static NSString *sovTabName(SovKeepTab t) { return @[@"Just watched", @"Watch later", @"Reminders"][t]; }
 
 - (instancetype)initWithTab:(SovKeepTab)tab {
     if ((self = [super initWithStyle:UITableViewStylePlain])) _showing = tab;
@@ -114,9 +114,9 @@ static NSString *sovTabName(SovKeepTab t) { return @[@"Just seen", @"Watch later
 
 - (UIView *)p_empty {
     switch (self.showing) {
-        case SovKeepTabLater: return sovJournalEmpty(@"clock", @"Nothing to watch later", @"Choose \"Come back to it\" in the Sovereign menu, then \"Watch later\". Videos leave this list once you\u2019ve watched them.");
-        case SovKeepTabReminders: return sovJournalEmpty(@"bell", @"No reminders", @"Choose \"Come back to it\" in the Sovereign menu, then \"Remind me\".");
-        default: return sovJournalEmpty(@"arrow.uturn.backward", @"Nothing yet", @"The last videos you watched show up here.");
+        case SovKeepTabLater: return sovJournalEmpty(@"clock", @"No videos saved for later", @"In the Sovereign menu, tap \"Come back to this video\", then \"Watch later\". Videos leave this list once you\u2019ve watched them.");
+        case SovKeepTabReminders: return sovJournalEmpty(@"bell", @"No reminders", @"In the Sovereign menu, tap \"Come back to this video\", then \"Remind me\".");
+        default: return sovJournalEmpty(@"arrow.uturn.backward", @"Nothing here yet", @"You\u2019ll see the last videos you watched here.");
     }
 }
 
@@ -136,7 +136,7 @@ static NSString *sovTabName(SovKeepTab t) { return @[@"Just seen", @"Watch later
         NSDictionary *s = self.sections[p.section];
         UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
         UIListContentConfiguration *k = UIListContentConfiguration.subtitleCellConfiguration;
-        k.text = s[@"play"] ? @"Play all in a row" : @"Everything you\u2019ve seen";
+        k.text = s[@"play"] ? @"Play all of these videos" : @"Every video you\u2019ve seen";
         k.secondaryText = s[@"detail"];
         k.secondaryTextProperties.color = UIColor.secondaryLabelColor;
         k.image = [UIImage systemImageNamed:s[@"play"] ? @"play.fill" : @"magnifyingglass"];
@@ -275,7 +275,7 @@ static NSString *sovTabName(SovKeepTab t) { return @[@"Just seen", @"Watch later
     self.titleLabel.numberOfLines = 1;
     [self.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     self.accessibilityLabel = text;
-    self.accessibilityHint = @"Plays what you were watching before the feed refreshed";
+    self.accessibilityHint = @"Plays the video you were watching before TikTok refreshed your feed";
     return self;
 }
 @end
@@ -328,9 +328,9 @@ static UIButton *sovTap(NSString *title, BOOL strong, void (^tap)(void)) {
     [close setImage:[UIImage systemImageNamed:@"xmark" withConfiguration:[UIImageSymbolConfiguration configurationWithTextStyle:UIFontTextStyleFootnote]] forState:UIControlStateNormal];
     close.tintColor = UIColor.secondaryLabelColor;
     close.accessibilityLabel = @"Not now";
-    close.accessibilityHint = @"It stays in your reminders";
+    close.accessibilityHint = @"The video stays in your reminders";
     [close.widthAnchor constraintEqualToConstant:44].active = [close.heightAnchor constraintEqualToConstant:44].active = YES;
-    UILabel *title = sovLine(one ? @"You wanted to watch this" : [NSString stringWithFormat:@"You wanted to watch these %lu", (unsigned long)videos.count], UIFontTextStyleFootnote, UIColor.secondaryLabelColor, 0);
+    UILabel *title = sovLine(one ? @"You wanted to watch this video" : [NSString stringWithFormat:@"You wanted to watch these %lu videos", (unsigned long)videos.count], UIFontTextStyleFootnote, UIColor.secondaryLabelColor, 0);
     title.accessibilityTraits |= UIAccessibilityTraitHeader;
     UIStackView *head = [[UIStackView alloc] initWithArrangedSubviews:@[bell, title, close]];
     head.spacing = 6;

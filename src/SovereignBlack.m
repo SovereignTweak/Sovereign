@@ -37,7 +37,7 @@ UIColor *SovBlackened(UIColor *plain, NSInteger layer) {
 + (void)install {
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{kBlack: @NO}];
     [SovereignRegistry addSection:@"Dark screen" rows:@[
-        @{@"key": kBlack, @"title": @"Pure black", @"detail": @"True black for comments, inbox, profile and settings when TikTok is in dark mode.",
+        @{@"key": kBlack, @"title": @"Pure black", @"detail": @"Makes comments, your inbox, profiles and settings completely black when TikTok is in dark mode.",
           @"note": @"Close and reopen TikTok to see it everywhere.", @"was": @"oled amoled dark mode theme gray background night battery"},
     ]];
 }

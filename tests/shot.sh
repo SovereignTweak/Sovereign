@@ -22,7 +22,7 @@ trap 'exit 1' INT TERM
 app=$out/Host.app; mkdir "$app"
 xcrun clang $flags $objlist -lsqlite3 -framework Foundation -framework UIKit -framework Photos \
   -framework SafariServices -framework QuartzCore -framework AVFoundation -framework CoreGraphics \
-  -framework Security -framework LocalAuthentication -framework JavaScriptCore -framework Network -framework UniformTypeIdentifiers -o "$app/Host"
+  -framework Security -framework LocalAuthentication -framework JavaScriptCore -framework Network -framework UniformTypeIdentifiers -framework ImageIO -o "$app/Host"
 cat > "$app/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>tweak.sovereign.host</string><key>CFBundleExecutable</key><string>Host</string>
@@ -39,7 +39,7 @@ status=0
 for s in $screens; do
   name=$s; [ "$s" != - ] || name=feed
   rm -f "$ready"
-  SIMCTL_CHILD_SOV_SCREEN="$s" SIMCTL_CHILD_SOV_STYLE="${SOV_STYLE:-dark}" \
+  SIMCTL_CHILD_SOV_BACK="${SOV_BACK:-}" SIMCTL_CHILD_SOV_SCREEN="$s" SIMCTL_CHILD_SOV_STYLE="${SOV_STYLE:-dark}" \
     xcrun simctl launch --terminate-running-process "$dev" tweak.sovereign.host >/dev/null
   n=0; until [ -f "$ready" ] || [ $n -ge 40 ]; do n=$((n+1)); sleep 0.25; done
   xcrun simctl io "$dev" screenshot "$png/$name.png" >/dev/null 2>&1

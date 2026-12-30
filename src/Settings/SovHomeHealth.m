@@ -29,7 +29,8 @@ static NSString *purpose(NSString *file, NSString *cls, NSString *sel) {
     if ([file isEqual:@"SovereignDiag.x"]) return @"Screen inspector and recorder";
     if ([cls isEqual:@"AppDelegate"]) return @"Starting with TikTok";
     NSDictionary *plain = @{@"SovereignTraces.x": @"Keeping Sovereign out of TikTok\u2019s logs", @"SovereignScreen.x": @"Knowing what\u2019s on screen", @"SovereignRegion.x": @"Change region",
-        @"SovereignProfiles.x": @"Profiles and names", @"SovereignAsk.x": @"Asking first", @"SovereignPlaying.x": @"Playing", @"SovereignLock.x": @"App lock"};
+        @"SovereignProfiles.x": @"Profiles and names", @"SovereignAsk.x": @"Asking first", @"SovereignPlaying.x": @"Playing", @"SovereignLock.x": @"App lock",
+        @"SovereignPictures.x": @"Saving stickers and photos from messages"};
     if (plain[file]) return plain[file];
     NSString *name = [[file stringByReplacingOccurrencesOfString:@"Sovereign" withString:@""] stringByDeletingPathExtension];
     return name.length ? name : file;

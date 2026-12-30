@@ -614,8 +614,8 @@ static const NSUInteger kRecent = 100;
     [SovereignHub addAction:@"Less like this" symbol:@"hand.thumbsdown" order:20 visible:^BOOL { return [SovereignManager on:@"sov_rules"]; }
                     handler:^(id model, UIViewController *from) { [SovereignRulesUI showLessLikeThis:model from:from]; }];
     [SovereignRegistry addSection:@"Rules" rows:@[
-        @{@"key": @"sov_rules", @"title": @"Use rules", @"detail": @"Blocks For You videos that match what you muted."},
-        @{@"title": @"Rules", @"detail": @"Mute topics, creators, sounds, hashtags and words. Plus age, language and quiet hours.",
+        @{@"key": @"sov_rules", @"title": @"Use my rules", @"detail": @"Hides videos in For You that match your rules."},
+        @{@"title": @"Rules", @"detail": @"Mute topics, creators, sounds, hashtags and words. You can also filter by age and language, or set quiet hours.",
           @"action": ^(UIViewController *from) { [SovereignRulesUI showRulesFrom:from]; }},
     ]];
 }
@@ -1402,15 +1402,15 @@ static UITableViewCell *sovSegmentCell(NSArray<NSString *> *names, NSInteger cho
 @end
 
 static NSString *sovCount(NSInteger n) { return [NSNumberFormatter localizedStringFromNumber:@(n) numberStyle:NSNumberFormatterDecimalStyle]; }
-static NSString *sovBlocked(NSInteger n) { return n ? [sovCount(n) stringByAppendingString:@" blocked"] : @"None yet"; }
+static NSString *sovBlocked(NSInteger n) { return n ? [sovCount(n) stringByAppendingString:@" blocked"] : @"No rules yet"; }
 static NSString *sovCapital(NSString *s) { return s.length ? [[s substringToIndex:1].localizedUppercaseString stringByAppendingString:[s substringFromIndex:1]] : s; }
 static NSString *sovRuleName(SovRule *r) {
     return r.kind == SovRuleSimilar ? @"videos like it" : r.kind == SovRuleSound ? @"the sound" : r.label;
 }
 static NSString *sovPausedText(void) {   // nil when rules are running
-    if (![ud() boolForKey:@"sov_rules"]) return @"Rules are off";
+    if (![ud() boolForKey:@"sov_rules"]) return @"Your rules are off";
     double until = [ud() doubleForKey:@"sov_rulesPausedUntil"], now = sovNow();
-    return until <= now ? nil : [@"Rules are paused " stringByAppendingString:sovRuleUntil(until, now)];
+    return until <= now ? nil : [@"Your rules are paused " stringByAppendingString:sovRuleUntil(until, now)];
 }
 static void sovResume(void) {
     [ud() setBool:YES forKey:@"sov_rules"];
@@ -1509,7 +1509,7 @@ static NSString *const kSymbols[] = {@"person.crop.circle", @"number", @"textfor
     NSString *title = like ? @"Videos like this one" : offer.label;
     NSString *what = like ? [@"Compares " stringByAppendingString:[offer termList:3]]
                    : offer.kind == SovRuleSound ? (offer.detail ? [@"Sound by " stringByAppendingString:offer.detail] : @"Sound")
-                   : _followed ? @"You follow them" : offer.detail;
+                   : _followed ? @"You\u2019ll follow the creator" : offer.detail;
     if (on) what = on.quietOnly ? @"Muted in quiet hours" : [@"Muted " stringByAppendingString:sovRuleUntil(on.expires, sovNow()) ?: @"for good"];
     return [SovRow cell:^UITableViewCell *(UITableView *t) {
         UITableViewCell *c = sovRowCell(t, kSymbols[offer.kind], title, what);
@@ -1565,36 +1565,36 @@ static NSString *const kSymbols[] = {@"person.crop.circle", @"number", @"textfor
     NSString *paused = sovPausedText();
     if (paused) {
         [sections addObject:@{@"rows": @[[SovRow cell:^UITableViewCell *(UITableView *t) {
-            UITableViewCell *c = sovRowCell(t, @"pause.circle", paused, @"Tap to turn them back on");
+            UITableViewCell *c = sovRowCell(t, @"pause.circle", paused, @"Tap to turn your rules back on");
             c.accessibilityTraits = UIAccessibilityTraitButton;
             return c;
         } tap:^{ sovResume(); [me refresh]; }]]}];
     }
     if (!_offers.count) {
         [sections addObject:@{@"rows": @[[SovRow cell:^UITableViewCell *(UITableView *t) {
-            return sovRowCell(t, nil, @"No video to read", @"Open this while a video is on screen.");
+            return sovRowCell(t, nil, @"There\u2019s no video on screen", @"Open this while you\u2019re watching a video.");
         } tap:nil]]}];
         self.sections = sections;
         return;
     }
     [sections addObject:@{@"rows": @[[SovRow cell:^UITableViewCell *(UITableView *t) { return [me spanCell]; } tap:nil]]}];
     if (topics.count) [sections addObject:@{@"title": @"Topics", @"rows": @[[SovRow cell:^UITableViewCell *(UITableView *t) { return [me topicsCell:topics]; } tap:nil]],
-                                            @"footer": @"What TikTok says this video is about. Tap one to see less of it, or none."}];
-    [sections addObject:@{@"rows": whole, @"footer": like ? @"Videos like this one: blocks only close matches, by hashtags, sound and caption words." : @""}];
+                                            @"footer": @"These are the topics TikTok gave this video. Tap a topic to see less of it, or none at all."}];
+    [sections addObject:@{@"rows": whole, @"footer": like ? @"\u201CVideos like this one\u201D only blocks videos with very similar hashtags, sound and caption." : @""}];
 
     SovRow *(^chips)(NSArray *) = ^(NSArray *rules) {
         return [SovRow cell:^UITableViewCell *(UITableView *t) {
             return [[SovChipsCell alloc] initWithRules:rules isOn:^BOOL(SovRule *r) { return [me muted:r] != nil; } tapped:^(SovRule *r) { [me toggle:r]; }];
         } tap:nil];
     };
-    NSString *left = !_common.count ? @"" : _common.count == 1 ? [NSString stringWithFormat:@"Left out %@. It\u2019s on almost every video.", _common[0]]
-        : [NSString stringWithFormat:@"Left out %@ and %@. They\u2019re on almost every video.", _common[0], _common.count == 2 ? _common[1] : [NSString stringWithFormat:@"%lu others", (unsigned long)_common.count - 1]];
+    NSString *left = !_common.count ? @"" : _common.count == 1 ? [NSString stringWithFormat:@"Sovereign ignores %@ because it\u2019s on almost every video.", _common[0]]
+        : [NSString stringWithFormat:@"Sovereign ignores %@ and %@ because they\u2019re on almost every video.", _common[0], _common.count == 2 ? _common[1] : [NSString stringWithFormat:@"%lu others", (unsigned long)_common.count - 1]];
     if (tags.count) [sections addObject:@{@"title": @"Hashtags", @"rows": @[chips(tags)], @"footer": left}];
-    if (words.count) [sections addObject:@{@"title": @"Words in the caption", @"rows": @[chips(words)], @"footer": [SovereignManager on:@"sov_spoken"] && [SovereignManager on:@"sov_mute_spoken"] ? @"Matches whole words and simple plurals in captions, hashtags and what people say." : @"Matches whole words and simple plurals in captions and hashtags."}];
+    if (words.count) [sections addObject:@{@"title": @"Words in the caption", @"rows": @[chips(words)], @"footer": [SovereignManager on:@"sov_spoken"] && [SovereignManager on:@"sov_mute_spoken"] ? @"Sovereign looks for the whole word and its plural in captions, hashtags and what people say." : @"Sovereign looks for the whole word and its plural in captions and hashtags."}];
     if (_followed && [ud() boolForKey:@"sov_rulesKeepFollowed"]) {
         NSMutableDictionary *last = [sections.lastObject mutableCopy];
         last[@"footer"] = [[last[@"footer"] stringByAppendingString:[last[@"footer"] length] ? @"\n" : @""]
-            stringByAppendingString:@"People you follow are only blocked if you mute them by name."];
+            stringByAppendingString:@"Sovereign only blocks people you follow if you mute them by name."];
         sections[sections.count - 1] = last;
     }
     self.sections = sections;
@@ -1740,14 +1740,15 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
     SovereignRules *R = SovereignRules.shared;
     NSInteger judged, hidden;
     [R recentlyJudged:&judged blocked:&hidden];
-    NSMutableString *foot = [NSMutableString stringWithFormat:@"Rules apply to For You. %@ blocked so far.", R.blockedInAll == 1 ? @"1 video" : R.blockedInAll ? [sovCount(R.blockedInAll) stringByAppendingString:@" videos"] : @"No videos"];
+    NSMutableString *foot = !R.blockedInAll ? [NSMutableString stringWithString:@"Your rules work in For You. They haven\u2019t blocked any videos yet."]
+        : [NSMutableString stringWithFormat:@"Your rules work in For You. They\u2019ve blocked %@ so far.", R.blockedInAll == 1 ? @"1 video" : [sovCount(R.blockedInAll) stringByAppendingString:@" videos"]];
     if (judged >= 30 && hidden * 2 > judged) [foot appendFormat:@"\nThey blocked %ld of the last %ld videos, so TikTok doesn\u2019t have much left to show you.", (long)hidden, (long)judged];
     double until = [ud() doubleForKey:@"sov_rulesPausedUntil"], now = sovNow();
     BOOL on = [ud() boolForKey:@"sov_rules"], paused = on && until > now;
     NSString *value = !on ? @"Off" : paused ? [@"Paused " stringByAppendingString:sovRuleUntil(until, now)] : @"On";
     SovRow *pause = [SovRow cell:^UITableViewCell *(UITableView *t) {
-        return [SovMenuCell in:t title:@"Rules" detail:nil value:value choices:@[@[@"On", @(on && !paused)], @[@"Pause for an hour", @NO],
-            @[@"Pause until tomorrow morning", @NO], @[@"Off", @(!on)]] picked:^(NSInteger i) {
+        return [SovMenuCell in:t title:@"Rules" detail:nil value:value choices:@[@[@"On", @(on && !paused)], @[@"Pause my rules for an hour", @NO],
+            @[@"Pause my rules until tomorrow morning", @NO], @[@"Off", @(!on)]] picked:^(NSInteger i) {
             sovResume();
             NSDate *next = [NSCalendar.currentCalendar nextDateAfterDate:[NSDate date] matchingHour:6 minute:0 second:0 options:NSCalendarMatchNextTime];
             if (i == 1 || i == 2) [ud() setDouble:i == 1 ? sovNow() + 3600 : next.timeIntervalSince1970 forKey:@"sov_rulesPausedUntil"];
@@ -1786,7 +1787,7 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
         [groups[ended ? SovRuleTopic + 1 : r.kind] addObject:row];
     }
     if (!find) [groups[SovRuleTopic] addObject:[SovRow cell:^UITableViewCell *(UITableView *t) {
-        UITableViewCell *c = sovRowCell(t, @"plus.circle", @"Choose topics", @"From the videos you\u2019ve seen");
+        UITableViewCell *c = sovRowCell(t, @"plus.circle", @"Choose topics", @"Pick from topics in videos you\u2019ve seen");
         c.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
         return c;
     } tap:^{ [me.navigationController pushViewController:[SovTopicsController new] animated:YES]; }]];
@@ -1799,13 +1800,13 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
 
     if (!R.rules.count) {
         [sections addObject:@{@"rows": @[[SovRow cell:^UITableViewCell *(UITableView *t) {
-            return sovRowCell(t, @"hand.thumbsdown", @"Nothing muted yet", @"On a video, open the Sovereign menu and choose Less like this. Or tap + to type a word, #hashtag or @creator.");
+            return sovRowCell(t, @"hand.thumbsdown", @"You haven\u2019t muted anything yet", @"While you\u2019re watching a video, open the Sovereign menu and tap Less like this. You can also tap + and type a word, #hashtag or @creator.");
         } tap:nil]]}];
     }
     NSUInteger old = [SovereignRules rulesFromOldLists].count;
     if (old) {
         [sections addObject:@{@"title": @"Older lists", @"rows": @[[SovRow cell:^UITableViewCell *(UITableView *t) {
-            UITableViewCell *c = sovRowCell(t, @"tray.and.arrow.down", @"Move them here",
+            UITableViewCell *c = sovRowCell(t, @"tray.and.arrow.down", @"Move my older lists here",
                 [NSString stringWithFormat:@"%@ from the older word, creator and hashtag lists", old == 1 ? @"1 entry" : [sovCount(old) stringByAppendingString:@" entries"]]);
             c.accessibilityTraits = UIAccessibilityTraitButton;
             return c;
@@ -1846,7 +1847,7 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
     NSMutableArray *sections = [NSMutableArray array];
     [sections addObject:@{@"rows": @[[SovRow cell:^UITableViewCell *(UITableView *t) {
         return sovSwitchCell(t, @"Never block people I follow", nil, @"sov_rulesKeepFollowed", nil);
-    } tap:nil]], @"footer": @"Unless you mute them by name."}];
+    } tap:nil]], @"footer": @"This doesn\u2019t apply to people you mute by name."}];
 
     NSInteger aged = [R blockedBy:@"old"] + [R blockedBy:@"new"];
     [sections addObject:@{@"title": @"Age", @"rows": @[
@@ -1868,12 +1869,12 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
     NSInteger start = [ud() integerForKey:@"sov_rulesQuietStart"], end = [ud() integerForKey:@"sov_rulesQuietEnd"], days = [ud() integerForKey:@"sov_rulesQuietDays"], only = 0;
     for (SovRule *r in R.rules) only += r.quietOnly && ![r endedAt:sovNow()];
     NSMutableArray *rows = [NSMutableArray arrayWithObject:[SovRow cell:^UITableViewCell *(UITableView *t) {
-        return sovSwitchCell(t, @"Quiet hours", @"Stricter rules at times you choose", @"sov_rulesQuiet", ^{ dispatch_async(dispatch_get_main_queue(), ^{ [me refresh]; }); });
+        return sovSwitchCell(t, @"Quiet hours", @"Use stricter rules at times you choose", @"sov_rulesQuiet", ^{ dispatch_async(dispatch_get_main_queue(), ^{ [me refresh]; }); });
     } tap:nil]];
     if (quiet) {
         [rows addObjectsFromArray:@[[self timeRow:@"Starts" key:@"sov_rulesQuietStart"], [self timeRow:@"Ends" key:@"sov_rulesQuietEnd"], [self daysRow],
             [SovRow cell:^UITableViewCell *(UITableView *t) {
-                return sovSwitchCell(t, @"Match more loosely", @"Videos like this also blocks weaker matches", @"sov_rulesQuietLoose", nil);
+                return sovSwitchCell(t, @"Block more similar videos", @"\u201CVideos like this one\u201D also blocks videos that are less similar", @"sov_rulesQuietLoose", nil);
             } tap:nil],
             [SovRow cell:^UITableViewCell *(UITableView *t) {
                 UITableViewCell *c = sovRowCell(t, nil, @"Add a quiet hours rule", nil);
@@ -1884,8 +1885,8 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
                 return c;
             } tap:^{ [me addTypedForQuiet:YES]; }]]];
     }
-    NSString *state = !quiet ? @"" : [NSString stringWithFormat:@"%@ %@", sovRuleQuietAt(time(NULL), start, end, days) ? @"On now." : @"Not on now.",
-        only ? [NSString stringWithFormat:@"%@ only in quiet hours.", only == 1 ? @"1 rule applies" : [NSString stringWithFormat:@"%ld rules apply", (long)only]] : @"You can set any rule to only apply then."];
+    NSString *state = !quiet ? @"" : [NSString stringWithFormat:@"%@ %@", sovRuleQuietAt(time(NULL), start, end, days) ? @"Quiet hours are on right now." : @"Quiet hours are off right now.",
+        only ? [NSString stringWithFormat:@"%@ only during quiet hours.", only == 1 ? @"1 rule applies" : [NSString stringWithFormat:@"%ld rules apply", (long)only]] : @"You can set any rule to only work during quiet hours."];
     [sections addObject:@{@"rows": rows, @"footer": state}];
     return sections;
 }
@@ -1901,7 +1902,7 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
 - (void)addTyped { [self addTypedForQuiet:NO]; }
 - (void)addTypedForQuiet:(BOOL)quiet {
     UIAlertController *a = [UIAlertController alertControllerWithTitle:quiet ? @"Add a quiet hours rule" : @"Add a rule"
-        message:@"A word or phrase, #hashtag or @creator. Use commas to add more than one." preferredStyle:UIAlertControllerStyleAlert];
+        message:@"Type a word, a phrase, a #hashtag or a @creator. Use commas to add more than one." preferredStyle:UIAlertControllerStyleAlert];
     __weak UIAlertController *box = a;
     __weak typeof(self) me = self;
     [a addTextFieldWithConfigurationHandler:^(UITextField *f) {
@@ -1991,7 +1992,7 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
     void (^add)(void) = ^{ [SovereignRules.shared add:im.fresh saying:[@"Imported " stringByAppendingString:n]]; };
     NSMutableArray *actions = [NSMutableArray array];
     if (im.fresh.count) [actions addObject:[UIAlertAction actionWithTitle:@"Add the rules" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) { add(); }]];
-    if (im.filters) [actions addObject:[UIAlertAction actionWithTitle:im.fresh.count ? @"Add them and use its filters" : @"Use its filters" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+    if (im.filters) [actions addObject:[UIAlertAction actionWithTitle:im.fresh.count ? @"Add the rules and use the file\u2019s filters" : @"Use the file\u2019s filters" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
         add();
         [SovereignRules applyFilters:im.filters];
         [me refresh];
@@ -2011,7 +2012,7 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
 - (instancetype)initWithRule:(SovRule *)rule {
     self = [super init];
     _rule = rule;
-    self.title = rule.kind == SovRuleSimilar ? @"Videos like it" : rule.kind == SovRuleSound ? @"Sound" : rule.label;
+    self.title = rule.kind == SovRuleSimilar ? @"Videos like this one" : rule.kind == SovRuleSound ? @"Sound" : rule.label;
     return self;
 }
 
@@ -2057,13 +2058,13 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
         return choice(title, ticked, ^(SovRule *x) { x.expires = sovRuleExpiry(s, sovNow()); });
     };
     if (r.kind == SovRuleTopic) {
-        NSMutableArray *much = [NSMutableArray arrayWithObject:choice(@"None at all", r.every < 2, ^(SovRule *x) { x.every = 0; })];
+        NSMutableArray *much = [NSMutableArray arrayWithObject:choice(@"Don\u2019t show me any", r.every < 2, ^(SovRule *x) { x.every = 0; })];
         for (NSNumber *n in sovTopicLimits(r)) {
             SovRule *like = [SovRule new];
             like.every = n.integerValue;
             [much addObject:choice(sovTopicLimit(like), r.every == n.integerValue, ^(SovRule *x) { x.every = n.integerValue; })];
         }
-        [sections addObject:@{@"title": @"How much", @"rows": much, @"footer": r.every > 1 ? @"Counts videos in For You. If there\u2019s nothing else to show, one gets through." : @""}];
+        [sections addObject:@{@"title": @"How much to show me", @"rows": much, @"footer": r.every > 1 ? @"This counts videos in For You. If TikTok has nothing else to show you, one video gets through." : @""}];
     }
     SovRow *date = [SovRow cell:^UITableViewCell *(UITableView *t) {
         UITableViewCell *c = sovRowCell(t, nil, [r endedAt:now] ? @"Ended" : @"Ends", nil);
@@ -2084,7 +2085,7 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
         c.accessoryView = p;
         return c;
     } tap:nil];
-    NSMutableArray *rows = [NSMutableArray arrayWithArray:@[span(@"A day from now", SovRuleDay, NO), span(@"A week from now", SovRuleWeek, NO), span(@"Forever", SovRuleForGood, r.expires <= 0)]];
+    NSMutableArray *rows = [NSMutableArray arrayWithArray:@[span(@"Ends in a day", SovRuleDay, NO), span(@"Ends in a week", SovRuleWeek, NO), span(@"Forever", SovRuleForGood, r.expires <= 0)]];
     if (r.expires > 0) [rows addObject:date];
     [sections addObject:@{@"title": @"How long", @"rows": rows}];
 
@@ -2101,7 +2102,7 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
     };
     // One or the other: a rule with hours of its own does not need quiet hours.
     NSMutableArray *when = [NSMutableArray arrayWithObjects:flip(@"Only in quiet hours", r.quietOnly, ^(SovRule *x, BOOL on) { x.quietOnly = on; if (on) x.timed = NO; }),
-        flip(@"Only at set times", r.timed, ^(SovRule *x, BOOL on) {
+        flip(@"Only at certain times", r.timed, ^(SovRule *x, BOOL on) {
             x.timed = on;
             if (!on) return;
             x.quietOnly = NO;
@@ -2112,7 +2113,7 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
         sovTimeRow(@"Ends", ^NSInteger { return r.ends; }, ^(NSInteger m) { [me pick:@"ends" as:^(SovRule *x) { x.ends = m; }]; }, ^{ [me applyPick]; }),
         sovDaysRow(r.days, ^(NSInteger days) { [me change:^(SovRule *x) { x.days = days; }]; })]];
     NSString *state = r.quietOnly && ![ud() boolForKey:@"sov_rulesQuiet"] ? @"Quiet hours are off, so this rule isn\u2019t doing anything. Turn them on under Filters."
-        : !r.timed ? @"" : !r.days ? @"No days are picked, so this rule isn\u2019t doing anything." : [NSString stringWithFormat:@"%@%@", [r appliesAt:now quiet:YES] ? @"On now." : @"Not on now.",
+        : !r.timed ? @"" : !r.days ? @"No days are picked, so this rule isn\u2019t doing anything." : [NSString stringWithFormat:@"%@%@", [r appliesAt:now quiet:YES] ? @"Quiet hours are on right now." : @"Quiet hours are off right now.",
             r.starts == r.ends ? @" It lasts all day." : r.starts > r.ends ? @" Nights count as the day they start on." : @""];
     [sections addObject:@{@"title": @"When", @"rows": when, @"footer": state}];
 
@@ -2174,8 +2175,8 @@ static SovRow *sovDaysRow(NSInteger on, void (^set)(NSInteger)) {
         })];
     }
     self.sections = @[@{@"rows": @[row(@"Any language", !chosen.count, ^{ [ud() setObject:@[] forKey:@"sov_rulesLanguages"]; [me refresh]; })],
-                        @"footer": @"Goes by the caption, not what people say. Videos without a clear caption language stay."},
-                      @{@"title": @"Only show", @"rows": rows}];
+                        @"footer": @"Sovereign checks the language of the caption, not what people say. If it can\u2019t tell the language, you\u2019ll still see the video."},
+                      @{@"title": @"Only show videos in", @"rows": rows}];
 }
 @end
 

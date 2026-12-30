@@ -69,9 +69,9 @@ static const double kMost = 100e6;
 + (NSArray<NSDictionary *> *)settingsRows {
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{kSend: @YES}];
     return @[
-        @{@"key": kSend, @"title": @"Send the video in Messages", @"detail": @"Drafts a message with the actual video to one person. You hit send."},
-        @{@"title": @"Who videos go to", @"detail": @"Only saved on your phone.",
-          @"value": ^{ return [SovereignSend person][@"name"] ?: @"Nobody yet"; },
+        @{@"key": kSend, @"title": @"Send the video in Messages", @"detail": @"Starts a text message with the video in it. You choose when to send it."},
+        @{@"title": @"Who videos go to", @"detail": @"Pick the person you usually send videos to. Their name is only saved on your phone.",
+          @"value": ^{ return [SovereignSend person][@"name"] ?: @"Nobody picked yet"; },
           @"action": ^(UIViewController *from) { [[SovereignSend shared] askFrom:from]; }},
     ];
 }
@@ -80,9 +80,9 @@ static const double kMost = 100e6;
     SovSendFile *f = [SovereignManager on:kSend] ? [SovSendFile fileFor:aweme] : nil;
     if (!f) return nil;
     NSString *name = [self person][@"name"], *size = f.bytes ? [NSByteCountFormatter stringFromByteCount:(long long)f.bytes countStyle:NSByteCountFormatterCountStyleFile] : nil;
-    NSString *detail = !f.url ? [NSString stringWithFormat:@"%@ is too big for Messages. The draft has the link instead.", size]
-                     : !name ? @"Pick someone. After that, it\u2019s one tap."
-                     : size ? [NSString stringWithFormat:@"The video, %@. You hit send.", size] : @"The actual video. You hit send.";
+    NSString *detail = !f.url ? [NSString stringWithFormat:@"This video is %@, which is too big for Messages. Your message has the link instead.", size]
+                     : !name ? @"Pick who gets your videos. After that, sending one takes a single tap."
+                     : size ? [NSString stringWithFormat:@"Puts the video (%@) in a message. You hit send.", size] : @"Puts the video itself in a message. You hit send.";
     return @{@"title": name ? [@"Send to " stringByAppendingString:name] : @"Send to someone", @"detail": detail, @"symbol": @"message",
              @"act": ^(UIViewController *from) { [SovereignSend send:aweme from:from]; }};
 }
@@ -193,7 +193,7 @@ static NSURL *sovPersonFile(void) {
     [SovereignSave fetch:url extension:@"mp4" then:^(NSURL *file) {
         if (!file) return;                                    // it has said so
         double bytes = [[NSFileManager.defaultManager attributesOfItemAtPath:file.path error:nil] fileSize];
-        NSString *wrong = ![SovereignSend isMovie:file] ? @"Couldn\u2019t get the video from TikTok" : bytes > kMost ? @"The video is too big for Messages" : nil;
+        NSString *wrong = ![SovereignSend isMovie:file] ? @"Couldn\u2019t download the video from TikTok" : bytes > kMost ? @"The video is too big for Messages" : nil;
         if (wrong) [NSFileManager.defaultManager removeItemAtURL:file error:nil];
         [self whenActive:^{
             if (wrong) [self offer:link because:wrong]; else [self draftWith:file link:link];

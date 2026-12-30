@@ -128,8 +128,8 @@ static BOOL sovIsOnlyASound(NSString *title, NSString *owner) {
                     visible:^BOOL { return [SovereignShare rowsFor:[SovereignHub currentModel]].count > 0; }
                     handler:^(id model, UIViewController *from) { [from presentViewController:[SovShareController sheetForModel:model] animated:YES completion:nil]; }];
     [SovereignRegistry addSection:@"Send and open" rows:[[[SovereignSend settingsRows] arrayByAddingObjectsFromArray:@[
-        @{@"key": kMaps, @"title": @"Open the place in Maps", @"detail": @"For videos that say where they were filmed."},
-        @{@"key": kMusic, @"title": @"Open the song in Apple Music", @"detail": @"Doesn\u2019t work for original sounds unless TikTok knows the song."},
+        @{@"key": kMaps, @"title": @"Open the place in Maps", @"detail": @"Opens the place in Maps when a video says where it was filmed."},
+        @{@"key": kMusic, @"title": @"Open the song in Apple Music", @"detail": @"Finds the song from a video in Apple Music. Original sounds only work if TikTok knows the song."},
     ]] arrayByAddingObjectsFromArray:[SovereignShot settingsRows]]];
     [SovereignShot install];
 }

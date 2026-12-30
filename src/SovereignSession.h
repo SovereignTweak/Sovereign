@@ -82,6 +82,7 @@ extern NSNotificationName const SovSessionCoverNotification;   // a card went up
 
 @class SovSessionCover;
 @interface SovereignSession : NSObject
+@property (nonatomic, copy) NSTimeInterval (^uptime)(void);      // replaced in tests
 + (instancetype)shared;
 + (void)install;                                 // defaults, settings rows, menu entry; from %ctor
 - (void)feedAppeared:(UIViewController *)feed;   // the For You feed, not Following or Friends

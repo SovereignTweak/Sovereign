@@ -354,12 +354,12 @@ static NSData *sovAlreadyHere(NSString *key) {
                     handler:^(id model, UIViewController *from) { [SovSaidScreen presentFrom:from model:model]; }];
     [SovereignRegistry addSection:@"What was said" rows:@[
         @{@"key": kOn, @"title": @"Read what\u2019s being said", @"yours": @YES,
-          @"detail": @"Search it, and read along with the video you\u2019re on.",
-          @"note": @"Uses captions TikTok already loaded. If they\u2019re missing, it gets them once, without cookies, when you open What was said or have muted words."},
+          @"detail": @"Search the words in a video and read along while you watch.",
+          @"note": @"Uses captions TikTok has already loaded. If they\u2019re missing, Sovereign downloads them once, without your TikTok login, when you open What was said or have muted words."},
         @{@"key": kAll, @"title": @"Get captions for every video", @"yours": @YES, @"needs": kOn,
-          @"detail": @"So you can search all of them. TikTok could notice the extra downloads."},
-        @{@"key": kMute, @"title": @"Muted words count when said", @"yours": @YES, @"needs": kOn,
-          @"detail": @"Skips a For You video when someone says a word from your rules."},
+          @"detail": @"Downloads captions for every video, so you can search all of them. TikTok could notice the extra downloads."},
+        @{@"key": kMute, @"title": @"Mute words people say, too", @"yours": @YES, @"needs": kOn,
+          @"detail": @"Skips a video in For You if someone says a word you muted."},
     ]];
 }
 
@@ -645,7 +645,7 @@ static BOOL sovHas(NSString *text, NSString *word) {
 - (void)setPlays:(BOOL)plays {
     _plays = plays;
     self.selectionStyle = plays ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
-    self.accessibilityHint = plays ? @"Plays from here" : nil;
+    self.accessibilityHint = plays ? @"Plays the video from here" : nil;
 }
 - (void)setNow:(BOOL)now {
     _now = now;
@@ -857,13 +857,13 @@ static __weak SovSaidScreen *sovSaidOpen;
         wait.accessibilityLabel = @"Loading";
         behind = wait;
     } else if (!_item) {
-        behind = [self p_word:@"captions.bubble" title:@"No text" text:@"There\u2019s no video on screen." button:NO];
+        behind = [self p_word:@"captions.bubble" title:@"No captions" text:@"There\u2019s no video on screen." button:NO];
     } else if (_video.state == SovSaidNothing) {
-        behind = [self p_word:@"captions.bubble" title:@"No text" text:_live ? @"TikTok didn\u2019t send any captions for this one." : @"There\u2019s no text for this one in your history." button:NO];
+        behind = [self p_word:@"captions.bubble" title:@"No captions" text:_live ? @"TikTok didn\u2019t send any captions for this video." : @"Your history doesn\u2019t have the captions for this video." button:NO];
     } else if (_video.state == SovSaidRunOut) {
-        behind = [self p_word:@"clock.badge.exclamationmark" title:@"Too old to load" text:@"The link to the text expired. TikTok sends a new one when the video comes up again." button:NO];
+        behind = [self p_word:@"clock.badge.exclamationmark" title:@"The captions have expired" text:@"TikTok\u2019s link to the captions expired. You\u2019ll get a new one when the video comes up again." button:NO];
     } else if (_video.state == SovSaidFailed) {
-        behind = [self p_word:@"wifi.exclamationmark" title:@"Couldn\u2019t load the text" text:@"TikTok\u2019s link didn\u2019t work." button:YES];
+        behind = [self p_word:@"wifi.exclamationmark" title:@"Couldn\u2019t load the captions" text:@"TikTok\u2019s link to the captions didn\u2019t work." button:YES];
     }
     self.tableView.backgroundView = behind;
     self.tableView.scrollEnabled = behind == nil;
@@ -879,7 +879,7 @@ static __weak SovSaidScreen *sovSaidOpen;
     if (!_note.ingredients) { self.tableView.tableHeaderView = nil; return; }
     NSUInteger n = [_note.ingredients.list filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"NOT self ENDSWITH ':'"]].count;
     UIButtonConfiguration *c = [UIButtonConfiguration tintedButtonConfiguration];
-    c.title = @"Grab the recipe";
+    c.title = @"Copy the recipe";
     c.subtitle = [NSString stringWithFormat:@"%lu ingredients, with the words and the link", (unsigned long)n];
     c.image = [UIImage systemImageNamed:@"note.text"];
     c.imagePadding = 12;
@@ -912,7 +912,7 @@ static __weak SovSaidScreen *sovSaidOpen;
 - (void)p_foot {
     if (!_lines.count || !_live) { self.tableView.tableFooterView = nil; return; }
     UILabel *l = [UILabel new];
-    l.text = _video.byMachine ? @"This was transcribed automatically, so expect mistakes." : @"These captions came with the video.";
+    l.text = _video.byMachine ? @"TikTok wrote these captions automatically, so expect some mistakes." : @"The creator added these captions.";
     NSString *pace = [SovereignPace noteFor:_lines];
     if (pace) l.text = [NSString stringWithFormat:@"%@ %@", l.text, pace];
     l.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
@@ -931,10 +931,10 @@ static __weak SovSaidScreen *sovSaidOpen;
 - (UIBarButtonItem *)p_copyButton:(BOOL)copied {
     __weak SovSaidScreen *weak = self;
     NSArray *copies = _lines.count ? @[
-        [UIAction actionWithTitle:@"Copy all" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(UIAction *a) { [weak p_copy:NO]; }],
-        [UIAction actionWithTitle:@"Copy all with times" image:[UIImage systemImageNamed:@"clock"] identifier:nil handler:^(UIAction *a) { [weak p_copy:YES]; }],
+        [UIAction actionWithTitle:@"Copy all the captions" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(UIAction *a) { [weak p_copy:NO]; }],
+        [UIAction actionWithTitle:@"Copy all the captions with times" image:[UIImage systemImageNamed:@"clock"] identifier:nil handler:^(UIAction *a) { [weak p_copy:YES]; }],
     ] : @[];
-    UIAction *note = [UIAction actionWithTitle:_note.ingredients ? @"Grab the recipe" : @"Make a note" image:[UIImage systemImageNamed:@"note.text"] identifier:nil handler:^(UIAction *a) { [weak p_makeNote]; }];
+    UIAction *note = [UIAction actionWithTitle:_note.ingredients ? @"Copy the recipe" : @"Make a note" image:[UIImage systemImageNamed:@"note.text"] identifier:nil handler:^(UIAction *a) { [weak p_makeNote]; }];
     UIMenu *menu = [UIMenu menuWithTitle:@"" children:_note ? [copies arrayByAddingObject:note] : copies];
     UIBarButtonItem *b = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:copied ? @"checkmark" : @"doc.on.doc"] menu:menu];
     b.accessibilityLabel = copied ? @"Copied" : @"Copy";

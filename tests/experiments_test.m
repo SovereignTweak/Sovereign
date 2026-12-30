@@ -260,7 +260,7 @@ int main(void) { @autoreleasepool {
         check(![[E areas][[E areaOf:k[@"name"]]][@"title"] isEqual:@"Everything else"], [k[@"title"] stringByAppendingString:@": in an area"]);
     }
     NSString *(^of)(NSString *, id) = ^(NSString *name, id v) { return [NSString stringWithFormat:@"%@. %@", ((NSString *(^)(id))[E knownNamed:name][@"words"])(v), [E whatOf:name value:v]]; };
-    check([of(@"low_active_survey", @{@"is_enable": @YES, @"min_vv_interval": @8, @"ratio": @0.25}) containsString:@"On. Asks people TikTok considers less active what they think of a video. At least 8 videos apart, and then one time in 4."], @"the numbers in the words are TikTok's");
+    check([of(@"low_active_survey", @{@"is_enable": @YES, @"min_vv_interval": @8, @"ratio": @0.25}) containsString:@"On. TikTok asks people who don\u2019t use it much what they think of a video. At least 8 videos apart, and then one time in 4."], @"the numbers in the words are TikTok's");
     check([of(@"refresh_recovery_config", @{@"enable_background_exit_recovery": @1, @"background_expire_time_insecond": @10800}) hasSuffix:@"for up to 3h."] && [of(@"feed_play_progress_continue_config", @{@"enable": @YES, @"duration": @59999, @"playback": @30000}) containsString:@"longer than 1m pick up where you left off if you watched 30s"], @"and follow when TikTok changes them");
 
     // --- settings ---------------------------------------------------------------------------------------------------

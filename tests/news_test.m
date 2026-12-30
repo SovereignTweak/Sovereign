@@ -82,8 +82,8 @@ int main(void) { @autoreleasepool {
     same(n.newer, @"9.0.2"); same(n.line, @"Fixes the end card, see the list. Really.");
     check(n.unseen && told == 1, @"the crown gets its badge");
     NSArray *(^top)(void) = ^{ UIMenu *m = [[SovereignLens shared] performSelector:NSSelectorFromString(@"menu")]; NSMutableArray *t = [NSMutableArray array]; for (UIMenu *g in m.children) [t addObject:g.children.firstObject.title ?: @""]; return t; };
-    same(top().firstObject, @"Sovereign 9.0.2 is out");
-    [n seen]; check(!n.unseen && n.newer, @"the menu was open: no badge any more"); same(top().lastObject, @"Sovereign 9.0.2 is out"); check(top().count == 3, @"but still there, at the end");
+    same(top().firstObject, @"Sovereign 9.0.2 is available");
+    [n seen]; check(!n.unseen && n.newer, @"the menu was open: no badge any more"); same(top().lastObject, @"Sovereign 9.0.2 is available"); check(top().count == 3, @"but still there, at the end");
     pass(25); [n freshen]; settle(); check(!n.unseen, @"the same one again is not news");
     pass(25); answer = @{@"tag_name": @"9.1", @"body": [@"" stringByPaddingToLength:400 withString:@"word " startingAtIndex:0]}; [n freshen]; settle();
     check(n.unseen && n.line.length <= 110 && [n.line hasSuffix:@"word\u2026"], @"the next one is, with a line that is not too long");
@@ -95,7 +95,7 @@ int main(void) { @autoreleasepool {
     check(![SovHomeCatalog snapshot][@"sov_newsState"], @"what it found stays out of a backup");
     SovHomeAboutScreen *about = [SovHomeAboutScreen new];
     NSArray *rows = [[(id)about performSelector:@selector(build)] valueForKeyPath:@"@unionOfArrays.rows"];
-    check([[rows valueForKey:@"title"] containsObject:@"Sovereign 9.2 is out"], @"About says so");
+    check([[rows valueForKey:@"title"] containsObject:@"Sovereign 9.2 is available"], @"About says so");
     [ud removeObjectForKey:@"sov_newsState"]; rows = [[(id)about performSelector:@selector(build)] valueForKeyPath:@"@unionOfArrays.rows"];
     check([[rows valueForKey:@"title"] containsObject:@"Look for a new version"], @"or offers to look");
     [ud setBool:NO forKey:@"sov_news"]; int before = asked; pass(100); [n freshen]; settle(); check(asked == before, @"switched off, nobody is asked");

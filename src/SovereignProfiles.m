@@ -404,7 +404,7 @@ static NSAttributedString *sovLine(NSString *symbol, NSString *text, UIFont *fon
     if (!address && !shown) return;
     NSString *handle = sovString(user, @"customID");
     NSString *who = handle ? [@"@" stringByAppendingString:handle] : nil;
-    [self ask:who ? [NSString stringWithFormat:@"Save the picture of %@?", who] : @"Save this picture?" why:@"It\u2019ll be saved to Photos." yes:@"Save" go:^{
+    [self ask:who ? [NSString stringWithFormat:@"Save the picture of %@?", who] : @"Save this picture?" why:@"The picture will be saved to Photos." yes:@"Save" go:^{
         void (^keep)(NSURL *) = ^(NSURL *file) {
             NSURL *picture = [self pictureFrom:file or:shown name:who ? [who stringByAppendingString:@" profile picture"] : @"Profile picture"];
             if (!picture) { [self say:@"Couldn\u2019t get the picture" over:window]; return; }
@@ -512,6 +512,6 @@ static NSMapTable *sovBios(void) {
     }
     label.font = [UIFont systemFontOfSize:MIN(sovSizeOf(sovValue(name, @"authorLabel"), 15), 18)];
     label.text = flag;
-    label.accessibilityLabel = [@"Posted in " stringByAppendingString:[NSLocale.currentLocale localizedStringForCountryCode:region.uppercaseString] ?: region];
+    label.accessibilityLabel = [@"Posted from " stringByAppendingString:[NSLocale.currentLocale localizedStringForCountryCode:region.uppercaseString] ?: region];
 }
 @end

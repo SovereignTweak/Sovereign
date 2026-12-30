@@ -37,7 +37,7 @@ NSString *sovSampleDay(void) {
         @[@"@marcus.lifts", @"leg day but make it loud", @(SovKindRule), @"You muted #gymtok until Friday", @3300],
         @[@"@glowkitchen", @"3 ingredient noodles that changed my life", @(SovKindShop), @"Sells a TikTok Shop product: Ceramic Ramen Bowl Set", @2400],
         @[@"@studio.lena", @"my morning routine", @(SovKindDisguised), @"Disclosure label: \"studio.lena earns commission\"", @1500],
-        @[@"@noodle.nook", @"Buldak PRICING MISTAKE?? run don't walk before they fix it", @(SovKindDisguised), @"A paid placement TikTok treats like a normal video", @600],
+        @[@"@noodle.nook", @"Buldak PRICING MISTAKE?? run don't walk before they fix it", @(SovKindDisguised), @"Someone paid for this video, but TikTok treats it like a normal one", @600],
         @[@"@petcornershop", @"he LOVES this thing", @(SovKindShop), @"Sells a TikTok Shop product: Self-Heating Cat Bed", @120]];
     NSMutableArray *rows = [NSMutableArray array];
     for (NSArray *i in items) [rows addObject:@{@"who": i[0], @"text": i[1], @"kind": [i[2] stringValue], @"why": i[3], @"when": [NSDate dateWithTimeIntervalSinceNow:-[i[4] doubleValue]]}];

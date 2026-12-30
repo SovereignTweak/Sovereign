@@ -306,7 +306,7 @@ int main(void) { @autoreleasepool {
     set(@"sov_handles", NO); check([shown() isEqual:@"Noodle Nook"], @"off again: the name at once");
     set(@"sov_postedFlag", YES); [area layoutIfNeeded];
     UILabel *flag = [area viewWithTag:666];
-    check(flag.class == [UILabel class] && [flag.text isEqual:@"🇮🇪"] && flag.text.length > 2 && has(flag.accessibilityLabel, @"Posted in "), [NSString stringWithFormat:@"flag: %@ (%@)", flag.text, flag.accessibilityLabel]);
+    check(flag.class == [UILabel class] && [flag.text isEqual:@"🇮🇪"] && flag.text.length > 2 && has(flag.accessibilityLabel, @"Posted from "), [NSString stringWithFormat:@"flag: %@ (%@)", flag.text, flag.accessibilityLabel]);
     check(e.stackView.arrangedSubviews[1] == flag && e.stackView.arrangedSubviews[2] == ago, @"right behind the name, before the time");
     shot(area, @"name");
     user.nickname = @"Somebody with a name that is much too long for one line of a video on a phone"; [e updateAuthorLabel]; [area setNeedsLayout]; [area layoutIfNeeded];

@@ -162,10 +162,10 @@ static double sovWanted(void) {
     [NSUserDefaults.standardUserDefaults registerDefaults:@{kGaps: @NO, kTalk: @NO, kWords: @180}];
     [NSNotificationCenter.defaultCenter addObserver:[self shared] selector:@selector(shown) name:SovPlayerShownNotification object:nil];
     [SovereignRegistry addSection:@"Talking speed" rows:@[
-        @{@"key": kGaps, @"title": @"Skip the dead air", @"needs": @"sov_spoken", @"yields": @"sov_oneSpeed", @"skip": @"Changes how videos play", @"keep": @YES,
-          @"detail": @"Speeds up when nobody\u2019s talking. Only in videos that are mostly talking, without music."},
-        @{@"key": kTalk, @"title": @"Same talking speed", @"needs": @"sov_spoken", @"yields": @"sov_oneSpeed", @"skip": @"Changes how videos play", @"keep": @YES,
-          @"detail": @"Plays slow talkers a little faster, up to 1.5x. A speed you picked yourself takes priority."},
+        @{@"key": kGaps, @"title": @"Speed up the quiet parts", @"needs": @"sov_spoken", @"yields": @"sov_oneSpeed", @"skip": @"Changes how fast videos play", @"keep": @YES,
+          @"detail": @"Plays a video faster while nobody\u2019s talking. Only works in videos with a lot of talking and no music."},
+        @{@"key": kTalk, @"title": @"Speed up slow talkers", @"needs": @"sov_spoken", @"yields": @"sov_oneSpeed", @"skip": @"Changes how fast videos play", @"keep": @YES,
+          @"detail": @"Plays videos up to 1.5x faster when someone talks slowly. If you picked a speed yourself, Sovereign uses that."},
         @{@"key": kWords, @"title": @"Words a minute", @"needs": kTalk, @"default": @180,
           @"choices": @[@[@"160, calm", @160], @[@"180", @180], @[@"200", @200], @[@"220, fast", @220]]},
     ]];
@@ -245,6 +245,6 @@ static BOOL sovWants(NSString *key) { return [SovereignManager on:key] && [Sover
 
 + (NSString *)noteFor:(NSArray<SovSaidLine *> *)lines {
     double words = [SovPace p_wordsAMinute:lines];
-    return words > 0 ? [NSString stringWithFormat:@"About %.0f words a minute.", round(words / 10) * 10] : nil;
+    return words > 0 ? [NSString stringWithFormat:@"This person says about %.0f words a minute.", round(words / 10) * 10] : nil;
 }
 @end

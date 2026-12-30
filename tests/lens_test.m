@@ -77,7 +77,7 @@ int main(void) { @autoreleasepool {
     check(r.views == -1 && !fact(r, @"Views"), @"a missing view count is not shown as 0");
     check(!r.byline && !r.link, @"no name, no byline");
     check(!r.facts.count, @"what TikTok did not say is not listed");
-    check([r.headline isEqual:@"No sign of selling"] && [r.text containsString:@"No ad flag"], @"a clean video says what it was checked for");
+    check([r.headline isEqual:@"This video doesn\u2019t seem to be selling anything"] && [r.text containsString:@"TikTok doesn\u2019t call this an ad"], @"a clean video says what it was checked for");
 
     m = [AWEAwemeModel new];
     m.itemID = @"123"; m.author = [AWEUserModel new]; m.author.customID = @"noodle.nook";
@@ -89,12 +89,12 @@ int main(void) { @autoreleasepool {
     check(r.boosts.count == 3, @"every region is kept");
     check([r.text containsString:@"United States: target 2,000,000 views, runs until"], @"an end time ahead of now is running");
     check([r.text containsString:@"United Kingdom: target 500,000 views, ended"], @"one behind now has ended");
-    check(r.boosts[2].target == 0 && !r.boosts[2].ends && [r.text containsString:@"Not given: no target given"], @"an empty record stays empty");
+    check(r.boosts[2].target == 0 && !r.boosts[2].ends && [r.text containsString:@"TikTok doesn\u2019t say: no target given"], @"an empty record stays empty");
     check([r.byline isEqual:@"@noodle.nook, posted 2 weeks ago"], r.byline ?: @"(no byline)");
     check([fact(r, @"Posted from") isEqual:@"United States"], @"a lower-case region still gets a name");
-    check([fact(r, @"Has run as an ad") isEqual:@"No"], @"never advertised says No");
+    check([fact(r, @"Has been used as an ad") isEqual:@"No"], @"never advertised says No");
     m.hasEverAdvertised = @YES;
-    check([fact(judge(m), @"Has run as an ad") isEqual:@"Yes"], @"advertised says Yes");
+    check([fact(judge(m), @"Has been used as an ad") isEqual:@"Yes"], @"advertised says Yes");
     check([r.link isEqual:@"https://www.tiktok.com/@noodle.nook/video/123"], r.link);
     printf("\n%s\n\n", r.text.UTF8String);
 
@@ -138,8 +138,8 @@ int main(void) { @autoreleasepool {
     ((TTKAwemePreloadModel *)m.preloadModel).predictConfigStr = @"{\"share_in\":0.013992,\"staytime_ds\":30.7,\"finish\":0.9}";
     m.itemID = @"7714000000000000012"; m.groupID = m.itemID;
     r = judge(m);
-    check([r.guess isEqual:(@[@[@"You stay for", @"31 s of 2 min 25 s"], @[@"You watch to the end", @"5.9%"], @[@"You skip it", @"36%"], @[@"You open the comments", @"33%"],
-                              @[@"You like it", @"0.4%"], @[@"You send it to someone", @"1.4%"], @[@"You follow them", @"Under 0.1%"]])], [r.guess.description stringByReplacingOccurrencesOfString:@"\n" withString:@""]);
+    check([r.guess isEqual:(@[@[@"You\u2019ll watch for", @"31 s of 2 min 25 s"], @[@"You\u2019ll watch to the end", @"5.9%"], @[@"You\u2019ll skip it", @"36%"], @[@"You\u2019ll open the comments", @"33%"],
+                              @[@"You\u2019ll like it", @"0.4%"], @[@"You\u2019ll send it to someone", @"1.4%"], @[@"You\u2019ll follow the creator", @"Under 0.1%"]])], [r.guess.description stringByReplacingOccurrencesOfString:@"\n" withString:@""]);
     check([[SovereignReceipts shortGuessForModel:m] isEqual:@"31 s"], @"the short one is the time");
     check([fact(r, @"Topics") isEqual:@"Science & Education, Learning"], @"topics are listed");
     check(!r.copies.count, @"a video in its own group has no copies");
@@ -147,7 +147,7 @@ int main(void) { @autoreleasepool {
     check([judge(m).copies.firstObject[1] containsString:@"2022"], judge(m).copies.firstObject[1] ?: @"(none)");
     m.groupID = @"12"; check(!judge(m).copies.count, @"a number without a date in it is ignored");
     v1.meta.json = (id)@"x"; r = judge(m);
-    check([r.guess.firstObject isEqual:(@[@"You stay for", @"31 s of 2 min 25 s"])] && r.guess.count == 3, @"without the first copy the second is used");
+    check([r.guess.firstObject isEqual:(@[@"You\u2019ll watch for", @"31 s of 2 min 25 s"])] && r.guess.count == 3, @"without the first copy the second is used");
     ((TTKAwemePreloadModel *)m.preloadModel).predictConfigStr = @"{broken"; v1.meta = (id)@[];
     check(!judge(m).guess.count, @"broken numbers are no numbers");
 

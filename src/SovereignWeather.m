@@ -104,9 +104,9 @@ static NSString *sovDegrees(double celsius) {
 + (NSArray<NSDictionary *> *)rows {
     return @[
         @{@"key": kOn, @"title": @"Follow the weather", @"yours": @YES, @"was": @"dynamic limits rain sun sunny outside nice day forecast daylight",
-          @"detail": @"For when you\u2019re trying to cut back. When it\u2019s nice out, your sessions get shorter. When it rains, they get longer. Without a city it only goes by daylight."},
+          @"detail": @"Your scrolling sessions get shorter when the weather\u2019s nice and longer when it rains. If you don\u2019t pick a city, Sovereign goes by daylight."},
         @{@"title": @"Your city", @"needs": kOn, @"was": @"weather location place forecast",
-          @"detail": @"Any city will do. Open-Meteo gets its rough coordinates, not where your phone is.",
+          @"detail": @"Pick any city. Open-Meteo, the weather service, gets the city\u2019s rough location, not yours.",
           @"value": ^NSString * { return [SovereignWeather.shared.place[@"name"] componentsSeparatedByString:@","].firstObject; },
           @"action": ^(UIViewController *from) { [SovWeatherPlaceScreen presentFrom:from done:^{ if ([from respondsToSelector:@selector(rebuild)]) ((void (*)(id, SEL))[(id)from methodForSelector:@selector(rebuild)])(from, @selector(rebuild)); }]; }},
     ];
@@ -183,7 +183,7 @@ static NSURL *sovPlaceFile(void) {
             [had addObject:full];
             [out addObject:@{@"name": full, @"lat": @(round(lat * 10) / 10), @"lon": @(round(lon * 10) / 10)}];
         }
-        dispatch_async(dispatch_get_main_queue(), ^{ then(out, json ? (out.count ? nil : @"No city by that name.") : @"Couldn\u2019t look that up. Are you online?"); });
+        dispatch_async(dispatch_get_main_queue(), ^{ then(out, json ? (out.count ? nil : @"Couldn\u2019t find a city with that name.") : @"Couldn\u2019t look up that city. Are you online?"); });
     });
 }
 @end

@@ -123,15 +123,15 @@ NSString *SovPackBytes(double b) {
     NSMutableArray *out = [NSMutableArray array];
     double lasts = trip.secondsLeft;
     BOOL enough = lasts >= trip.hours * 3600 * 0.9;
-    [out addObject:[self good:enough text:[NSString stringWithFormat:@"%ld videos on your phone", (long)trip.there] more:[NSString stringWithFormat:@"About %@ at your pace.", SovPackTime(lasts)]]];
+    [out addObject:[self good:enough text:[NSString stringWithFormat:@"%ld videos on your phone", (long)trip.there] more:[NSString stringWithFormat:@"At your pace, they\u2019ll last about %@.", SovPackTime(lasts)]]];
     if (battery >= 0) {
         BOOL ok = charging || battery >= 0.5;
-        [out addObject:[self good:ok text:[NSString stringWithFormat:@"Battery at %.0f %%", battery * 100] more:ok ? nil : @"Charge up, or bring a power bank."]];
+        [out addObject:[self good:ok text:[NSString stringWithFormat:@"Battery at %.0f %%", battery * 100] more:ok ? nil : @"Charge your phone, or bring a power bank."]];
     }
     if (ends) {
         NSDateFormatter *f = [NSDateFormatter new]; [f setLocalizedDateFormatFromTemplate:@"EEEMMMd"];
         BOOL ok = [ends timeIntervalSinceDate:now] > trip.hours * 3600 + 2 * 86400;
-        [out addObject:[self good:ok text:[NSString stringWithFormat:@"This app works until %@", [f stringFromDate:ends]] more:ok ? nil : @"After that it has to be re-signed, which takes internet. Do it before you leave."]];
+        [out addObject:[self good:ok text:[NSString stringWithFormat:@"This app works until %@", [f stringFromDate:ends]] more:ok ? nil : @"After that, you have to re-sign the app, and you need internet for that. Do it before you leave."]];
     }
     return out;
 }
@@ -274,35 +274,35 @@ static UILabel *sovText(UIFontTextStyle style, CGFloat size, UIFontWeight weight
         double room = [_pack.shelf room], bytes = [_pack.pace bytesFor:_hours];
         _big.text = SovPackTime(_hours * 3600);
         _line.text = [NSString stringWithFormat:@"About %ld videos, %@", (long)[_pack.pace videosFor:_hours], SovPackBytes(bytes)];
-        NSString *problem = [_pack.shelf problem] ?: room - bytes < 5e9 ? [NSString stringWithFormat:@"You only have %@ free. Pick a shorter flight or clear some space.", SovPackBytes(room)] : nil;
+        NSString *problem = [_pack.shelf problem] ?: room - bytes < 5e9 ? [NSString stringWithFormat:@"You only have %@ of space left. Pick a shorter flight or free up some space.", SovPackBytes(room)] : nil;
         double here = t.secondsLeft;
-        _small.text = problem ?: here >= 600 ? [NSString stringWithFormat:@"You already have %@ of that.", SovPackTime(MIN(here, _hours * 3600))]
+        _small.text = problem ?: here >= 600 ? [NSString stringWithFormat:@"You already have %@ of videos on your phone.", SovPackTime(MIN(here, _hours * 3600))]
             : [NSString stringWithFormat:@"You spend about %.0f seconds on a video. At that rate, the 60 TikTok saves on its own would last %@.", _pack.pace.perVideo, SovPackTime(60 * _pack.pace.perVideo)];
         _small.textColor = problem ? UIColor.systemOrangeColor : UIColor.secondaryLabelColor;
         _sky.start = @"Now"; _sky.end = SovPackTime(_hours * 3600); _sky.share = 0;
         _go.enabled = !problem;
     } else if (face == 1) {
         _big.text = [NSString stringWithFormat:@"%@ ready", SovPackTime(t.ready)];
-        _line.text = _pack.waiting ?: _pack.secondsToGo < 0 ? @"Picking the good ones" : _pack.secondsToGo < 45 ? @"Almost there" : [NSString stringWithFormat:@"%@ to go", SovPackTime(_pack.secondsToGo)];
+        _line.text = _pack.waiting ?: _pack.secondsToGo < 0 ? @"Picking good videos" : _pack.secondsToGo < 45 ? @"Almost there" : [NSString stringWithFormat:@"%@ to go", SovPackTime(_pack.secondsToGo)];
         _line.textColor = _pack.waiting ? UIColor.systemOrangeColor : UIColor.secondaryLabelColor;
-        _small.text = [NSString stringWithFormat:@"%ld videos, %@. Keep TikTok open. You can keep watching.", (long)t.there, SovPackBytes(t.bytes)];
+        _small.text = [NSString stringWithFormat:@"%ld videos, %@. Keep TikTok open while they download. You can keep watching.", (long)t.there, SovPackBytes(t.bytes)];
         _sky.start = @"Now"; _sky.end = SovPackTime(t.hours * 3600);
         [_sky go:t.ready / MAX(t.hours * 3600 * 1.1, 1)];
         _go.hidden = ![_pack.waiting isEqual:@"Waiting for Wi-Fi"];
     } else if (face == 2) {
         _big.text = @"Ready for takeoff";
-        _line.text = @"Once you\u2019re in airplane mode, just open TikTok and swipe.";
+        _line.text = @"In airplane mode, just open TikTok and swipe.";
         _sky.start = SovPackBytes(t.bytes); _sky.end = SovPackTime(t.hours * 3600); [_sky go:0.02];
     } else if (face == 4) {
         double flown = -t.left.timeIntervalSinceNow, way = t.hours * 3600;
         _big.text = [NSString stringWithFormat:@"%@ left", SovPackTime(t.secondsLeft)];
         _line.text = [NSString stringWithFormat:@"%ld of %ld watched", (long)t.watched, (long)t.there];
-        _small.text = flown < way ? [NSString stringWithFormat:@"%@ in the air, %@ to go.", SovPackTime(flown), SovPackTime(way - flown)] : @"You should be there by now.";
+        _small.text = flown < way ? [NSString stringWithFormat:@"%@ in the air, %@ to go.", SovPackTime(flown), SovPackTime(way - flown)] : @"Your flight should be over by now.";
         _sky.start = nil; _sky.end = nil; [_sky go:MIN(flown / way, 1)];
     } else {
         _big.text = @"Welcome back";
         _line.text = [NSString stringWithFormat:@"%ld of %ld watched", (long)t.watched, (long)t.there];
-        _small.text = [NSString stringWithFormat:@"You have %@ left for the trip home.", SovPackTime(t.secondsLeft)];
+        _small.text = [NSString stringWithFormat:@"You have %@ of videos left for the trip home.", SovPackTime(t.secondsLeft)];
         _sky.start = nil; _sky.end = nil; [_sky go:1];
     }
 }
@@ -327,19 +327,19 @@ static UILabel *sovText(UIFontTextStyle style, CGFloat size, UIFontWeight weight
         add(_long); add(_small);
         _later = [self p_switch:@"sov_packLater"]; _people = [self p_switch:@"sov_packPeople"];
         NSMutableArray *rows = [NSMutableArray array];
-        if (_kept) [rows addObject:[self p_row:@"Watch later" more:[NSString stringWithFormat:@"%ld that you kept", (long)_kept] left:nil right:_later]];
-        if (_new) [rows addObject:[self p_row:@"My people" more:[NSString stringWithFormat:@"%ld new", (long)_new] left:nil right:_people]];
+        if (_kept) [rows addObject:[self p_row:@"Watch later" more:[NSString stringWithFormat:@"%ld videos you kept", (long)_kept] left:nil right:_later]];
+        if (_new) [rows addObject:[self p_row:@"My people" more:[NSString stringWithFormat:@"%ld new videos", (long)_new] left:nil right:_people]];
         if (rows.count) add([self p_box:rows]);
         _go = [self p_button:@"Pack" filled:YES go:^{ [me p_start]; }]; add(_go);
-        UILabel *note = sovText(UIFontTextStyleFootnote, 13, UIFontWeightRegular, UIColor.secondaryLabelColor); note.text = @"No ads, no Shop, nothing you\u2019ve already seen. The best ones download first, in case you board early."; add(note);
+        UILabel *note = sovText(UIFontTextStyleFootnote, 13, UIFontWeightRegular, UIColor.secondaryLabelColor); note.text = @"You won\u2019t get ads, Shop videos or videos you\u2019ve already seen. The best videos download first, in case you board early."; add(note);
         UISwitch *always = [self p_switch:@"sov_packAlways"];
         [always addAction:[UIAction actionWithHandler:^(UIAction *a) { [pack tend]; [me show]; }] forControlEvents:UIControlEventValueChanged];
         [_page setCustomSpacing:26 afterView:note];
-        add([self p_box:@[[self p_row:@"Always ready" more:@"Keeps two hours on your phone all the time and refreshes them on Wi-Fi while you watch. Lose your connection and For You keeps going." left:nil right:always]]]);
+        add([self p_box:@[[self p_row:@"Always have videos ready" more:@"Keeps two hours of videos on your phone and updates them on Wi-Fi while you watch. If you lose your connection, you can keep watching." left:nil right:always]]]);
     } else if (face == 1) {
         add(_small);
-        _go = [self p_button:@"Use cellular" filled:YES go:^{ pack.cellular = YES; [pack tick]; }]; add(_go);
-        add([self p_button:@"That\u2019s enough" filled:NO go:^{ [pack enough]; }]);
+        _go = [self p_button:@"Download over cellular, too" filled:YES go:^{ pack.cellular = YES; [pack tick]; }]; add(_go);
+        add([self p_button:@"Stop downloading" filled:NO go:^{ [pack enough]; }]);
     } else if (face == 2) {
         UIDevice *d = UIDevice.currentDevice; BOOL was = d.batteryMonitoringEnabled; d.batteryMonitoringEnabled = YES;
         double battery = d.batteryLevel; BOOL charging = d.batteryState == UIDeviceBatteryStateCharging || d.batteryState == UIDeviceBatteryStateFull; d.batteryMonitoringEnabled = was;
@@ -350,13 +350,13 @@ static UILabel *sovText(UIFontTextStyle style, CGFloat size, UIFontWeight weight
             [rows addObject:[self p_row:c.text more:c.more left:mark right:nil]];
         }
         add([self p_box:rows]);
-        UIButton *gone = [self p_button:[NSString stringWithFormat:@"Delete the pack, %@", SovPackBytes(pack.trip.bytes)] filled:NO go:^{ [pack drop]; }];
+        UIButton *gone = [self p_button:[NSString stringWithFormat:@"Delete these videos (%@)", SovPackBytes(pack.trip.bytes)] filled:NO go:^{ [pack drop]; }];
         gone.configuration.baseForegroundColor = UIColor.systemRedColor; add(gone);
     } else if (face == 4) {
         add(_small);
     } else {
-        add([self p_button:[NSString stringWithFormat:@"Free %@", SovPackBytes(pack.trip.bytes)] filled:YES go:^{ [pack drop]; [me p_close]; }]);
-        add([self p_button:@"Keep the rest" filled:NO go:^{ [pack keep]; }]);
+        add([self p_button:[NSString stringWithFormat:@"Delete watched videos (%@)", SovPackBytes(pack.trip.bytes)] filled:YES go:^{ [pack drop]; [me p_close]; }]);
+        add([self p_button:@"Keep the videos I haven\u2019t watched" filled:NO go:^{ [pack keep]; }]);
         add(_small);
     }
 }

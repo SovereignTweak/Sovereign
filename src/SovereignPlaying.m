@@ -16,8 +16,9 @@ static BOOL sovNear(double a, double b) { return fabs(a - b) < 0.011; }
 
 + (void)install {
     // Out of For You only, and never out of TikTok: a LIVE from a profile, a message or the LIVE tab opens.
+    // Somebody you follow is on purpose: a LIVE of theirs that is missing looks like a mistake.
     [SovereignFeedFilter addRule:^SovereignReason *(id model) {
-        return [SovereignManager on:@"sov_noLive"] && sovIsLive(model) ? [SovereignReason text:@"A LIVE" source:@"feed.live"] : nil;
+        return [SovereignManager on:@"sov_noLive"] && sovIsLive(model) && sovInteger(sovValue(model, @"author"), @"followStatus") <= 0 ? [SovereignReason text:@"A LIVE" source:@"feed.live"] : nil;
     }];
     [NSNotificationCenter.defaultCenter addObserverForName:SovPlayerShownNotification object:nil queue:nil usingBlock:^(NSNotification *n) { [self cameUp:n.object]; }];
 }

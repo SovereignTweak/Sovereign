@@ -69,6 +69,13 @@ int main(void) { @autoreleasepool {
         }
         if (r[@"needs"] && ![SovHomeCatalog rowForKey:r[@"needs"]]) check(NO, [@"needs a row that is not there: " stringByAppendingString:key]);
     }
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults; NSDictionary *how = [SovHomeCatalog rowForKey:@"sov_calm_drainHow"];
+    NSString *(^basics)(void) = ^{ return [[[SovHomeCatalog basics] valueForKey:@"title"] componentsJoinedByString:@", "]; };
+    [d setBool:NO forKey:@"sov_calm_drain"]; [d setBool:YES forKey:@"sov_calm_color"];
+    check([[SovHomeCatalog waitsFor:how] isEqual:@"sov_calm_drain"] && ![basics() containsString:@"Fade the"], @"nothing fades: how it fades waits for that, not for the color");
+    [d setBool:YES forKey:@"sov_calm_drain"]; check(![SovHomeCatalog waitsFor:how] && [basics() containsString:@"Fade the picture, How your videos fade, Fade the sound"], basics());
+    [d setBool:NO forKey:@"sov_calm_color"]; check([[SovHomeCatalog waitsFor:how] isEqual:@"sov_calm_color"] && [basics() containsString:@"Fade the picture, Fade the sound"], basics());
+    [d removeObjectForKey:@"sov_calm_color"]; [d removeObjectForKey:@"sov_calm_drain"];
     check(rows > 100, [NSString stringWithFormat:@"%lu rows, each with a reader", (unsigned long)rows]);
     pid_t pid; int status = 1;
     char *const args[] = {"python3", "-I", "re/hooklist.py", "src", "--check", NULL};
@@ -79,11 +86,11 @@ int main(void) { @autoreleasepool {
             if (key.length && ![SovHomeCatalog titleForKey:key]) check(NO, [@"a hook reads a switch that has no row: " stringByAppendingString:key]);
         }
     }
-    NSDictionary *where = @{@"Repeats in your feed": @"Your feed", @"Watch history": @"History", @"Rules": @"Your feed", @"Session": @"Calm", @"Playback": @"Playing and saving", @"Sovereign button": @"Screen and buttons", @"Feed recorder": @"Region and extras"};
+    NSDictionary *where = @{@"Repeats in your feed": @"Your feed", @"Watch history": @"History", @"Rules": @"Your feed", @"Session": @"Calm", @"Playback": @"Playing and saving", @"Sovereign crown": @"Screen and buttons", @"Feed recorder": @"Region and extras"};
     for (SovHomeGroup *g in [SovHomeCatalog groups]) for (NSDictionary *sec in g.sections) {
         if (where[sec[@"title"]] && ![where[sec[@"title"]] isEqual:g.title]) check(NO, [NSString stringWithFormat:@"%@ landed in %@", sec[@"title"], g.title]);
     }
-    for (SovHomeGroup *g in [SovHomeCatalog groups]) for (NSDictionary *sec in g.sections) if ([sec[@"title"] isEqual:@"Knowing when to stop"]) check([g.title isEqual:@"Calm"], @"Knowing when to stop is under Calm");
+    for (SovHomeGroup *g in [SovHomeCatalog groups]) for (NSDictionary *sec in g.sections) if ([sec[@"title"] isEqual:@"Stopping for the day"]) check([g.title isEqual:@"Calm"], @"Knowing when to stop is under Calm");
     check([SovHomeCatalog groups].count == 10, @"every module's section lands in the group it belongs to");
 
     // --- what a group shows ----------------------------------------------------

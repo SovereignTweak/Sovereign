@@ -355,14 +355,14 @@ int main(void) { @autoreleasepool {
     // iOS says no, answers with an error, or not at all.
     center.status = 1; [center.pending removeAllObjects];
     [k remind:kept(504) at:at(@"2026-12-29 20:00") from:feed]; settle(0.2);
-    check([toast() hasPrefix:@"It\u2019ll show up when you open TikTok after today, "] && !center.pending.count, toast() ?: @"no toast");
+    check([toast() hasPrefix:@"You\u2019ll see the video when you open TikTok after today, "] && !center.pending.count, toast() ?: @"no toast");
     center.status = 2; center.refuses = YES; [k remind:kept(505) at:at(@"2026-12-30 08:00") from:feed]; settle(0.2);
-    check([toast() hasPrefix:@"It\u2019ll show up when you open TikTok after tomorrow, "], toast() ?: @"no toast");
+    check([toast() hasPrefix:@"You\u2019ll see the video when you open TikTok after tomorrow, "], toast() ?: @"no toast");
     center.refuses = NO; center.mute = YES; [k remind:kept(506) at:at(@"2026-12-29 21:00") from:feed]; settle(2.3);
-    check([toast() hasPrefix:@"It\u2019ll show up when"], @"no answer is a no, two seconds later");
+    check([toast() hasPrefix:@"You\u2019ll see the video when"], @"no answer is a no, two seconds later");
     k.center = ^id { return nil; };
     [k remind:kept(507) at:at(@"2026-12-29 21:00") from:feed]; settle(0.2);
-    check([k.store entry:kept(507).item].due && [toast() hasPrefix:@"It\u2019ll show up when"], @"without a centre it still works");
+    check([k.store entry:kept(507).item].due && [toast() hasPrefix:@"You\u2019ll see the video when"], @"without a centre it still works");
     now = at(@"2026-12-30 09:00");
     same(names([k p_ripe]), @"maker504 maker506 maker507 maker505");
     [ud setBool:NO forKey:@"sov_journal_remind"]; check(![k p_ripe].count, @"switched off, nothing comes up"); [ud setBool:YES forKey:@"sov_journal_remind"];
@@ -383,14 +383,14 @@ int main(void) { @autoreleasepool {
         return [titles componentsJoinedByString:@" | "];
     };
     show(fresh[4]); show(fresh[5]);
-    same(menu(a), @"Go back | Watch later | Remind me (Tonight, Tomorrow morning, Saturday, Choose a time) | Your lists");
+    same(menu(a), @"Go back to the last video | Watch later | Remind me (Tonight, Tomorrow morning, Saturday, Choose a time) | Your lists");
     [k save:a]; [k.store remind:kept(301) at:at(@"2026-12-28 20:00")];
-    same(menu(a), @"Go back | Remove from Watch later | Remind me (Tonight, Tomorrow morning, Saturday, Choose a time, Remove the reminder) | Your lists");
-    same(menu(live), @"Go back | Your lists");
-    same(menu(nil), @"Go back | Your lists");
+    same(menu(a), @"Go back to the last video | Remove from Watch later | Remind me (Tonight, Tomorrow morning, Saturday, Choose a time, Remove the reminder) | Your lists");
+    same(menu(live), @"Go back to the last video | Your lists");
+    same(menu(nil), @"Go back to the last video | Your lists");
     [[SovereignLens shared] install];
     UIMenu *crown = [[SovereignLens shared] performSelector:@selector(menu)];
-    same([[((UIMenu *)crown.children[0]).children valueForKey:@"title"] componentsJoinedByString:@", "], @"Come back to it, About this video");
+    same([[((UIMenu *)crown.children[0]).children valueForKey:@"title"] componentsJoinedByString:@", "], @"Come back to this video, About this video");
     check([((UIMenu *)crown.children[0]).children[0] isKindOfClass:[UIMenu class]], @"one line in the crown's menu, with its own inside");
     for (NSString *key in @[@"sov_journal_back", @"sov_journal_later", @"sov_journal_remind"]) [ud setBool:NO forKey:key];
     same([[[SovereignHub actions] valueForKey:@"title"] componentsJoinedByString:@", "], @"About this video, Settings");
@@ -415,7 +415,7 @@ int main(void) { @autoreleasepool {
         if (l.tableView.backgroundView) [all addObject:@"empty"];
         return [all componentsJoinedByString:@" / "];
     };
-    same(screen(SovKeepTabLater), @"-: Play all in a row / To watch: @maker302, @maker301 / Watched: @maker303");
+    same(screen(SovKeepTabLater), @"-: Play all of these videos / To watch: @maker302, @maker301 / Watched: @maker303");
     same(screen(SovKeepTabReminders), @"Today: @maker301");
     now = at(@"2026-12-28 20:30"); [k.store remind:kept(306) at:at(@"2026-12-29 08:00")];
     same(screen(SovKeepTabReminders), @"Now: @maker301 / Tomorrow: @maker306");

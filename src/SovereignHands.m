@@ -83,8 +83,8 @@ static BOOL sovClear(UIViewController *page);
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{kSqueeze: @YES}];
     [NSNotificationCenter.defaultCenter addObserver:[self shared] selector:@selector(p_opened) name:UIApplicationDidBecomeActiveNotification object:nil];
     [SovereignRegistry addSection:@"Playback with headphones" rows:@[
-        @{@"key": kSqueeze, @"title": @"Next video from headphones", @"needs": @"sov_bg_audio", @"keep": @YES, @"was": @"airpods squeeze lock screen skip previous",
-          @"detail": @"Squeeze your AirPods twice for the next video, three times to go back. The arrows on the lock screen do the same."},
+        @{@"key": kSqueeze, @"title": @"Change videos with my headphones", @"needs": @"sov_bg_audio", @"keep": @YES, @"was": @"airpods squeeze lock screen skip previous",
+          @"detail": @"Squeeze your AirPods twice for the next video, or three times to go back. The arrows on your lock screen do the same."},
     ]];
 }
 

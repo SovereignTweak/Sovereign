@@ -140,7 +140,7 @@ static id sovAsk(id obj, NSString *key) { return [obj respondsToSelector:NSSelec
     if (!sovString(user, @"customID")) detail = handle;
     if (![ud boolForKey:kTold]) {
         [ud setBool:YES forKey:kTold];
-        NSString *why = @"TikTok often limits follows in apps that didn\u2019t come from the App Store. It isn\u2019t Sovereign, and it isn\u2019t you.";
+        NSString *why = @"TikTok often limits follows in apps that didn\u2019t come from the App Store. Sovereign didn\u2019t cause this, and neither did you.";
         detail = detail ? [NSString stringWithFormat:@"%@\n%@", detail, why] : why;
     }
     self.say(@"TikTok undid that follow", detail);
@@ -170,19 +170,19 @@ static id sovAsk(id obj, NSString *key) { return [obj respondsToSelector:NSSelec
     ((void (*)(id, SEL, id, id, id, id, id, id, id))objc_msgSend)(alert, show, question, why, nil, yes, @"Cancel", go, no);
 }
 + (void)beforeSendingTo:(id)who go:(dispatch_block_t)go {
-    [self p_ask:[self questionFor:who] why:@"One tap sends it, so Sovereign checks first." yes:@"Send" go:go no:nil];
+    [self p_ask:[self questionFor:who] why:@"One tap sends this video, so Sovereign asks you first." yes:@"Send" go:go no:nil];
 }
 // Whoever said yes once is awake and means it, and may be sending it to five people.
 + (void)beforeSendingTo:(id)who from:(id)list go:(dispatch_block_t)go {
     static const char kMeant;
     if (list && objc_getAssociatedObject(list, &kMeant)) { go(); return; }
-    [self p_ask:[self questionFor:who] why:@"One tap sends it, so Sovereign checks first. It won\u2019t ask again until you close this list." yes:@"Send" go:^{
+    [self p_ask:[self questionFor:who] why:@"One tap sends this video, so Sovereign asks you first. It won\u2019t ask again until you close this list." yes:@"Send" go:^{
         if (list) objc_setAssociatedObject(list, &kMeant, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         go();
     } no:nil];
 }
 + (void)beforeRepost:(dispatch_block_t)go {
-    [self p_ask:@"Repost this video?" why:@"One tap does it, so Sovereign checks first." yes:@"Repost" go:go no:nil];
+    [self p_ask:@"Repost this video?" why:@"One tap reposts this video, so Sovereign asks you first." yes:@"Repost" go:go no:nil];
 }
 // TikTok posts the emoji three times (-sendCommentWith3EmojiText:emojiId:inputSource:), so that is what is shown.
 // Its own emojis can be a name in brackets instead of a character, and nobody can read those.
@@ -191,7 +191,7 @@ static id sovAsk(id obj, NSString *key) { return [obj respondsToSelector:NSSelec
     return readable ? [NSString stringWithFormat:@"Post %@%@%@ as a comment?", emoji, emoji, emoji] : @"Post this emoji as a comment?";
 }
 + (void)beforePosting:(NSString *)emoji go:(dispatch_block_t)go no:(dispatch_block_t)no {
-    [self p_ask:[self questionForEmoji:emoji] why:@"One tap posts it for everyone to see, so Sovereign checks first." yes:@"Post" go:go no:no];
+    [self p_ask:[self questionForEmoji:emoji] why:@"One tap posts this comment for everyone to see, so Sovereign asks you first." yes:@"Post" go:go no:no];
 }
 
 // What -[AWEIMShareRepostActionHandler handleRepostWithContext:] asks before it picks one of the two.

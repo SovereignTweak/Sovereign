@@ -391,7 +391,7 @@ static void hush(void) {
         [NSLayoutConstraint activateConstraints:@[[sign.centerXAnchor constraintEqualToAnchor:room.centerXAnchor], [sign.topAnchor constraintEqualToAnchor:room.topAnchor]]];
         [room layoutIfNeeded];
         CGSize size = sign.frame.size;
-        check([sign.configuration.title containsString:l.integerValue == SovHushMuted ? @"Muted" : @"Quiet"] && size.height >= 44 && size.width > 100, [NSString stringWithFormat:@"the sign says which, and is big enough to touch: %g x %g", size.width, size.height]);
+        check([sign.configuration.title containsString:l.integerValue == SovHushMuted ? @"Sound off" : @"Sound low"] && size.height >= 44 && size.width > 100, [NSString stringWithFormat:@"the sign says which, and is big enough to touch: %g x %g", size.width, size.height]);
         [sign shrink];
         [sign layoutIfNeeded]; [room setNeedsLayout]; [room layoutIfNeeded];
         CGSize small = sign.frame.size;

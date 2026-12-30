@@ -1,3 +1,4 @@
+#import "SovereignLine.h"
 #import "SovereignSession.h"
 #import "SovereignAfter.h"
 #import "SovereignWeather.h"
@@ -227,7 +228,7 @@ static NSArray<NSString *> *sovByCount(NSDictionary<NSString *, NSNumber *> *cou
         NSInteger all = (NSInteger)round((self.until - self.from) / 60), used = (NSInteger)((self.seconds - self.from) / 60);
         return [NSString stringWithFormat:@"%ld of %ld %@", (long)MIN(MAX(used, 0), all), (long)all, self.extensions ? @"more minutes" : @"minutes"];
     }
-    return self.plan == SovPlanOpen ? @"Until you stop" : @"Not started";
+    return self.plan == SovPlanOpen ? @"Until you stop scrolling" : @"Not started";
 }
 
 - (NSString *)titleWithCutoff:(NSString *)cutoff {
@@ -235,9 +236,9 @@ static NSArray<NSString *> *sovByCount(NSDictionary<NSString *, NSNumber *> *cou
         case SovEndPlanned:
             return self.limitVideos ? [NSString stringWithFormat:@"That was %@", sovCount(self.limitVideos, @"video", @"videos")]
                                     : [NSString stringWithFormat:@"That was %@", sovCount((NSInteger)round((self.until - self.from) / 60), @"minute", @"minutes")];
-        case SovEndExtra:  return @"That was five more";
+        case SovEndExtra:  return @"Your five extra minutes are over";
         case SovEndNight:  return [NSString stringWithFormat:@"It\u2019s past %@", cutoff];
-        default:           return @"The feed is taking a break";
+        default:           return @"Your feed is taking a break";
     }
 }
 
@@ -307,6 +308,9 @@ static NSArray<NSString *> *sovByCount(NSDictionary<NSString *, NSNumber *> *cou
 #pragma mark - On the feed
 
 @interface SovereignSession ()
+@property (nonatomic, weak) id lastShown;             // the video that is on screen, and since when
+@property (nonatomic) NSTimeInterval lastAt;
+@property (nonatomic) NSInteger quick;                // left within seconds
 @property (nonatomic, strong) SovSessionState *state;
 @property (nonatomic, strong) SovSessionLog *log;
 @property (nonatomic, strong) dispatch_queue_t queue;
@@ -346,12 +350,12 @@ static BOOL sovAskYesNo(id obj, NSString *name) {
                              kVideos: @30, kMinutes: @15, kCutoff: @(23 * 60), kTonight: @0}];
     void (^open)(UIViewController *) = ^(UIViewController *from) { [SovereignSession present:[SovSessionController new] from:from]; };
     [SovereignRegistry addSection:@"Session" rows:@[
-        @{@"key": kAsk, @"title": @"Ask how long", @"detail": @"When For You opens, pick how many videos or minutes. Then the feed stops."},
-        @{@"key": kNight, @"title": @"Stop every night", @"detail": @"For You is off from your cutoff until 5 in the morning. If the bedtime fade is on, it stops once the screen is dark."},
-        @{@"key": kNoLine, @"title": @"Hide the progress line", @"detail": @"The thin line at the top of the feed"},
-        @{@"key": kAhead, @"title": @"Show how long the next videos take", @"detail": @"TikTok\u2019s own estimate for the videos already loaded, on the session cards"},
+        @{@"key": kAsk, @"title": @"Ask how long I want to scroll", @"detail": @"When For You opens, you pick a number of videos or minutes. After that, your feed stops."},
+        @{@"key": kNight, @"title": @"Stop my feed every night", @"detail": @"Turns off For You from the time you pick until 5 in the morning. If the bedtime fade is on, your feed stops once the screen is dark."},
+        @{@"key": kNoLine, @"title": @"Hide the progress line", @"detail": @"Hides the thin line at the top of your feed that shows how far along you are."},
+        @{@"key": kAhead, @"title": @"Show how long the next videos take", @"detail": @"When Sovereign asks how long you want to scroll, it shows TikTok\u2019s guess for how long the next videos take."},
         SovereignWeather.rows[0], SovereignWeather.rows[1],
-        @{@"title": @"Session settings", @"detail": @"Number of videos, minutes and the night cutoff", @"action": open},
+        @{@"title": @"Session settings", @"detail": @"Change the number of videos and minutes, and the time your feed stops at night.", @"action": open},
     ]];
     [SovereignWeather install];
     // Always in the menu: a session can be started from there with every switch off.
@@ -576,6 +580,16 @@ static BOOL sovAskYesNo(id obj, NSString *name) {
     if (!self.onScreen || self.inactive || self.cover || !sovIsVideo(model)) return;
     NSString *itemID = sovString(model, @"itemID");
     [self tick];
+    // The one before was left within seconds: it was not one of the thirty. Five of those are one,
+    // or a session would never end for somebody who only skips.
+    NSTimeInterval up = self.uptime ? self.uptime() : NSProcessInfo.processInfo.systemUptime;
+    id last = self.lastShown;
+    if (last && ![itemID isEqual:sovString(last, @"itemID")]) {
+        double stay = up - self.lastAt, length = sovInteger(sovValue(last, @"video"), @"duration") / 1000.0;
+        if (stay < SovSkip && !(length > 0 && stay >= 0.9 * length) && !sovBool(last, @"userDigged") && ++self.quick % 5)
+            [self.state uncount:sovString(last, @"itemID") commercial:[SovereignVerdict verdictForModel:last].isCommercial];
+    }
+    if (last != model) { self.lastShown = model; self.lastAt = up; }
     BOOL seen = [self.state hasSeen:itemID];
     [self settle:seen ? SovMomentTick : SovMomentNextVideo];
     if (seen || self.cover) return;
@@ -820,7 +834,8 @@ static UIButton *sovButton(NSString *title, BOOL prominent, dispatch_block_t tap
     UIButtonConfiguration *c = prominent ? [UIButtonConfiguration filledButtonConfiguration] : [UIButtonConfiguration grayButtonConfiguration];
     c.title = title;
     c.buttonSize = UIButtonConfigurationSizeLarge;
-    c.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    c.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
+    if (!prominent) { c = [UIButtonConfiguration filledButtonConfiguration]; c.title = title; c.buttonSize = UIButtonConfigurationSizeLarge; c.cornerStyle = UIButtonConfigurationCornerStyleCapsule; c.baseBackgroundColor = [UIColor colorWithWhite:1 alpha:0.16]; }
     c.baseForegroundColor = prominent ? UIColor.blackColor : UIColor.whiteColor;
     if (prominent) c.baseBackgroundColor = UIColor.whiteColor;
     c.titleTextAttributesTransformer = ^NSDictionary *(NSDictionary *in) {
@@ -985,10 +1000,14 @@ static const CGFloat kBetween = 28;       // the words and the buttons
     __weak SovSessionAskCard *weakSelf = self;
     NSArray *choices = @[@[@(SovPlanVideos), sovCount(videos, @"video", @"videos")],
                          @[@(SovPlanMinutes), sovCount(minutes, @"minute", @"minutes")],
-                         @[@(SovPlanOpen), @"Until I stop"]];
+                         @[@(SovPlanOpen), @"Until I stop scrolling"]];
     UILabel *title = sovLabel(@"How long this time?", UIFontTextStyleTitle2, UIFontDescriptorTraitBold, UIColor.labelColor);
     title.accessibilityTraits |= UIAccessibilityTraitHeader;
-    NSMutableArray *rows = [NSMutableArray arrayWithObject:title];
+    SovLineIcon *icon = [SovLineIcon new];
+    [icon symbol:@"hourglass" color:[UIColor colorWithRed:0.38 green:0.36 blue:0.90 alpha:1]];
+    UIStackView *top = [[UIStackView alloc] initWithArrangedSubviews:@[icon]];
+    top.axis = UILayoutConstraintAxisVertical; top.alignment = UIStackViewAlignmentCenter;
+    NSMutableArray *rows = [NSMutableArray arrayWithObjects:top, title, nil];
     UILabel *reason = why.length ? sovLabel(why, UIFontTextStyleSubheadline, 0, UIColor.secondaryLabelColor) : nil;
     if (reason) [rows addObject:reason];
     for (NSArray *c in choices) {
@@ -998,11 +1017,14 @@ static const CGFloat kBetween = 28;       // the words and the buttons
         [rows addObject:b];
     }
     UIStackView *stack = sovStack(rows, UILayoutConstraintAxisVertical, 10);
+    [stack setCustomSpacing:12 afterView:top];
     [stack setCustomSpacing:reason ? 6 : 18 afterView:title];
     if (reason) [stack setCustomSpacing:18 afterView:reason];
 
-    UIVisualEffectView *card = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterialDark]];
-    card.layer.cornerRadius = 28;
+    UIVisualEffectView *card = [[UIVisualEffectView alloc] initWithEffect:SovCardGlass()];
+    card.layer.cornerRadius = 40;
+    card.contentView.backgroundColor = [UIColor colorWithWhite:0.07 alpha:0.5];
+    card.layer.borderWidth = 0.5; card.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.16].CGColor;
     card.layer.cornerCurve = kCACornerCurveContinuous;
     card.clipsToBounds = YES;
     card.translatesAutoresizingMaskIntoConstraints = NO;
@@ -1186,12 +1208,12 @@ static UIView *sovNumber(NSString *value, NSString *caption) {
     if (after) [words setCustomSpacing:22 afterView:after];
 
     _done = sovButton(@"Done", YES, ^{ if (weakSelf.onDone) weakSelf.onDone(); });
-    SovSessionHold *hold = [[SovSessionHold alloc] initWithTitle:@"Hold for five more minutes" seconds:state.holdForExtension];
+    SovSessionHold *hold = [[SovSessionHold alloc] initWithTitle:@"Hold to scroll for five more minutes" seconds:state.holdForExtension];
     hold.onHeld = ^{ if (weakSelf.onMore) weakSelf.onMore(); };
     _hint = sovLabel(@"You have to hold a little longer each time.", UIFontTextStyleFootnote, 0, UIColor.secondaryLabelColor);
     _hint.hidden = state.extensions == 0;
     UIButtonConfiguration *link = [UIButtonConfiguration plainButtonConfiguration];
-    link.title = @"Look back at the week";
+    link.title = @"See how my week went";
     link.baseForegroundColor = UIColor.secondaryLabelColor;
     link.buttonSize = UIButtonConfigurationSizeMedium;
     _week = [UIButton buttonWithConfiguration:link primaryAction:[UIAction actionWithHandler:^(UIAction *a) { if (weakSelf.onWeek) weakSelf.onWeek(); }]];
@@ -1218,7 +1240,7 @@ static UIView *sovNumber(NSString *value, NSString *caption) {
     _symbol.image = [UIImage systemImageNamed:@"moon.zzz" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:44 weight:UIImageSymbolWeightLight]];
     _line.text = _state.ended == SovEndNight
         ? [NSString stringWithFormat:@"For You comes back at %@. Messages, search and your profile still work.", _reopens]
-        : @"For You comes back after a half hour away. Messages, search and your profile still work.";
+        : @"For You comes back after you\u2019ve been away for half an hour. Messages, search and your profile still work.";
     _symbol.hidden = _line.hidden = NO;       // there is room again without the numbers and the button
     self.spare = _spareAtRest;
     _numbers.hidden = YES;
@@ -1273,7 +1295,7 @@ static UIView *sovNumber(NSString *value, NSString *caption) {
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
     if (s == 0) return [[SovereignAhead costIn:[SovereignSession shared].feed withCurrent:NO] stringByAppendingString:@", if you stay as long as TikTok expects."];
     if (s == 1) {
-        NSString *card = @"These are the options on the card. Ask how long shows it when For You opens, and again after you\u2019ve been gone half an hour.";
+        NSString *card = @"These are the options on the card. If Ask how long I want to scroll is on, you\u2019ll see the card when For You opens, and again when you\u2019ve been gone for half an hour.";
         return SovereignWeather.on ? [card stringByAppendingString:@" You\u2019re following the weather, so the card may make it a little shorter or longer."] : card;
     }
     if (s == 2) return [NSString stringWithFormat:@"For You is off from %@ to %@. Everything else keeps working.", sovClock([SovereignSession cutoff]), sovClock(kMorning)];
@@ -1350,25 +1372,25 @@ static UIView *sovNumber(NSString *value, NSString *caption) {
     switch (ip.section * 10 + ip.row) {
         case 0: {
             if (!state.ended && ![self isRunning]) {
-                return [self button:@"Start a session" detail:[NSString stringWithFormat:@"Pick %@ or %@", sovCount([SovereignWeather.shared bend:MAX([ud() integerForKey:kVideos], 1)], @"video", @"videos"), sovCount([SovereignWeather.shared bend:MAX([ud() integerForKey:kMinutes], 1)], @"minute", @"minutes")]];
+                return [self button:@"Start a scrolling session" detail:[NSString stringWithFormat:@"Pick %@ or %@", sovCount([SovereignWeather.shared bend:MAX([ud() integerForKey:kVideos], 1)], @"video", @"videos"), sovCount([SovereignWeather.shared bend:MAX([ud() integerForKey:kMinutes], 1)], @"minute", @"minutes")]];
             }
             NSString *spent = [sovDuration(state.seconds) stringByAppendingString:@" in For You"];
             if (state.ended || state.plan != SovPlanVideos) spent = [spent stringByAppendingFormat:@", %@", sovCount(state.videos, @"video", @"videos")];
-            return [self cell:state.ended ? @"The feed is taking a break" : state.progressText detail:state.seconds >= 1 || state.videos ? spent : nil];
+            return [self cell:state.ended ? @"Your feed is taking a break" : state.progressText detail:state.seconds >= 1 || state.videos ? spent : nil];
         }
-        case 1:  return [self button:@"End it now" detail:nil];
-        case 10: return [self cellForKey:kAsk title:@"Ask how long"];
+        case 1:  return [self button:@"End this session now" detail:nil];
+        case 10: return [self cellForKey:kAsk title:@"Ask how long I want to scroll"];
         case 11: return [self amountCell:kVideos unit:@"videos"];
         case 12: return [self amountCell:kMinutes unit:@"minutes"];
         case 13: return [self cellForKey:kNoLine title:@"Hide the progress line"];
         case 20: {
-            UITableViewCell *c = [self cell:@"Stop at" detail:nil];
+            UITableViewCell *c = [self cell:@"Stop my feed at" detail:nil];
             [_picker sizeToFit];
             c.accessoryView = _picker;
             return c;
         }
-        case 21: return [self cell:@"Just tonight" on:[SovereignSession tonightIsSet] changed:^(BOOL on) { [SovereignSession setTonight:on]; }];
-        default: return [self cellForKey:kNight title:@"Stop every night"];
+        case 21: return [self cell:@"Only stop my feed tonight" on:[SovereignSession tonightIsSet] changed:^(BOOL on) { [SovereignSession setTonight:on]; }];
+        default: return [self cellForKey:kNight title:@"Stop my feed every night"];
     }
 }
 

@@ -189,6 +189,17 @@ int main(void) { @autoreleasepool {
     check([SovereignFeedFilter filter:@[] where:@"t"].count == 0, @"an empty page stays empty");
     check([SovereignFeedFilter filter:nil where:@"t"] == nil, @"nil stays nil");
 
+    // --- the other way around ---
+    set(@"sov_onlyAds", YES); blocked = 0;
+    AWEAwemeModel *deal = video(@"#tiktokshop so good"), *paid = video(@"x"); paid.isAds = YES;
+    check([[SovereignFeedFilter filter:@[good, deal, video(@"cat"), paid, @"not a video"] where:@"t"] isEqual:(@[deal, paid, @"not a video"])], @"only ads: they stay, and nothing else does");
+    check(!dropped(deal) && !dropped(paid) && [[SovereignFeedFilter ruleBlocking:good].text isEqual:@"Not an ad"] && ![SovereignFeedFilter ruleBlocking:deal], @"also for what is on screen already");
+    check(!blocked, @"what is left out is not counted as blocked");
+    check([SovereignFeedFilter filter:@[good, video(@"dog")] where:@"t"].count == 1, @"a page without any keeps one, so the feed goes on");
+    set(@"sov_killAnchors", YES); check(![SovereignManager on:@"sov_killAnchors"], @"and the product links are there to tap");
+    set(@"sov_onlyAds", NO);
+    check(dropped(deal) && ![SovereignFeedFilter ruleBlocking:good] && [SovereignManager on:@"sov_killAnchors"], @"off, and everything is as before");
+
     // --- length, type and the older lists: each says why ---
     __block NSDictionary *last = nil;
     [NSNotificationCenter.defaultCenter addObserverForName:SovVideoBlockedNotification object:nil queue:nil usingBlock:^(NSNotification *n) { last = n.userInfo; }];
@@ -237,7 +248,7 @@ int main(void) { @autoreleasepool {
     [SovereignManager markSeenAwemeId:fresh.itemID];   // it is on screen now
     check(![SovereignFeedFilter ruleBlocking:fresh], @"the one you are watching is not skipped");
     check([[SovereignFeedFilter filter:@[fresh, next] where:@"t"] isEqual:@[next]], @"but it does not come back in a later page");
-    check([last[@"rule"] isEqual:@"You\u2019ve seen it"] && [last[@"source"] isEqual:@"feed.seen"], @"and says why");
+    check([last[@"rule"] isEqual:@"You\u2019ve already seen this video"] && [last[@"source"] isEqual:@"feed.seen"], @"and says why");
     dispatch_apply(4000, dispatch_get_global_queue(0, 0), ^(size_t i) {
         [SovereignManager markSeenAwemeId:@(i + 1000000).stringValue];
         [SovereignManager hasSeenAwemeId:@(i).stringValue];

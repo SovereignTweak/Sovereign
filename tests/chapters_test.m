@@ -204,7 +204,7 @@ static void pages(void) {
     check(!twin.superview && next.volume == 1 && !S.cover, @"let go halfway: it is gone, and the video has its sound");
     to(2);
     check(card() && [S isHolding:feed] && feed.pauses > pauses && !feed.isPlaying, @"there it lies over the feed, and nothing plays");
-    same(card().title, @"Next: comedy"); same(card().text, @"4 videos, about 2 min"); same(card().before, nil);
+    same(card().title, @"Next up: comedy"); same(card().text, @"4 videos, about 2 min"); same(card().before, nil);
     spin(0.6);
     check(player.volume == 1 && [player.seeks isEqual:@[@0]] && ![player.container.view.subviews.lastObject isKindOfClass:[SovChapterCard class]], @"behind it the video waits at its start");
     int plays = feed.plays;
@@ -218,7 +218,7 @@ static void pages(void) {
 
     fresh(); load(@"DCCCCNNNN");
     to(0); to(1); [card() go]; to(2); to(3); to(4); to(5);
-    same(card().before, @"That was comedy."); same(card().title, @"Next: the news");
+    same(card().before, @"Those videos were about comedy."); same(card().title, @"Next up: the news");
     int backs = feed.backs;
     [card() moved:140 speed:200 ended:YES];
     check(!S.cover && feed.backs == backs + 1, @"down: back to the one before");
@@ -226,7 +226,7 @@ static void pages(void) {
 
     fresh(); load(@"DCCCCCCCCCCNNNN");
     to(0); to(1); [card() go]; for (int i = 2; i < 6; i++) to(i);
-    to(6); same(card().title, @"Next: more comedy"); same(card().text, @"5 videos, about 3 min"); [card() go];
+    to(6); same(card().title, @"Next up: more comedy"); same(card().text, @"5 videos, about 3 min"); [card() go];
 
     // The next page grows what has not begun, and leaves alone what has.
     fresh(); load(@"DACC"); load(@"CCF"); same(letters(list()), @"DACCCCF");
@@ -236,7 +236,7 @@ static void pages(void) {
     fresh(); load(@"DCCCC"); to(0); to(1); SovChapterCard *c = card();
     c.onStop();
     check([S.cover isKindOfClass:[SovCalmCard class]] && ((SovCalmCard *)S.cover).why == SovCalmChapter && !feed.isPlaying, @"Stop here rests the feed");
-    same(((SovCalmCard *)S.cover).text, @"A good place to stop.");
+    same(((SovCalmCard *)S.cover).text, @"This is a good place to stop scrolling.");
     ((SovCalmCard *)S.cover).onBack();
     check(!S.cover && feed.isPlaying && player.volume == 1, @"and Back goes on with the chapter");
 
@@ -269,8 +269,8 @@ static void looks(void) {
         UIView *words = c.subviews[c.subviews.count - 2], *buttons = c.subviews.lastObject;
         check(CGRectGetMaxY(words.frame) + 20 < CGRectGetMinY(buttons.frame) && CGRectGetMinY(words.frame) >= 109 && CGRectGetMaxY(buttons.frame) <= CGRectGetMaxY(c.bounds) - 90, [NSString stringWithFormat:@"room for all of it on %@", NSStringFromCGSize(v.CGSizeValue)]);
     }
-    same(c.before, @"That was food and animals."); same(c.title, @"Next: the news");
-    same([[SovChapterCard alloc] initWithSubjects:@[@"news"] after:@[@"news"] videos:6 seconds:190].title, @"Next: more news");
+    same(c.before, @"Those videos were about food and animals."); same(c.title, @"Next up: the news");
+    same([[SovChapterCard alloc] initWithSubjects:@[@"news"] after:@[@"news"] videos:6 seconds:190].title, @"Next up: more news");
     for (NSString *s in @[@"comedy", @"news", @"learning", @"food", @"animals", @"music", @"style", @"travel", @"sports", @"fitness", @"crafts", @"home", @"games", @"cars", @"family", @"love", @"tech", @"money", @"books", @"satisfying", @"shows", @"life"])
         if (![UIImage systemImageNamed:SovChapterSymbol(@[s])]) check(NO, [@"no symbol for " stringByAppendingString:s]);
 }

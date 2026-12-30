@@ -16,7 +16,7 @@
     SEL show = NSSelectorFromString(@"showAlertWithTitle:description:image:actionButtonTitle:cancelButtonTitle:actionBlock:cancelBlock:");
     if (![alert respondsToSelector:show]) { go(); return; }     // better TikTok's way than a heart that does nothing
     asked = now;
-    ((void (*)(id, SEL, id, id, id, id, id, id, id))objc_msgSend)(alert, show, question, @"You asked Sovereign to check first.", nil, yes, @"Cancel", go, nil);
+    ((void (*)(id, SEL, id, id, id, id, id, id, id))objc_msgSend)(alert, show, question, @"You told Sovereign to ask you first.", nil, yes, @"Cancel", go, nil);
 }
 
 + (void)like:(id)video go:(dispatch_block_t)go {

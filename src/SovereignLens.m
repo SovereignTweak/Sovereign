@@ -1,3 +1,5 @@
+#import "SovereignMeet.h"
+#import "SovereignCalm.h"
 #import "SovereignNews.h"
 #import "SovereignPack.h"
 #import "SovereignLens.h"
@@ -52,7 +54,7 @@ static NSArray *sovList(id obj, NSString *key) {
 #pragma mark - Receipts
 
 static NSString *const kSame = @"TikTok treats this as the same video as";
-static NSString *sovWhere(SovereignBoost *b) { return sovCountry(b.region) ?: @"Not given"; }
+static NSString *sovWhere(SovereignBoost *b) { return sovCountry(b.region) ?: @"TikTok doesn\u2019t say"; }
 
 @interface SovereignReceipts ()
 @property (nonatomic, readwrite) SovSignal signals;
@@ -112,18 +114,18 @@ static NSArray *sovGuess(id model) {
     if (stay > 0) {
         id ms = sovValue(sovValue(model, @"video"), @"duration");
         double length = [ms respondsToSelector:@selector(doubleValue)] ? [ms doubleValue] / 1000 : 0;
-        [out addObject:@[@"You stay for", length >= 1 ? [NSString stringWithFormat:@"%@ of %@", sovLength(stay), sovLength(length)] : sovLength(stay)]];
+        [out addObject:@[@"You\u2019ll watch for", length >= 1 ? [NSString stringWithFormat:@"%@ of %@", sovLength(stay), sovLength(length)] : sovLength(stay)]];
     }
     void (^chance)(NSString *, NSString *, NSString *) = ^(NSString *label, NSString *key, NSString *second) {
         double p = sovScore(model, key, second);
         if (p >= 0) [out addObject:@[label, sovChance(p)]];
     };
-    chance(@"You watch to the end", @"rec_finish", @"finish");
-    chance(@"You skip it", @"rec_skip", @"skip");
-    chance(@"You open the comments", @"rec_click_comment_model_score", @"click_comment");
-    chance(@"You like it", @"rec_like_model_score", @"like");
-    chance(@"You send it to someone", nil, @"share_in");
-    chance(@"You follow them", @"rec_follow", @"follow");
+    chance(@"You\u2019ll watch to the end", @"rec_finish", @"finish");
+    chance(@"You\u2019ll skip it", @"rec_skip", @"skip");
+    chance(@"You\u2019ll open the comments", @"rec_click_comment_model_score", @"click_comment");
+    chance(@"You\u2019ll like it", @"rec_like_model_score", @"like");
+    chance(@"You\u2019ll send it to someone", nil, @"share_in");
+    chance(@"You\u2019ll follow the creator", @"rec_follow", @"follow");
     return out;
 }
 
@@ -143,7 +145,7 @@ static NSArray *sovGuess(id model) {
     SovereignReceipts *r = [self new];
     SovereignVerdict *verdict = [SovereignVerdict verdictForModel:model];
     r.signals = verdict.signals;
-    r.headline = (verdict.signals & ~SovSignalLive) ? verdict.headline : @"No sign of selling";
+    r.headline = (verdict.signals & ~SovSignalLive) ? verdict.headline : @"This video doesn\u2019t seem to be selling anything";
 
     r.evidence = verdict.reasons;
     r.boosts = verdict.boosts;
@@ -174,7 +176,7 @@ static NSArray *sovGuess(id model) {
     if (from) [facts addObject:@[@"Posted from", from]];
     if (r.views >= 0) [facts addObject:@[@"Views", sovCount(r.views)]];
     id ever = sovValue(model, @"hasEverAdvertised");
-    if ([ever isKindOfClass:[NSNumber class]]) [facts addObject:@[@"Has run as an ad", [ever boolValue] ? @"Yes" : @"No"]];
+    if ([ever isKindOfClass:[NSNumber class]]) [facts addObject:@[@"Has been used as an ad", [ever boolValue] ? @"Yes" : @"No"]];
     NSArray *topics = [self topicsForModel:model];
     if (topics.count) [facts addObject:@[topics.count > 1 ? @"Topics" : @"Topic", [topics componentsJoinedByString:@", "]]];
     r.facts = facts;
@@ -184,7 +186,7 @@ static NSArray *sovGuess(id model) {
 }
 
 - (NSString *)noSign {
-    return @"No ad flag, paid label or Shop product, and the caption doesn\u2019t read like a pitch.";
+    return @"TikTok doesn\u2019t call this an ad, it has no paid label or Shop product, and the caption doesn\u2019t sound like it\u2019s selling something.";
 }
 
 - (NSString *)text {
@@ -200,9 +202,9 @@ static NSArray *sovGuess(id model) {
         if (b.ends) line = [line stringByAppendingFormat:@", %@ %@", [b.ends compare:self.now] == NSOrderedDescending ? @"runs until" : @"ended", sovDay(b.ends)];
         [boosts addObject:line];
     }
-    part(@"Paid or selling", self.evidence.count ? self.evidence : @[[self noSign]]);
+    part(@"Is this an ad?", self.evidence.count ? self.evidence : @[[self noSign]]);
     part(@"TikTok\u2019s boost record", boosts);
-    part(@"Why TikTok says you see it", self.tiktokSays);
+    part(@"Why TikTok says it showed you this video", self.tiktokSays);
     NSMutableArray *guess = [NSMutableArray array];
     for (NSArray *g in self.guess) [guess addObject:[NSString stringWithFormat:@"%@: %@", g[0], g[1]]];
     part(@"TikTok\u2019s guess about you", guess);
@@ -212,7 +214,7 @@ static NSArray *sovGuess(id model) {
         return lines;
     };
     part(kSame, lines(self.copies));
-    part(@"The video", lines(self.facts));
+    part(@"About the video", lines(self.facts));
     part(@"How it was made", lines(self.made));
     return [out componentsJoinedByString:@"\n"];
 }
@@ -335,22 +337,22 @@ NSAttributedString *sovWhole(NSString *text) {
     if (!r) return @[];
     // Only what there is. A list of things TikTok did not send says nothing.
     NSMutableArray *out = [NSMutableArray array];
-    [out addObject:r.evidence.count ? @{@"title": @"Paid or selling", @"rows": r.evidence} : @{@"title": @"", @"rows": @[[r noSign]]}];
+    [out addObject:r.evidence.count ? @{@"title": @"Is this an ad?", @"rows": r.evidence} : @{@"title": @"", @"rows": @[[r noSign]]}];
     if (r.copies.count) [out addObject:@{@"title": kSame, @"rows": r.copies,
-        @"footer": @"TikTok decides which posts count as the same video, and it can be wrong. Older ones may be gone by now."}];
+        @"footer": @"TikTok decides which posts are the same video, and it can be wrong. Older posts may have been deleted by now."}];
     if (r.guess.count) [out addObject:@{@"title": @"TikTok\u2019s guess about you", @"rows": r.guess,
-        @"footer": @"TikTok makes these guesses before it shows you a video. How it comes up with them isn\u2019t public."}];
+        @"footer": @"TikTok guesses these things before it shows you a video. It doesn\u2019t say how it comes up with them."}];
     for (SovereignBoost *b in r.boosts) {
         NSMutableArray *rows = [NSMutableArray array];
         if (b.target > 0 && r.views >= 0) [rows addObject:b];
         else if (b.target > 0) [rows addObject:@[@"Target", [sovCount(b.target) stringByAppendingString:@" views"]]];
         [rows addObject:@[@"Region", sovWhere(b)]];
-        if (b.ends) [rows addObject:@[[b.ends compare:r.now] == NSOrderedDescending ? @"Runs until" : @"Ended", sovDay(b.ends)]];
+        if (b.ends) [rows addObject:@[[b.ends compare:r.now] == NSOrderedDescending ? @"Boosted until" : @"Ended", sovDay(b.ends)]];
         [out addObject:@{@"title": b == r.boosts.firstObject ? @"Boosted by TikTok" : @"", @"rows": rows,
                          @"footer": b == r.boosts.lastObject ? @"TikTok staff can pick a video and decide how many views it should get. The view count is worldwide, but the target is just for the region." : @""}];
     }
-    if (r.tiktokSays.count) [out addObject:@{@"title": @"Why TikTok says you see it", @"rows": r.tiktokSays}];
-    if (r.facts.count) [out addObject:@{@"title": @"The video", @"rows": r.facts}];
+    if (r.tiktokSays.count) [out addObject:@{@"title": @"Why TikTok says it showed you this video", @"rows": r.tiktokSays}];
+    if (r.facts.count) [out addObject:@{@"title": @"About the video", @"rows": r.facts}];
     if (r.made.count) [out addObject:@{@"title": @"How it was made", @"rows": r.made,
         @"footer": @"What TikTok recorded when it was posted. Editing done in other apps doesn\u2019t show up here."}];
     return out;
@@ -450,7 +452,7 @@ NSAttributedString *sovWhole(NSString *text) {
     }
     BOOL opens = [self opens:path] != nil;
     cell.accessoryType = opens ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
-    cell.accessibilityHint = opens ? @"Plays it in TikTok" : nil;
+    cell.accessibilityHint = opens ? @"Plays the video in TikTok" : nil;
     if (opens) cell.accessibilityTraits = UIAccessibilityTraitButton;
     cell.contentConfiguration = c;
     return cell;
@@ -585,6 +587,14 @@ static BOOL sovCanOpenMenus(void) {
     self.badge.backgroundColor = UIColor.systemBlueColor;
     self.accessibilityValue = news.announcement.title ?: @"A new version is out";
 }
+// Something looks or sounds different on purpose: whoever wonders finds out here.
+- (void)setOdd:(BOOL)odd {
+    if (!odd || !self.badge.hidden) return;
+    self.badge.hidden = NO;
+    self.badge.image = [UIImage systemImageNamed:@"moon.fill" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:8 weight:UIImageSymbolWeightBold]];
+    self.badge.backgroundColor = UIColor.systemIndigoColor;
+    self.accessibilityValue = @"Your feed looks or sounds different on purpose";
+}
 // Where the menu can be opened from code, this view keeps the touches, so that a
 // press can start a drag instead of opening the menu.
 - (UIView *)hitTest:(CGPoint)p withEvent:(UIEvent *)e {
@@ -636,16 +646,16 @@ static BOOL sovCanOpenMenus(void) {
         [from presentViewController:sovNav([SovHomeScreen new]) animated:YES completion:nil];
     }];
     [ud addObserver:self forKeyPath:@"sov_news" options:0 context:NULL];
-    [SovereignRegistry addSection:@"Sovereign button" rows:@[
-        @{@"key": kHub, @"title": @"Show the button on For You",
-          @"detail": @"Opens the Sovereign menu. Drag it to either edge."},
-        @{@"key": kBadge, @"title": @"Mark videos that sell something", @"detail": @"A small badge on the button."},
-        @{@"key": kGuess, @"title": @"Show how long TikTok expects you to stay", @"detail": @"Under the button. The rest is in About this video."},
+    [SovereignRegistry addSection:@"Sovereign crown" rows:@[
+        @{@"key": kHub, @"title": @"Show the crown on For You",
+          @"detail": @"The crown opens the Sovereign menu. You can drag it to either side of the screen."},
+        @{@"key": kBadge, @"title": @"Mark videos that sell something", @"detail": @"Puts a small badge on the crown when the video you\u2019re watching is selling something."},
+        @{@"key": kGuess, @"title": @"Show how long TikTok expects you to stay", @"detail": @"Shows how many seconds TikTok expects you to watch, under the crown. You\u2019ll find more in About this video."},
         SovereignNews.rows[0],
-        @{@"title": @"Put the button back", @"detail": @"If you lost it, or don't like where it is.", @"style": @"plain",
+        @{@"title": @"Put the crown back", @"detail": @"Moves the crown back to where it started.", @"style": @"plain",
           @"action": ^(UIViewController *from) {
               [[SovereignLens shared] resetPosition];
-              UIAlertController *a = [UIAlertController alertControllerWithTitle:@"The button is back at the top left" message:nil preferredStyle:UIAlertControllerStyleAlert];
+              UIAlertController *a = [UIAlertController alertControllerWithTitle:@"The crown is back at the top left" message:nil preferredStyle:UIAlertControllerStyleAlert];
               [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
               [from presentViewController:a animated:YES completion:nil];
           }},
@@ -702,6 +712,7 @@ static BOOL sovCanOpenMenus(void) {
     SovereignVerdict *v = [SovereignManager on:kBadge] ? [SovereignVerdict verdictForModel:[self model]] : nil;
     [self.hub setSignals:v.signals headline:v.headline];
     [self.hub setNews:SovereignNews.shared];
+    [self.hub setOdd:[SovereignCalm shared].rightNow.count > 0];
     self.hub.guess.text = [SovereignPack.shared left] ?: [SovereignManager on:kGuess] ? [SovereignReceipts shortGuessForModel:[self model]] : nil;
     if (self.hub.guess.text) self.hub.accessibilityValue = [NSString stringWithFormat:@"%@TikTok expects you to stay %@", self.hub.accessibilityValue ? [self.hub.accessibilityValue stringByAppendingString:@". "] : @"", self.hub.guess.text];
 }
@@ -782,8 +793,8 @@ static NSArray<NSArray *> *sovMenuGroups(void) {   // title, symbol, order, what
     return @[
         // Seventeen entries were seen here on 2026-12-28. On top stays what people come for; what
         // is running at the moment ("Stop listening") is never inside anything.
-        @[@"This video", @"play.rectangle", @30, @[@"About this video", @"What was said", @"Next part", @"Playback", @"Send and open", @"Grab the recipe", @"Report a missed ad"]],
-        @[@"Time to stop", @"moon", @45, @[@"This is my last one", @"Keep going after this one", @"Messages only for today", @"Session"]],
+        @[@"This video", @"play.rectangle", @30, @[@"About this video", @"What was said", @"Next part", @"Playback", @"Send and open", @"Copy the recipe", @"Report a missed ad"]],
+        @[@"Stop scrolling", @"moon", @45, @[@"This is my last video", @"Keep scrolling after this video", @"Turn off my feed for today", @"Session"]],
         @[@"More", @"ellipsis.circle", @48, @[@"Listen", @"My people", @"Find a video", @"Open copied link", @"Pack for a flight", @"Stats"]],
     ];
 }
@@ -820,6 +831,15 @@ static NSArray<NSArray *> *sovMenuGroups(void) {   // title, symbol, order, what
     NSMutableArray *parts = [@[group(video), group(screens)] mutableCopy];
     NSArray *news = [self p_news];
     if (news.count) [parts insertObject:group(news) atIndex:SovereignNews.shared.unseen ? 0 : parts.count];      // on top the first time, then out of the way
+    // Above everything else. The words are the heading of what can be done about it.
+    NSMutableArray *odd = [NSMutableArray array];
+    for (NSDictionary *d in [SovereignCalm shared].rightNow) {
+        NSMutableArray *rows = [NSMutableArray array];
+        for (NSArray *r in d[@"rows"]) { dispatch_block_t go = r[2]; [rows addObject:[UIAction actionWithTitle:r[0] image:[UIImage systemImageNamed:r[1]] identifier:nil handler:^(UIAction *a) { go(); }]]; }
+        [odd addObject:[UIMenu menuWithTitle:d[@"title"] image:nil identifier:nil options:UIMenuOptionsDisplayInline children:rows]];
+    }
+    if ([SovereignMeet shared].askedLately) [odd addObject:group(@[[UIAction actionWithTitle:@"Stop asking me questions" image:[UIImage systemImageNamed:@"bubble.left.and.exclamationmark.bubble.right"] identifier:nil handler:^(UIAction *a) { [SovereignMeet stopAsking]; }]])];
+    [parts insertObjects:odd atIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, odd.count)]];
     return [UIMenu menuWithTitle:v.signals ? v.headline : @"" children:parts];
 }
 
@@ -834,8 +854,8 @@ static NSArray<NSArray *> *sovMenuGroups(void) {   // title, symbol, order, what
     };
     SovAnnouncement *a = n.announcement;
     __weak SovereignLens *me = self;
-    if (a) add(a.title, a.text.length > 90 ? @"Tap to read it." : a.text, @"megaphone", ^{ UIViewController *from = [me presenter]; if (from) [n read:a from:from]; });
-    if (n.newer) add([NSString stringWithFormat:@"Sovereign %@ is out", n.newer], n.line ?: @"Get it on GitHub.", @"arrow.down.circle", ^{ [n open]; });
+    if (a) add(a.title, a.text.length > 90 ? @"Tap to read the announcement." : a.text, @"megaphone", ^{ UIViewController *from = [me presenter]; if (from) [n read:a from:from]; });
+    if (n.newer) add([NSString stringWithFormat:@"Sovereign %@ is available", n.newer], n.line ?: @"You can download it from GitHub.", @"arrow.down.circle", ^{ [n open]; });
     return all;
 }
 
@@ -868,7 +888,7 @@ static NSArray<NSArray *> *sovMenuGroups(void) {   // title, symbol, order, what
     UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragged:)];
     pan.delegate = self;
     [h addGestureRecognizer:pan];
-    h.accessibilityCustomActions = @[[[UIAccessibilityCustomAction alloc] initWithName:@"Move to the other edge" actionHandler:^BOOL(UIAccessibilityCustomAction *a) {
+    h.accessibilityCustomActions = @[[[UIAccessibilityCustomAction alloc] initWithName:@"Move the crown to the other side" actionHandler:^BOOL(UIAccessibilityCustomAction *a) {
         NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
         [ud setBool:![ud boolForKey:kRight] forKey:kRight];
         [me place];

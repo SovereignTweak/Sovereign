@@ -29,7 +29,7 @@ static NSDictionary *_abilities;
 + (void)install {
     [NSUserDefaults.standardUserDefaults registerDefaults:@{kTranslate: @YES}];
     [SovereignRegistry addSection:@"Comments in other languages" rows:@[
-        @{@"key": kTranslate, @"title": @"Translate on this iPhone", @"detail": @"Adds a button under comments in languages you don\u2019t read, and in What was said. Everything stays on your iPhone. TikTok handles anything it can\u2019t.",
+        @{@"key": kTranslate, @"title": @"Translate on this iPhone", @"detail": @"Adds a Translate button under comments in languages you don\u2019t read, and in What was said. Your iPhone does the translating. If it can\u2019t, TikTok does.",
           @"was": @"translation language see translation foreign spanish caption"},
     ]];
     // Known before anybody can open the comments: the first video has to be there first.
@@ -222,7 +222,7 @@ static NSString *sovKeepNames(NSString *was, NSString *now) {
     __block void (^next)(NSUInteger);
     next = ^(NSUInteger i) {
         if (i == texts.count) {
-            if (done) done(worked || !texts.count ? nil : @"Your iPhone couldn\u2019t translate this one.");
+            if (done) done(worked || !texts.count ? nil : @"Your iPhone couldn\u2019t translate this comment.");
             next = nil;
             return;
         }

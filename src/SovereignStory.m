@@ -49,19 +49,6 @@ static const NSTimeInterval kKeep = 48 * 3600;              // a story lasts a d
 
 static __weak UIViewController *sovViewer;
 
-// TikTok's own buttons, in the coordinates of the page.
-static void sovButtons(UIView *v, UIView *page, UIView *ours, NSMutableArray<NSValue *> *found) {
-    for (UIView *s in v.subviews) {
-        if (s == ours || s.hidden || s.alpha < 0.05) continue;
-        BOOL taps = [s isKindOfClass:UIControl.class] || (s.accessibilityTraits & UIAccessibilityTraitButton);
-        for (UIGestureRecognizer *g in taps ? @[] : s.gestureRecognizers) taps |= [g isKindOfClass:UITapGestureRecognizer.class];
-        CGRect r = [s convertRect:s.bounds toView:page];
-        // The page itself takes taps too, to go to the next story. That is not a button.
-        if (taps && r.size.width > 0 && r.size.width <= 160 && r.size.height <= 100) [found addObject:[NSValue valueWithCGRect:r]];
-        sovButtons(s, page, ours, found);
-    }
-}
-
 + (void)placeButtonIn:(UIViewController *)viewer raise:(BOOL)raise {
     static BOOL placing;                                // laying out asks for this again
     UIView *page = viewer.viewIfLoaded;
@@ -78,8 +65,7 @@ static void sovButtons(UIView *v, UIView *page, UIView *ours, NSMutableArray<NSV
     [page layoutIfNeeded];
     placing = NO;
     // Below the close button, the three dots and whatever else is in that corner, never on them.
-    NSMutableArray *theirs = [NSMutableArray array];
-    sovButtons(page, page, b, theirs);
+    NSArray *theirs = [SovereignSave buttonsOn:page but:b];
     CGRect at = CGRectInset(b.frame, -6, -6);
     CGFloat from = at.origin.y;
     for (BOOL moved = YES; moved;) {

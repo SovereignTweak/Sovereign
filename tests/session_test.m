@@ -179,6 +179,7 @@ static void feed(void) {
     FakePlayService *service = [FakePlayService new];
     service.context = [FakeContext new];
     service.context.container = f;
+    __block double up = 1000, stays = 10; me.uptime = ^{ return up += stays; };
     void (^show)(AWEAwemeModel *) = ^(AWEAwemeModel *m) { f.currentAweme = m; [SovereignBus postShown:m]; };
 
     show(video(@"cat", nil));
@@ -209,6 +210,7 @@ static void feed(void) {
     [SovereignBus postBlocked:ad reason:nil where:@"on screen"];
     check(me.state.videos == 1 && me.state.blocked == 1 && me.state.commercial == 0, @"a skipped ad is not one of your ten");
     for (int i = 0; i < 9; i++) show(video(@"dog", @[@"dogs"]));
+    stays = 1; for (int i = 0; i < 4; i++) show(video(@"no", nil)); check(me.state.videos == 10 && !me.cover, @"four that were left within seconds are not among them"); stays = 10;
     check(me.state.videos == 10 && !me.cover, @"ten videos play");
     int before = f.pauses;
     show(video(@"one too many", nil));

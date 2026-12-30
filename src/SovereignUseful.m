@@ -447,7 +447,7 @@ static UIFont *sovSmall(CGFloat size, CGFloat most) {
     [self addTarget:self action:@selector(p_tap) forControlEvents:UIControlEventTouchUpInside];
     self.isAccessibilityElement = YES;
     self.accessibilityTraits = UIAccessibilityTraitButton;
-    self.accessibilityHint = @"Shows them";
+    self.accessibilityHint = @"Shows these comments";
     return self;
 }
 - (void)say:(NSString *)text spoken:(NSString *)spoken {
@@ -477,7 +477,7 @@ static UIFont *sovSmall(CGFloat size, CGFloat most) {
 
 #pragma mark - The button
 
-// "Useful first" or "TikTok's order", whichever is on. A tap changes it.
+// "Useful first", lit or not. A tap changes it, and it stays that way.
 @interface SovOrderButton : UIButton
 @end
 @implementation SovOrderButton {
@@ -488,9 +488,9 @@ static UIFont *sovSmall(CGFloat size, CGFloat most) {
     return CGRectContainsPoint(CGRectInset(self.bounds, MIN(0, (self.bounds.size.width - 44) / 2), MIN(0, (self.bounds.size.height - 44) / 2)), p);
 }
 - (CGFloat)show:(BOOL)theirs small:(BOOL)small {
-    NSString *name = theirs ? @"TikTok\u2019s order" : [SovereignManager on:kUseful] ? @"Useful first" : @"Folded";
+    NSString *name = [SovereignManager on:kUseful] ? @"Useful first" : @"Fold empty";
     UIColor *ink = sovPale(theirs ? 0.6 : 0.85);
-    NSArray *now = @[name, @(small), ink, @(sovSmall(12, 15).pointSize)];
+    NSArray *now = @[name, @(theirs), @(small), ink, @(sovSmall(12, 15).pointSize)];
     if ([now isEqualToArray:_now]) return _wide;
     _now = now;
     UIButtonConfiguration *c = [UIButtonConfiguration plainButtonConfiguration];
@@ -499,13 +499,15 @@ static UIFont *sovSmall(CGFloat size, CGFloat most) {
     c.imagePadding = 4;
     c.contentInsets = NSDirectionalEdgeInsetsMake(0, 9, 0, 9);
     c.baseForegroundColor = ink;
-    c.background.backgroundColor = sovPale(0.07);
+    c.background.backgroundColor = sovPale(theirs ? 0 : 0.1);
+    c.background.strokeColor = sovPale(theirs ? 0.18 : 0);
+    c.background.strokeWidth = theirs ? 1 : 0;
     c.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
     c.titleLineBreakMode = NSLineBreakByClipping;
     self.configuration = c;
-    self.accessibilityLabel = @"Order of comments";
-    self.accessibilityValue = name;
-    self.accessibilityHint = theirs ? @"Goes back to Sovereign\u2019s order" : @"Goes back to TikTok\u2019s order";
+    self.accessibilityLabel = name;
+    self.accessibilityValue = theirs ? @"Off" : @"On";
+    self.accessibilityHint = theirs ? @"Puts useful comments first" : @"Goes back to TikTok\u2019s order of comments";
     return _wide = ceil([self sizeThatFits:CGSizeZero].width);
 }
 @end
@@ -521,10 +523,11 @@ static SovCommentOrder *sovOrder(id data) { return data ? objc_getAssociatedObje
 + (void)install {
     [NSUserDefaults.standardUserDefaults registerDefaults:@{kUseful: @YES, kFold: @YES, kTheirs: @NO}];
     [SovereignRegistry addSection:@"Order of comments" rows:@[
-        @{@"key": kUseful, @"title": @"Useful comments first", @"detail": @"Starts with what the creator wrote, answered or liked, then answers and links.",
-          @"note": @"Tap Useful first above the comments to go back to TikTok\u2019s order.", @"was": @"sort comments creator pinned replies questions order"},
-        @{@"key": kFold, @"title": @"Fold empty comments", @"detail": @"Tucks \u201CFirst\u201D, lone names, emoji, pictures and copies under one line you can open.",
-          @"note": @"Never yours, or ones from people you follow or that mention you. Popular pictures stay.", @"was": @"hide spam photo image meme emoji stickers tags duplicate copypasta collapse"},
+        @{@"key": kTheirs, @"title": @"Keep TikTok\u2019s order of comments", @"detail": @"You can also tap the crown above the comments to switch. Sovereign remembers what you picked.", @"yours": @YES, @"was": @"sort comments default top liked order"},
+        @{@"key": kUseful, @"title": @"Useful comments first", @"detail": @"Puts comments the creator wrote, answered or liked at the top. After those come answers and links.",
+          @"note": @"This only works when Keep TikTok\u2019s order of comments is off.", @"was": @"sort comments creator pinned replies questions order"},
+        @{@"key": kFold, @"title": @"Fold comments that don\u2019t say anything", @"detail": @"Hides \u201CFirst\u201D, tagged names, emoji, pictures and repeats behind one line you can open.",
+          @"note": @"Sovereign never folds your comments, comments from people you follow, or comments that mention you. Popular pictures stay, too.", @"was": @"hide spam photo image meme emoji stickers tags duplicate copypasta collapse"},
     ]];
 }
 

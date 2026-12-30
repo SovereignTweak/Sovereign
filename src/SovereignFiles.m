@@ -76,7 +76,7 @@ static BOOL sovIsMedia(NSURLResponse *r) {
     void (^say)(NSString *) = ^(NSString *problem) { dispatch_async(dispatch_get_main_queue(), ^{ if (then) then(problem); }); };
     // Only to add. Sovereign never sees what else is in there.
     [PHPhotoLibrary requestAuthorizationForAccessLevel:PHAccessLevelAddOnly handler:^(PHAuthorizationStatus status) {
-        if (status != PHAuthorizationStatusAuthorized && status != PHAuthorizationStatusLimited) { say(@"Let TikTok use Photos in Settings"); return; }
+        if (status != PHAuthorizationStatusAuthorized && status != PHAuthorizationStatusLimited) { say(@"Allow TikTok to use Photos in the Settings app"); return; }
         [PHPhotoLibrary.sharedPhotoLibrary performChanges:^{
             for (NSURL *f in files) {
                 BOOL film = [[UTType typeWithFilenameExtension:f.pathExtension] conformsToType:UTTypeMovie];
@@ -97,6 +97,13 @@ static BOOL sovIsMedia(NSURLResponse *r) {
     at.sourceRect = CGRectMake(CGRectGetMidX(from.view.bounds), CGRectGetMidY(from.view.bounds), 0, 0);
     at.permittedArrowDirections = 0;
     [from presentViewController:sheet animated:YES completion:nil];
+}
+
++ (NSURL *)file:(NSData *)data as:(NSString *)name {
+    // A folder each, so two can have the same name in the share sheet.
+    NSURL *in = [sovFolder() URLByAppendingPathComponent:NSUUID.UUID.UUIDString isDirectory:YES], *to = [in URLByAppendingPathComponent:name];
+    [NSFileManager.defaultManager createDirectoryAtURL:in withIntermediateDirectories:YES attributes:nil error:nil];
+    return data.length && [data writeToURL:to atomically:YES] ? to : nil;
 }
 
 + (void)tidy {

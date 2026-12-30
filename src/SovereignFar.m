@@ -4,6 +4,7 @@
 #import "SovereignGuard.h"
 #import "SovereignJournal.h"
 #import "SovereignManager.h"
+#import "SovereignMeet.h"
 
 static NSString *const kLine = @"sov_farLine", *const kTold = @"sov_farTold", *const kWay = @"sov_farWay", *const kPage = @"sov_farPage";
 static const double kFilm = 24 * 0.019;              // metres a second: 24 pictures, four holes each, 4.75 mm from hole to hole (SMPTE 139)
@@ -23,48 +24,48 @@ typedef struct {
 // between the two city halls or main squares (far_test.m computes it from the coordinates). None of it is a road.
 static const SovFarRow kThings[] = {
     {@"dollar", @"Dollar bill", @"a dollar bill", @"dollar bills", @"end to end", nil, 0.15596, SovFarLong, 5},                                                    // 6.14 in: uscurrency.gov
-    {@"shark", @"IKEA shark", @"an IKEA shark", @"IKEA sharks", @"nose to tail", @"Your thumb has gone the length of an IKEA shark.", 1.0, SovFarLong, 9},          // BLÅHAJ, 100 cm: ikea.com
-    {@"shaq", @"Shaquille O\u2019Neal", @"Shaquille O\u2019Neal", @"Shaquille O\u2019Neals", @"standing up", @"Your thumb just passed Shaquille O\u2019Neal.", 2.16, SovFarTall, 9},   // 7 ft 1: nba.com
-    {@"hoop", @"Basketball hoop", @"a basketball hoop", @"basketball hoops", @"floor to rim", @"Your thumb is up at the rim. It could dunk.", 3.048, SovFarTall, 3},   // 10 ft: NBA rule 1
-    {@"giraffe", @"Giraffe", @"a giraffe", @"giraffes", @"a tall one", @"Your thumb is taller than a giraffe now.", 5.5, SovFarTall, 12},                            // 18 ft for a tall male: pbs.org
-    {@"trex", @"T. rex", @"a T. rex", @"T. rexes", @"Sue, in Chicago", @"A whole T. rex. Your thumb went nose to tail.", 12.34, SovFarLong, 10},                      // 40.5 ft: fieldmuseum.org
-    {@"bowling", @"Bowling lane", @"a bowling lane", @"bowling lanes", @"foul line to head pin", @"Your thumb went down a whole bowling lane. Strike.", 18.288, SovFarLong, 5},     // 60 ft: USBC
-    {@"whale", @"Blue whale", @"a blue whale", @"blue whales", @"the one in New York", @"Your thumb has passed an entire blue whale.", 28.65, SovFarLong, 11},           // 94 ft: amnh.org
-    {@"pool", @"Olympic pool", @"an Olympic pool", @"Olympic pools", @"one length", @"One length of an Olympic pool. Your thumb stayed dry.", 50, SovFarLong, 3},     // World Aquatics
-    {@"jumbo", @"Jumbo jet", @"a jumbo jet", @"jumbo jets", @"nose to tail", @"Your thumb walked the length of a jumbo jet.", 70.66, SovFarLong, 6},         // 231 ft 10 in: skybrary.aero
-    {@"liberty", @"Statue of Liberty", @"the Statue of Liberty", @"Statues of Liberty", @"ground to torch", @"Your thumb is up at the torch of the Statue of Liberty.", 92.99, SovFarTall, 8},   // 305 ft 1 in: nps.gov
-    {@"saturn", @"Saturn V", @"the Saturn V", @"Saturn V rockets", @"the Moon rocket", @"Your thumb is taller than the rocket that went to the Moon.", 110.6, SovFarTall, 6},             // 363 ft: NASA, by way of space.com
-    {@"pyramid", @"Great Pyramid", @"the Great Pyramid", @"Great Pyramids", @"what is left of it", @"Your thumb is on top of the Great Pyramid.", 138.5, SovFarTall, 6},                         // 138.5 m today, 146.6 when new: Wikipedia
-    {@"titanic", @"Titanic", @"the Titanic", @"Titanics", @"bow to stern", @"Your thumb went the whole Titanic, bow to stern.", 269.06, SovFarLong, 10},              // 882 ft 9 in: Encyclopedia Titanica
-    {@"eiffel", @"Eiffel Tower", @"the Eiffel Tower", @"Eiffel Towers", @"with the antenna", @"Your thumb climbed the Eiffel Tower. No line.", 330, SovFarTall, 8},    // toureiffel.paris, since 2022
-    {@"empire", @"Empire State Building", @"the Empire State Building", @"Empire State Buildings", @"with the antenna", @"Your thumb climbed the Empire State Building. So did King Kong.", 443.2, SovFarTall, 6},   // 1,454 ft: esbnyc.com
-    {@"wtc", @"One World Trade Center", @"One World Trade Center", @"One World Trade Centers", @"with the spire", @"Your thumb is on top of One World Trade Center.", 541.3, SovFarTall, 3},         // 1,776 ft: mymodernmet.com, globalnews.ca
-    {@"burj", @"Burj Khalifa", @"the Burj Khalifa", @"Burj Khalifas", @"all 163 floors", @"Your thumb climbed all 163 floors of the Burj Khalifa.", 828, SovFarTall, 7},                         // Guinness
+    {@"shark", @"IKEA shark", @"an IKEA shark", @"IKEA sharks", @"nose to tail", @"Your thumb has scrolled the length of an IKEA shark.", 1.0, SovFarLong, 9},          // BLÅHAJ, 100 cm: ikea.com
+    {@"shaq", @"Shaquille O\u2019Neal", @"Shaquille O\u2019Neal", @"Shaquille O\u2019Neals", @"standing up", @"Your thumb has scrolled farther than Shaquille O\u2019Neal is tall.", 2.16, SovFarTall, 9},   // 7 ft 1: nba.com
+    {@"hoop", @"Basketball hoop", @"a basketball hoop", @"basketball hoops", @"floor to rim", @"Your thumb has scrolled as high as a basketball hoop. It could dunk.", 3.048, SovFarTall, 3},   // 10 ft: NBA rule 1
+    {@"giraffe", @"Giraffe", @"a giraffe", @"giraffes", @"a tall one", @"Your thumb has scrolled farther than a giraffe is tall.", 5.5, SovFarTall, 12},                            // 18 ft for a tall male: pbs.org
+    {@"trex", @"T. rex", @"a T. rex", @"T. rexes", @"Sue, in Chicago", @"Your thumb has scrolled the length of a whole T. rex.", 12.34, SovFarLong, 10},                      // 40.5 ft: fieldmuseum.org
+    {@"bowling", @"Bowling lane", @"a bowling lane", @"bowling lanes", @"foul line to head pin", @"Your thumb has scrolled the length of a bowling lane. Strike!", 18.288, SovFarLong, 5},     // 60 ft: USBC
+    {@"whale", @"Blue whale", @"a blue whale", @"blue whales", @"the one in New York", @"Your thumb has scrolled the length of a blue whale.", 28.65, SovFarLong, 11},           // 94 ft: amnh.org
+    {@"pool", @"Olympic pool", @"an Olympic pool", @"Olympic pools", @"one length", @"Your thumb has scrolled the length of an Olympic pool, and it stayed dry.", 50, SovFarLong, 3},     // World Aquatics
+    {@"jumbo", @"Jumbo jet", @"a jumbo jet", @"jumbo jets", @"nose to tail", @"Your thumb has scrolled the length of a jumbo jet.", 70.66, SovFarLong, 6},         // 231 ft 10 in: skybrary.aero
+    {@"liberty", @"Statue of Liberty", @"the Statue of Liberty", @"Statues of Liberty", @"ground to torch", @"Your thumb has scrolled as high as the Statue of Liberty\u2019s torch.", 92.99, SovFarTall, 8},   // 305 ft 1 in: nps.gov
+    {@"saturn", @"Saturn V", @"the Saturn V", @"Saturn V rockets", @"the Moon rocket", @"Your thumb has scrolled farther than the Moon rocket was tall.", 110.6, SovFarTall, 6},             // 363 ft: NASA, by way of space.com
+    {@"pyramid", @"Great Pyramid", @"the Great Pyramid", @"Great Pyramids", @"what is left of it", @"Your thumb has scrolled as high as the Great Pyramid.", 138.5, SovFarTall, 6},                         // 138.5 m today, 146.6 when new: Wikipedia
+    {@"titanic", @"Titanic", @"the Titanic", @"Titanics", @"bow to stern", @"Your thumb has scrolled the length of the Titanic.", 269.06, SovFarLong, 10},              // 882 ft 9 in: Encyclopedia Titanica
+    {@"eiffel", @"Eiffel Tower", @"the Eiffel Tower", @"Eiffel Towers", @"with the antenna", @"Your thumb has scrolled as high as the Eiffel Tower, and there was no line.", 330, SovFarTall, 8},    // toureiffel.paris, since 2022
+    {@"empire", @"Empire State Building", @"the Empire State Building", @"Empire State Buildings", @"with the antenna", @"Your thumb has scrolled as high as the Empire State Building. So did King Kong.", 443.2, SovFarTall, 6},   // 1,454 ft: esbnyc.com
+    {@"wtc", @"One World Trade Center", @"One World Trade Center", @"One World Trade Centers", @"with the spire", @"Your thumb has scrolled as high as One World Trade Center.", 541.3, SovFarTall, 3},         // 1,776 ft: mymodernmet.com, globalnews.ca
+    {@"burj", @"Burj Khalifa", @"the Burj Khalifa", @"Burj Khalifas", @"all 163 floors", @"Your thumb has scrolled up all 163 floors of the Burj Khalifa.", 828, SovFarTall, 7},                         // Guinness
     {@"washington", @"Mount Washington", @"Mount Washington", @"Mount Washingtons", @"above the sea", @"This thumb climbed Mt. Washington.", 1916.7, SovFarTall, 5},  // 6,288 ft: USGS, on New Hampshire's own sign
-    {@"gate", @"Golden Gate Bridge", @"the Golden Gate Bridge", @"Golden Gate Bridges", @"end to end", @"Your thumb walked across the Golden Gate Bridge.", 2737, SovFarLong, 7},      // 8,981 ft: goldengate.org
-    {@"fuji", @"Mount Fuji", @"Mount Fuji", @"Mount Fujis", @"above the sea", @"Your thumb is on top of Mount Fuji.", 3776, SovFarTall, 5},                          // jma.go.jp
-    {@"everest", @"Mount Everest", @"Mount Everest", @"Mount Everests", @"above the sea", @"Your thumb is on top of Everest. All downhill from here.", 8848.86, SovFarTall, 9},                 // Nepal and China, 2020
-    {@"mariana", @"Mariana Trench", @"the Mariana Trench", @"Mariana Trenches", @"all the way down", @"Your thumb is at the bottom of the Mariana Trench.", 10935, SovFarDeep, 9},               // Greenaway and others, 2021
-    {@"half", @"Half marathon", @"a half marathon", @"half marathons", @"start to finish", @"Your thumb finished a half marathon.", 21097.5, SovFarLong, 4},          // half of the marathon
-    {@"marathon", @"Marathon", @"a marathon", @"marathons", @"start to finish", @"On film, your videos finished a marathon.", 42195, SovFarLong, 8},                  // World Athletics
-    {@"tunnel", @"Channel Tunnel", @"the Channel Tunnel", @"Channel Tunnels", @"England to France", @"On film, your videos go all the way under the English Channel.", 50450, SovFarLong, 5},    // eurostar.com, ice.org.uk
-    {@"baltimore", @"Baltimore to Washington", @"Baltimore", @"Washington", nil, @"On film, your videos reach from Baltimore to Washington.", 56200, SovFarRoute, 7, 39.2904, -76.6122, 38.9072, -77.0369},
-    {@"space", @"Space", @"to space", @"times the way to space", @"the K\u00E1rm\u00E1n line", @"On film, your videos are in space.", 100000, SovFarGo, 9},          // 100 km: FAI
-    {@"philly", @"Philadelphia to New York", @"Philadelphia", @"New York", nil, @"On film, your videos reach from Philadelphia to New York.", 129600, SovFarRoute, 7, 39.9526, -75.1652, 40.7128, -74.0060},
-    {@"sandiego", @"San Diego to Los Angeles", @"San Diego", @"Los Angeles", nil, @"On film, your videos reach from San Diego to Los Angeles.", 179400, SovFarRoute, 8, 32.7157, -117.1611, 34.0522, -118.2437},
-    {@"dc", @"New York to Washington", @"New York", @"Washington", nil, @"On film, your videos reach from New York to Washington.", 327900, SovFarRoute, 6, 40.7128, -74.0060, 38.9072, -77.0369},
-    {@"california", @"San Francisco to Los Angeles", @"San Francisco", @"Los Angeles", nil, @"On film, your videos reach from San Francisco to Los Angeles.", 559000, SovFarRoute, 6, 37.7749, -122.4194, 34.0522, -118.2437},
-    {@"chicago", @"New York to Chicago", @"New York", @"Chicago", nil, @"On film, your videos reach from New York to Chicago.", 1147200, SovFarRoute, 6, 40.7128, -74.0060, 41.8781, -87.6298},
-    {@"miami", @"Boston to Miami", @"Boston", @"Miami", nil, @"On film, your videos reach from Boston to Miami.", 2022000, SovFarRoute, 7, 42.3601, -71.0589, 25.7617, -80.1918},
-    {@"coast", @"New York to Los Angeles", @"New York", @"Los Angeles", @"coast to coast", @"On film, your videos go coast to coast.", 3944400, SovFarRoute, 9, 40.7128, -74.0060, 34.0522, -118.2437},
-    {@"london", @"New York to London", @"New York", @"London", @"over the Atlantic", @"On film, your videos crossed the Atlantic.", 5585200, SovFarRoute, 8, 40.7128, -74.0060, 51.5074, -0.1278},
-    {@"earth", @"Through the Earth", @"through the Earth", @"times through the Earth", @"and out the other side", @"On film, your videos go through the Earth and out the other side.", 12742000, SovFarGo, 9},   // twice the mean radius: NASA Earth fact sheet
-    {@"sydney", @"New York to Sydney", @"New York", @"Sydney", nil, @"On film, your videos reach from New York to Sydney.", 15988000, SovFarRoute, 6, 40.7128, -74.0060, -33.8688, 151.2093},
-    {@"wall", @"Great Wall of China", @"the Great Wall of China", @"Great Walls of China", @"all of it", @"On film, your videos are as long as the Great Wall of China.", 21196180, SovFarLong, 8},   // China's heritage survey, 2012
-    {@"satellite", @"TV satellite", @"to a TV satellite", @"times the way to a TV satellite", @"where they hang still", @"On film, your videos are up where the TV satellites are.", 35786000, SovFarGo, 6},   // geostationary height; far_test.m computes it
-    {@"world", @"Around the world", @"around the world", @"times around the world", @"at the equator", @"On film, your videos go around the world.", 40075000, SovFarGo, 12},      // space.com; far_test.m computes it
-    {@"moon", @"The Moon", @"to the Moon", @"times to the Moon", @"on average", @"On film, your videos reach the Moon.", 384400000, SovFarGo, 12},                   // nasa.gov
-    {@"home", @"To the Moon and back", @"to the Moon and back", @"times to the Moon and back", @"home again", @"On film, your videos went to the Moon and back.", 768800000, SovFarGo, 12},
+    {@"gate", @"Golden Gate Bridge", @"the Golden Gate Bridge", @"Golden Gate Bridges", @"end to end", @"Your thumb has scrolled the length of the Golden Gate Bridge.", 2737, SovFarLong, 7},      // 8,981 ft: goldengate.org
+    {@"fuji", @"Mount Fuji", @"Mount Fuji", @"Mount Fujis", @"above the sea", @"Your thumb has scrolled as high as Mount Fuji.", 3776, SovFarTall, 5},                          // jma.go.jp
+    {@"everest", @"Mount Everest", @"Mount Everest", @"Mount Everests", @"above the sea", @"Your thumb has scrolled as high as Mount Everest. It\u2019s all downhill from here.", 8848.86, SovFarTall, 9},                 // Nepal and China, 2020
+    {@"mariana", @"Mariana Trench", @"the Mariana Trench", @"Mariana Trenches", @"all the way down", @"Your thumb has scrolled as deep as the Mariana Trench.", 10935, SovFarDeep, 9},               // Greenaway and others, 2021
+    {@"half", @"Half marathon", @"a half marathon", @"half marathons", @"start to finish", @"Your thumb has scrolled a half marathon.", 21097.5, SovFarLong, 4},          // half of the marathon
+    {@"marathon", @"Marathon", @"a marathon", @"marathons", @"start to finish", @"As movie film, your videos would be as long as a marathon.", 42195, SovFarLong, 8},                  // World Athletics
+    {@"tunnel", @"Channel Tunnel", @"the Channel Tunnel", @"Channel Tunnels", @"England to France", @"As movie film, your videos would reach all the way under the English Channel.", 50450, SovFarLong, 5},    // eurostar.com, ice.org.uk
+    {@"baltimore", @"Baltimore to Washington", @"Baltimore", @"Washington", nil, @"As movie film, your videos would reach from Baltimore to Washington.", 56200, SovFarRoute, 7, 39.2904, -76.6122, 38.9072, -77.0369},
+    {@"space", @"Space", @"to space", @"times the way to space", @"the K\u00E1rm\u00E1n line", @"As movie film, your videos would reach space.", 100000, SovFarGo, 9},          // 100 km: FAI
+    {@"philly", @"Philadelphia to New York", @"Philadelphia", @"New York", nil, @"As movie film, your videos would reach from Philadelphia to New York.", 129600, SovFarRoute, 7, 39.9526, -75.1652, 40.7128, -74.0060},
+    {@"sandiego", @"San Diego to Los Angeles", @"San Diego", @"Los Angeles", nil, @"As movie film, your videos would reach from San Diego to Los Angeles.", 179400, SovFarRoute, 8, 32.7157, -117.1611, 34.0522, -118.2437},
+    {@"dc", @"New York to Washington", @"New York", @"Washington", nil, @"As movie film, your videos would reach from New York to Washington.", 327900, SovFarRoute, 6, 40.7128, -74.0060, 38.9072, -77.0369},
+    {@"california", @"San Francisco to Los Angeles", @"San Francisco", @"Los Angeles", nil, @"As movie film, your videos would reach from San Francisco to Los Angeles.", 559000, SovFarRoute, 6, 37.7749, -122.4194, 34.0522, -118.2437},
+    {@"chicago", @"New York to Chicago", @"New York", @"Chicago", nil, @"As movie film, your videos would reach from New York to Chicago.", 1147200, SovFarRoute, 6, 40.7128, -74.0060, 41.8781, -87.6298},
+    {@"miami", @"Boston to Miami", @"Boston", @"Miami", nil, @"As movie film, your videos would reach from Boston to Miami.", 2022000, SovFarRoute, 7, 42.3601, -71.0589, 25.7617, -80.1918},
+    {@"coast", @"New York to Los Angeles", @"New York", @"Los Angeles", @"coast to coast", @"As movie film, your videos would reach from coast to coast.", 3944400, SovFarRoute, 9, 40.7128, -74.0060, 34.0522, -118.2437},
+    {@"london", @"New York to London", @"New York", @"London", @"over the Atlantic", @"As movie film, your videos would reach across the Atlantic.", 5585200, SovFarRoute, 8, 40.7128, -74.0060, 51.5074, -0.1278},
+    {@"earth", @"Through the Earth", @"through the Earth", @"times through the Earth", @"and out the other side", @"As movie film, your videos would reach through the Earth and out the other side.", 12742000, SovFarGo, 9},   // twice the mean radius: NASA Earth fact sheet
+    {@"sydney", @"New York to Sydney", @"New York", @"Sydney", nil, @"As movie film, your videos would reach from New York to Sydney.", 15988000, SovFarRoute, 6, 40.7128, -74.0060, -33.8688, 151.2093},
+    {@"wall", @"Great Wall of China", @"the Great Wall of China", @"Great Walls of China", @"all of it", @"As movie film, your videos would be as long as the Great Wall of China.", 21196180, SovFarLong, 8},   // China's heritage survey, 2012
+    {@"satellite", @"TV satellite", @"to a TV satellite", @"times the way to a TV satellite", @"where they hang still", @"As movie film, your videos would reach the TV satellites.", 35786000, SovFarGo, 6},   // geostationary height; far_test.m computes it
+    {@"world", @"Around the world", @"around the world", @"times around the world", @"at the equator", @"As movie film, your videos would reach around the world.", 40075000, SovFarGo, 12},      // space.com; far_test.m computes it
+    {@"moon", @"The Moon", @"to the Moon", @"times to the Moon", @"on average", @"As movie film, your videos would reach the Moon.", 384400000, SovFarGo, 12},                   // nasa.gov
+    {@"home", @"To the Moon and back", @"to the Moon and back", @"times to the Moon and back", @"home again", @"As movie film, your videos would reach the Moon and back.", 768800000, SovFarGo, 12},
 };
 enum { kCount = sizeof kThings / sizeof *kThings };
 
@@ -315,10 +316,11 @@ static NSDate *sovDay(NSInteger day) {
     if (!(self = [super init])) return nil;
     _clock = ^{ return [NSDate date]; };
     _read = ^(void (^done)(SovFarStory *)) { [SovereignFar story:done]; };
-    _mayTalk = ^BOOL { return [SovereignCalm shared].isFree; };
+    _mayTalk = ^BOOL { return [SovereignCalm shared].isFree && [SovereignMeet mayChat]; };
     _talk = ^(SovFarThing *t) {
         SovereignCalm *calm = [SovereignCalm shared];
         [calm say:t.line buttons:@[] for:6 picked:nil];
+        [SovereignMeet chatted];
         SovFarPicture *picture = [SovFarPicture of:t ratio:1];
         [picture.widthAnchor constraintEqualToConstant:52].active = YES;
         [picture.heightAnchor constraintEqualToConstant:44].active = YES;
@@ -385,8 +387,8 @@ static NSDate *sovDay(NSInteger day) {
 #pragma mark - The line on the feed
 
 + (NSDictionary *)row {
-    return @{@"key": kLine, @"title": @"Tell me when I pass a landmark", @"was": @"distance how far thumb scrolled metres miles giraffe eiffel tower moon landmark",
-             @"detail": @"A quick line the first time your thumb passes a giraffe, the Eiffel Tower or the Moon."};
+    return @{@"key": kLine, @"title": @"Tell me how far I\u2019ve scrolled", @"was": @"distance how far thumb scrolled metres miles giraffe eiffel tower moon landmark",
+             @"detail": @"Shows a quick message when your thumb has scrolled as far as a giraffe is tall, then the Eiffel Tower, and so on."};
 }
 + (void)install {
     [ud() registerDefaults:@{kLine: @YES}];

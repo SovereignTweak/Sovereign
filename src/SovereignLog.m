@@ -179,9 +179,9 @@ static NSArray<NSString *> *sovNumbers(void) { return @[@"entries", @"held", @"d
     [ud addObserver:log forKeyPath:SovLogOn options:0 context:NULL];
 
     [SovereignRegistry addSection:@"What TikTok logs" rows:@[
-        @{@"title": @"See what TikTok logs", @"detail": @"Every entry as it\u2019s written: what you watched, for how long, and what TikTok expected",
+        @{@"title": @"See what TikTok logs", @"detail": @"See everything TikTok writes down about you: what you watched, for how long, and what TikTok expected you to do.",
           @"action": ^(UIViewController *from) { [SovLogScreen presentFrom:from]; }},
-        @{@"key": SovLogOn, @"title": @"Watch TikTok's log", @"detail": @"Only the counts are saved. What the entries say is gone when TikTok closes.", @"keep": @YES},
+        @{@"key": SovLogOn, @"title": @"Keep an eye on TikTok\u2019s log", @"detail": @"Sovereign saves how much TikTok writes down about you. The details are deleted when TikTok closes.", @"keep": @YES},
     ]];
 }
 - (void)observeValueForKeyPath:(NSString *)key ofObject:(id)o change:(NSDictionary *)c context:(void *)ctx {

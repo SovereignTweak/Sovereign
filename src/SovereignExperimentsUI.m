@@ -72,7 +72,7 @@ static NSArray *changeRows(NSArray<SovExperiment *> *items, SovExperimentLook *l
     return [SovExperimentRows count:items.count make:^NSDictionary *(NSUInteger i) { return changeRow(items[i], look); }];
 }
 static NSArray *nothingFound(void) {
-    return @[@{@"rows": @[@{@"title": @"Nothing found", @"detail": @"The names are TikTok's own, in English. Try \"feed\" or \"red dot\".", @"glyph": @"magnifyingglass", @"color": UIColor.secondaryLabelColor}]}];
+    return @[@{@"rows": @[@{@"title": @"Nothing found", @"detail": @"These names come from TikTok, and they\u2019re in English. Try searching for \u201Cfeed\u201D or \u201Cred dot\u201D.", @"glyph": @"magnifyingglass", @"color": UIColor.secondaryLabelColor}]}];
 }
 static UISearchController *searchFor(SovHomeList<UISearchResultsUpdating> *screen, NSString *placeholder) {
     UISearchController *s = [[UISearchController alloc] initWithSearchResultsController:nil];
@@ -120,7 +120,7 @@ static UITableViewCell *changeCard(SovExperimentChanges *c, NSString *since, BOO
     if (some && c.started.count) [more addObject:[number(c.started.count) stringByAppendingString:c.started.count == 1 ? @" is new" : @" are new"]];
     if ((some || new) && c.stopped.count) [more addObject:[number(c.stopped.count) stringByAppendingString:c.stopped.count == 1 ? @" is no longer sent" : @" are no longer sent"]];
     NSString *sub = more.count ? [[more componentsJoinedByString:@", "] stringByAppendingString:@"."] : @"";
-    if (c.version) sub = [NSString stringWithFormat:@"%@%@TikTok was updated to %@, which changes many at once.", sub, sub.length ? @" " : @"", c.version];
+    if (c.version) sub = [NSString stringWithFormat:@"%@%@TikTok was updated to %@, which changes many settings at once.", sub, sub.length ? @" " : @"", c.version];
 
     UILabel *figure = cardLabel(UIFontTextStyleLargeTitle, UIColor.labelColor, number(n));
     UIFont *heavy = [UIFont systemFontOfSize:44 weight:UIFontWeightBold];
@@ -204,7 +204,7 @@ static UITableViewCell *changeCard(SovExperimentChanges *c, NSString *since, BOO
     SovExperimentLook *look = _look;
     if (_found) return _found.count ? @[@{@"title": [number(_found.count) stringByAppendingString:@" found"], @"rows": listRows(_found, look)}] : nothingFound();
     if (!look) return @[@{@"rows": @[@{@"title": @"Reading TikTok's values", @"glyph": @"hourglass", @"color": UIColor.secondaryLabelColor}]}];
-    if (!look.all.count) return @[@{@"rows": @[@{@"title": @"Nothing to read", @"detail": @"TikTok hasn\u2019t heard back from its server yet, or this version stores it somewhere else.", @"glyph": @"questionmark.circle", @"color": UIColor.secondaryLabelColor}]}];
+    if (!look.all.count) return @[@{@"rows": @[@{@"title": @"Nothing to read", @"detail": @"TikTok hasn\u2019t heard back from its server yet, or this version keeps its tests somewhere else.", @"glyph": @"questionmark.circle", @"color": UIColor.secondaryLabelColor}]}];
 
     NSMutableArray *all = [NSMutableArray array];
     [all addObject:[self p_changes]];
@@ -218,7 +218,7 @@ static UITableViewCell *changeCard(SovExperimentChanges *c, NSString *since, BOO
     }
     [known addObjectsFromArray:unsent];
     [all addObject:@{@"title": @"Worth knowing", @"rows": known,
-        @"footer": unsent.count ? @"Not sent means TikTok uses its own default." : @"Sovereign knows what these do from TikTok\u2019s code. For the rest, it only has the name."}];
+        @"footer": unsent.count ? @"\u201CNot sent\u201D means TikTok uses its normal setting." : @"Sovereign knows what these do from TikTok\u2019s code. For all the others, it only knows the name."}];
 
     NSMutableArray *areas = [NSMutableArray array];
     [[SovereignExperiments areas] enumerateObjectsUsingBlock:^(NSDictionary *a, NSUInteger i, BOOL *stop) {
@@ -227,7 +227,7 @@ static UITableViewCell *changeCard(SovExperimentChanges *c, NSString *since, BOO
             @"push": ^UIViewController *{ return [[SovExperimentsList alloc] initWithTitle:a[@"title"] items:items look:look source:self->_source]; }}];
     }];
     [all addObject:@{@"title": @"Everything, by area", @"rows": areas,
-        @"footer": @"The categories are a guess based on TikTok\u2019s names. Sovereign only reads these values and never changes them. Accounts and keys are hidden."}];
+        @"footer": @"Sovereign guesses the categories from TikTok\u2019s names. It only reads these settings and never changes them. Accounts and keys are hidden."}];
     return all;
 }
 
@@ -237,16 +237,16 @@ static UITableViewCell *changeCard(SovExperimentChanges *c, NSString *since, BOO
     NSMutableArray *rows = [NSMutableArray array];
     NSString *since = look.since ? [SovereignExperiments since:look.since now:_source.clock()] : nil;
     if (!since) {
-        [rows addObject:@{@"title": [number(look.all.count) stringByAppendingString:@" values remembered"], @"detail": @"From now on, anything TikTok changes shows up here. Check back tomorrow.", @"glyph": @"eye.fill", @"color": UIColor.systemBlueColor}];
+        [rows addObject:@{@"title": [number(look.all.count) stringByAppendingString:@" values remembered"], @"detail": @"From now on, you\u2019ll see every change TikTok makes here. Check back tomorrow.", @"glyph": @"eye.fill", @"color": UIColor.systemBlueColor}];
     } else if (!c.count) {
-        [rows addObject:@{@"title": [@"Nothing changed " stringByAppendingString:since], @"detail": [NSString stringWithFormat:@"TikTok\u2019s server sent %@ values, all the same as before.", number(look.all.count)], @"glyph": @"checkmark.circle.fill", @"color": UIColor.systemGreenColor}];
+        [rows addObject:@{@"title": [@"Nothing changed " stringByAppendingString:since], @"detail": [NSString stringWithFormat:@"TikTok\u2019s server sent %@ settings, and they\u2019re all the same as before.", number(look.all.count)], @"glyph": @"checkmark.circle.fill", @"color": UIColor.systemGreenColor}];
     } else {
         UIViewController *(^list)(void) = ^UIViewController *{ return [[SovExperimentsChanged alloc] initWithTitle:upper(since) changes:c look:look]; };
         [rows addObject:@{@"cell": changeCard(c, since, UIContentSizeCategoryIsAccessibilityCategory(self.traitCollection.preferredContentSizeCategory)), @"push": list}];
         for (SovExperiment *e in telling(c.changed)) [rows addObject:changeRow(e, look)];
     }
-    if (look.days.count) [rows addObject:@{@"title": @"Day by day", @"detail": @"Every change since Sovereign started looking.", @"push": ^UIViewController *{ return [[SovExperimentsDays alloc] initWithLook:look]; }}];
-    return @{@"rows": rows, @"footer": @"TikTok tests things on some people and not others. A new value usually kicks in the next time TikTok opens."};
+    if (look.days.count) [rows addObject:@{@"title": @"Day by day", @"detail": @"Shows every change since Sovereign started checking.", @"push": ^UIViewController *{ return [[SovExperimentsDays alloc] initWithLook:look]; }}];
+    return @{@"rows": rows, @"footer": @"TikTok tests things on some people and not on others. A change usually starts the next time you open TikTok."};
 }
 @end
 
@@ -302,14 +302,14 @@ static UITableViewCell *changeCard(SovExperimentChanges *c, NSString *since, BOO
 }
 - (NSArray *)build {
     NSMutableArray *all = [NSMutableArray array];
-    if (_changes.version) [all addObject:@{@"rows": @[@{@"title": [@"TikTok was updated to " stringByAppendingString:_changes.version], @"detail": @"A new version uses different values, so a lot of these come from the update.", @"glyph": @"arrow.down.app.fill", @"color": UIColor.systemBlueColor}]}];
+    if (_changes.version) [all addObject:@{@"rows": @[@{@"title": [@"TikTok was updated to " stringByAppendingString:_changes.version], @"detail": @"A new version of TikTok uses different settings, so a lot of these changes come from the update.", @"glyph": @"arrow.down.app.fill", @"color": UIColor.systemBlueColor}]}];
     void (^add)(NSString *, NSArray *, NSString *) = ^(NSString *title, NSArray *items, NSString *footer) {
         if (items.count) [all addObject:@{@"title": [NSString stringWithFormat:@"%@ (%@)", title, number(items.count)], @"rows": changeRows(items, self->_look), @"footer": footer}];
     };
     add(@"Different", _changes.changed, @"");
-    add(@"New", _changes.started, @"TikTok\u2019s server didn\u2019t send these before.");
-    add(@"No longer sent", _changes.stopped, @"TikTok uses its own defaults for these now.");
-    add(@"Different nearly every time", _changes.restless, @"These change so often they don\u2019t mean much, so they aren\u2019t counted.");
+    add(@"New", _changes.started, @"TikTok\u2019s server didn\u2019t send these settings before.");
+    add(@"No longer sent", _changes.stopped, @"TikTok uses its normal settings for these now.");
+    add(@"Different nearly every time", _changes.restless, @"These change so often that they don\u2019t mean much, so Sovereign doesn\u2019t count them.");
     return all;
 }
 @end
@@ -332,7 +332,7 @@ static UITableViewCell *changeCard(SovExperimentChanges *c, NSString *since, BOO
         [rows addObject:@{@"title": day, @"detail": detail, @"value": [NSDateFormatter localizedStringFromDate:c.when dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle],
             @"push": ^UIViewController *{ return [[SovExperimentsChanged alloc] initWithTitle:day changes:c look:self->_look]; }}];
     }
-    return @[@{@"rows": rows, @"footer": @"Every time Sovereign checked and something had changed. The oldest ones drop off as the list gets long."}];
+    return @[@{@"rows": rows, @"footer": @"Each time Sovereign found a change. The oldest changes disappear when the list gets long."}];
 }
 @end
 
@@ -380,7 +380,7 @@ static NSDictionary *insideRow(NSArray<NSString *> *line, NSString *detail, NSSt
             return words.length > 24 ? insideRow(inside[i], words, nil) : insideRow(inside[i], nil, words);
         }]}];
     } else {
-        [all addObject:@{@"title": @"Set to", @"rows": @[@{@"title": now ? plainWords(now, value) : @"Not sent"}], @"footer": now ? @"" : @"TikTok uses its own default."}];
+        [all addObject:@{@"title": @"Set to", @"rows": @[@{@"title": now ? plainWords(now, value) : @"Not sent"}], @"footer": now ? @"" : @"TikTok uses its normal setting."}];
     }
 
     NSDateFormatter *f = [NSDateFormatter new];

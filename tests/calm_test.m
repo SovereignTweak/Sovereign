@@ -1,6 +1,7 @@
 // Knowing when to stop: when each of the six speaks or acts, that only one of them does
 // at a time, and that it all gets on with Session. tests/run.sh calm
 #import "../src/SovereignCalm.h"
+#import "../src/SovereignSoft.h"
 #import "../src/SovereignGray.h"
 #import "../src/SovereignAdvance.h"
 #import "../src/SovereignGuard.h"
@@ -118,18 +119,18 @@ static void last(void) {
     printf("\n-- my last one\n");
     clockAt(22, 0); fresh(); clockAt(23, 30);
     swipe(30);
-    check([menu() containsObject:@"This is my last one"] && ![menu() containsObject:@"Keep going after this one"], @"it is in the menu");
+    check([menu() containsObject:@"This is my last video"] && ![menu() containsObject:@"Keep scrolling after this video"], @"it is in the menu");
     pass(10);
     [C lastOne:feed.currentAweme];
     check(C.isLast && !resting(SovCalmLast) && feed.pauses == 0, @"the video goes on");
-    same(C.line.text, @"Last one. Enjoy it.");
-    check([menu() containsObject:@"Keep going after this one"] && ![menu() containsObject:@"This is my last one"], @"and the menu has the way out");
+    same(C.line.text, @"This is your last video. Enjoy it.");
+    check([menu() containsObject:@"Keep scrolling after this video"] && ![menu() containsObject:@"This is my last video"], @"and the menu has the way out");
     [P tick]; pass(17); [P tick];
     check(player.isPlaying && player.volume == 1, @"with all of its sound, three seconds before the end too");
     pass(2.9); [P tick];
     check(!player.isPlaying && resting(SovCalmLast) && !C.line, @"at the end the feed rests");
     check(feed.pauses > 0 && !C.isLast, @"and is quiet");
-    same(C.card.title, @"Good night"); same(C.card.text, @"That was your last one.");
+    same(C.card.title, @"Good night"); same(C.card.text, @"That was your last video.");
     int plays = feed.plays;
     back();
     check(!S.cover && !C.card && feed.plays == plays + 1, @"one tap goes back");
@@ -189,7 +190,7 @@ static void last(void) {
     check([S.cover isKindOfClass:[SovSessionAskCard class]] && !C.card, @"going back, Session asks how long");
     ((SovSessionAskCard *)S.cover).onPick(SovPlanVideos, NO);
     m = swipe(20); [C lastOne:m];
-    for (int i = 0; i < 12 && !S.cover; i++) { [C notLastOne]; m = swipe(20); }
+    for (int i = 0; i < 12 && !S.cover; i++) { [C notLastOne]; pass(5); m = swipe(20); }
     check([S.cover isKindOfClass:[SovSessionEndCard class]] && !C.line, @"Session ends as always");
     set(@"sov_session", @NO);
     [S feedLeft:feed]; [S feedAppeared:feed];
@@ -198,7 +199,7 @@ static void last(void) {
     [SovereignGuard useFolder:[NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString]];
     [SovereignGuard turnOff];
     check(!S.cover && !C.card, @"turning Sovereign off takes it all away");
-    check(![menu() containsObject:@"This is my last one"], @"from the menu too");
+    check(![menu() containsObject:@"This is my last video"], @"from the menu too");
     [SovereignGuard turnOn];
     [S feedLeft:feed]; [S feedAppeared:feed];
     check(!S.cover, @"and nothing comes back by itself");
@@ -253,7 +254,7 @@ static void asleep(void) {
     here = player.model;
     more = alone(22, 20);
     check(resting(SovCalmAsleep) && C.card.isDark && !feed.isPlaying, @"nobody there: it stops, and the screen is black");
-    check(find(C.card, ^BOOL(UIView *v) { return v.isAccessibilityElement && [v.accessibilityLabel isEqual:@"The feed is taking a break"]; }) != nil, @"with nothing to read on it");
+    check(find(C.card, ^BOOL(UIView *v) { return v.isAccessibilityElement && [v.accessibilityLabel isEqual:@"Your feed is taking a break"]; }) != nil, @"with nothing to read on it");
     NSDictionary *d = stored();
     check([d[@"item"] isEqual:here.itemID] && [d[@"handle"] isEqual:@"noodle.nook"] && [d[@"videos"] integerValue] == more, @"where that was is kept: the last video somebody touched");
     check(fabs([d[@"to"] doubleValue] - [d[@"from"] doubleValue] - 21 * 60) < 15, @"and how long it ran");
@@ -271,8 +272,8 @@ static void asleep(void) {
     [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationWillResignActiveNotification object:nil]; now = [now dateByAddingTimeInterval:7 * 3600]; [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationDidBecomeActiveNotification object:nil];
     check(resting(SovCalmAsleep) && !C.card.isDark, @"in the morning it says so");
     same(C.card.title, @"You fell asleep here");
-    check([C.card.text hasSuffix:[NSString stringWithFormat:@"TikTok played %ld more videos in 21 minutes, then it went quiet.", (long)more]], C.card.text);
-    check(button(C.card, @"Go back there") && button(C.card, @"Start fresh"), @"and offers to go back there");
+    check([C.card.text hasSuffix:[NSString stringWithFormat:@"TikTok played %ld more videos in 21 minutes, and then Sovereign paused it.", (long)more]], C.card.text);
+    check(button(C.card, @"Go back to that video") && button(C.card, @"Start with a new video"), @"and offers to go back there");
     check(find(C.card, ^BOOL(UIView *v) { return [v isKindOfClass:UIImageView.class] && ((UIImageView *)v).image.size.height == 480; }) != nil, @"with a picture of it");
     back();
     check(!S.cover && feed.isPlaying && !stored(), @"or not, and then it is forgotten");
@@ -283,7 +284,7 @@ static void asleep(void) {
     alone(22, 20);
     d = stored();
     C = [SovereignCalm new];
-    C.clock = ^{ return now; };
+    C.clock = ^{ return now; }; S.uptime = ^{ return now.timeIntervalSinceReferenceDate; };
     [C setValue:[SovCalmSleep sleepFrom:d] forKey:@"sleep"];
     check([[C valueForKey:@"sleep"] isKindOfClass:SovCalmSleep.class], @"it survives being saved");
     C = [SovereignCalm shared];
@@ -303,7 +304,7 @@ static void asleep(void) {
     for (int i = 0; i < 24 && !S.cover; i++) { pass(30); [C tick]; [C looped:(id)player]; for (int k = 0; k < 6 && [C depth] > 0 && !S.cover; k++) { pass(10); [C tick]; } }
     check(resting(SovCalmAsleep), @"one video that repeats counts too, and the minutes can be chosen");
     [C.card wake];
-    check([C.card.text containsString:@"This one kept playing for 1"] && !button(C.card, @"Go back there") && button(C.card, @"Back to the feed"), C.card.text);
+    check([C.card.text containsString:@"This video kept playing for 1"] && !button(C.card, @"Go back to that video") && button(C.card, @"Back to my feed"), C.card.text);
     back();
     set(@"sov_calm_asleepAfter", nil);
 
@@ -481,8 +482,8 @@ static void dull(void) {
     leave(7, 1);
     check(!C.line, @"seven skips: the seventh is not over yet");
     AWEAwemeModel *m = swipe(30);
-    same(C.line.text, @"Not feeling these?");
-    check(button(C.line, @"Stop here") && button(C.line, @"Keep going"), @"with two ways to go");
+    same(C.line.text, @"You\u2019ve been skipping a lot of videos. Want to stop scrolling?");
+    check(button(C.line, @"Stop scrolling") && button(C.line, @"Keep scrolling"), @"with two ways to go");
     check(feed.isPlaying && ![S isHolding:feed], @"and nothing in the way");
     pass(1); swipe(30);
     check(C.line != nil, @"it can be read by somebody who goes on fast");
@@ -497,12 +498,12 @@ static void dull(void) {
     check(C.line != nil, @"later it may");
     [C.line pick:0];
     check(resting(SovCalmDull), @"stop here");
-    same(C.card.title, @"See you later"); same(C.card.text, @"There\u2019ll be better ones later.");
+    same(C.card.title, @"See you later"); same(C.card.text, @"There\u2019ll be better videos later.");
     back();
 
     void (^again)(void) = ^{ fresh(); clockAt(23, 20); swipe(30); pass(20); [C performSelector:@selector(hush)]; [C setValue:nil forKey:@"quietUntil"]; };
     again(); leave(7, 1); swipe(30);
-    same(C.line.text, @"Not feeling these? Call it a night?");
+    same(C.line.text, @"You\u2019ve been skipping a lot of videos. Want to stop scrolling for tonight?");
     [C.line pick:-1]; pass(60);
     now = [now dateByAddingTimeInterval:40 * 60]; leave(9, 1);
     check(!C.line, @"put away is an answer too, for a good while");
@@ -547,11 +548,11 @@ static void good(void) {
     swipe(30); pass(12); swipe(30);
     check(!C.line, @"late, but that one was left half way");
     pass(30); [C looped:(id)player];
-    same(C.line.text, @"That was a good one to end on.");
-    check(feed.isPlaying && [C.line pointInside:CGPointZero withEvent:nil] == NO, @"the video goes on");
+    same(C.line.text, @"That was a good video to end on. Want to stop scrolling?");
+    check(feed.isPlaying && ![C.line hitTest:CGPointMake(30, 20) withEvent:nil], @"the video goes on, and a swipe over the words is for the feed");
     [C.line pick:0];
     check(resting(SovCalmGood), @"stop here, and it is right there that it stops");
-    same(C.card.text, @"Good one to end on.");
+    same(C.card.text, @"That was a good video to end on.");
     back(); [C looped:(id)player];
     check(!C.line, @"back again, it does not ask again");
 
@@ -721,12 +722,13 @@ static void looks(void) {
             [c wake]; spin(1);
             fits(c, [NSString stringWithFormat:@"You fell asleep here, %@ (%.0f wide)", @[@"no picture", @"picture", @"same video"][i], s.width]);
         }
-        for (NSArray *l in @[@[@"Last one. Enjoy it.", @[@"Never mind"]], @[@"Not feeling these?", @[@"Stop here", @"Keep going"]]]) {
+        for (NSArray *l in @[@[@"This is your last video. Enjoy it.", @[@"Never mind"]], @[@"You\u2019ve been skipping a lot of videos. Want to stop scrolling?", @[@"Stop scrolling", @"Keep scrolling"]]]) {
             SovCalmLine *line = [[SovCalmLine alloc] initWithText:l[0] buttons:l[1] picked:nil];
-            CGFloat h = [line systemLayoutSizeFittingSize:CGSizeMake(s.width - 32, 0) withHorizontalFittingPriority:1000 verticalFittingPriority:50].height;
-            line.frame = CGRectMake(0, 0, s.width - 32, h);
+            line.frame = CGRectMake(0, 0, s.width - 88, 300); [line layoutIfNeeded];       // small phones put the answers below each other
+            CGFloat h = [line systemLayoutSizeFittingSize:CGSizeMake(s.width - 88, 0) withHorizontalFittingPriority:1000 verticalFittingPriority:50].height;
+            line.frame = CGRectMake(0, 0, s.width - 88, h);
             fits(line, l[0]);
-            check(h < 106, [NSString stringWithFormat:@"%.0f pt high: it ends above the Sovereign button", h]);
+            check(h < (s.width < 350 ? 210 : 150), [NSString stringWithFormat:@"%.0f pt high: the video is still there", h]);
         }
     }
     UINavigationController *nav = (UINavigationController *)[SovCalmBedtimeSheet sheetThen:nil];
@@ -734,7 +736,7 @@ static void looks(void) {
     pick.frame = CGRectMake(0, 0, 375, 420);
     [pick layoutIfNeeded];
     check(find(pick, ^BOOL(UIView *v) { return [v isKindOfClass:UIDatePicker.class] && v.bounds.size.height > 100; }) != nil, @"the bedtime wheel has room");
-    for (NSString *t in @[@"Last one. Enjoy it.", @"Not feeling these? Call it a night?", @"That was a good one to end on.", @"That was your last one.", @"There\u2019ll be better ones later."]) if (t.length > 40) check(NO, @"short");
+    for (NSString *t in @[@"This is your last video. Enjoy it.", @"You\u2019ve been skipping a lot of videos. Want to stop scrolling for tonight?", @"That was a good video to end on. Want to stop scrolling?", @"That was your last video.", @"There\u2019ll be better videos later."]) if (t.length > 85) check(NO, @"three lines at most");
 }
 
 int main(void) { @autoreleasepool {
@@ -744,7 +746,7 @@ int main(void) { @autoreleasepool {
     [SovereignSession install]; [SovereignPlayer install]; [SovereignCalm install];
     set(@"sov_calm_dull", @YES); set(@"sov_calm_good", @YES);          // off until the first run asks
     C = [SovereignCalm shared]; S = [SovereignSession shared]; P = [SovereignPlayer shared];
-    C.clock = ^{ return now; };
+    C.clock = ^{ return now; }; S.uptime = ^{ return now.timeIntervalSinceReferenceDate; };
     P.clock = ^{ return wall; };
     last();
     asleep();
@@ -757,14 +759,14 @@ int main(void) { @autoreleasepool {
     printf("\n-- drain the color\n");
     set(@"sov_calm_drain", @YES); set(@"sov_calm_drainAfter", @10);
     check(SovCalmDrain(10, 10) == 0 && near(SovCalmDrain(11, 10), 0.1) && near(SovCalmDrain(15, 10), 0.5) && SovCalmDrain(20, 10) == 1 && SovCalmDrain(90, 10) == 1 && SovCalmDrain(9, 0) == 0, @"color for ten, drained over ten more");
-    check(!SovCalmDrainEnds(25, 10) && SovCalmDrainEnds(26, 10), @"and five in gray");
+    check(SovCalmDrainEnd(10, 0) == 25 && SovCalmDrainEnd(10, 1) == 40 && SovCalmDrainEnd(10, 2) == 25, @"and five in gray, twenty after going back once");
     fresh();
     for (int k = 0; k < 10; k++) { swipe(20); pass(5); }
     check([SovereignGray amount] == 0, @"ten videos in full color");
     swipe(20); check(near([SovereignGray amount], 0.1), @"then a little goes");
-    AWEAwemeModel *seen = feed.currentAweme; AWEAwemeModel *next = swipe(20); double had = [SovereignGray amount];
+    AWEAwemeModel *seen = feed.currentAweme; pass(5); AWEAwemeModel *next = swipe(20); double had = [SovereignGray amount];
     touch(); arrive(seen); check(near([SovereignGray amount], had), @"going back costs nothing");
-    touch(); arrive(next);
+    pass(5); touch(); arrive(next); pass(5);
     AWEAwemeModel *ad = swipe(20); [SovereignBus postBlocked:ad reason:nil where:@"on screen"];
     check(near([SovereignGray amount], had), @"and neither does one that Sovereign skipped");
     for (int k = 0; k < 4; k++) { pass(5); swipe(20); }
@@ -776,9 +778,13 @@ int main(void) { @autoreleasepool {
     for (int k = 0; k < 40 && !S.cover; k++) { pass(5); swipe(20); }
     check(resting(SovCalmDrained) && [C.drained_ integerValue] == 26, [NSString stringWithFormat:@"after 25 the feed rests (%@)", C.drained_]);
     back();
-    int more5 = 0; while (!S.cover && more5 < 20) { pass(5); swipe(20); more5++; }
-    check(more5 == 5 && resting(SovCalmDrained) && [SovereignGray amount] == 1, [NSString stringWithFormat:@"go back, and there are five, still gray (%d)", more5]);
-    check([[C.card valueForKey:@"text"] containsString:@"30 videos"], [NSString stringWithFormat:@"and the card counts all of them: %@", [C.card valueForKey:@"text"]]);
+    [C performSelector:@selector(p_save)]; spin(0.2); [C setValue:@0 forKey:@"returned"]; [C performSelector:@selector(p_load)];
+    check([[[C rightNow].firstObject objectForKey:@"title"] containsString:@"in about 20 videos"], [[C rightNow].firstObject objectForKey:@"title"] ?: @"nothing in the crown");
+    int more5 = 0; while (!S.cover && more5 < 40) { pass(5); swipe(20); more5++; }
+    check(more5 == 20 && resting(SovCalmDrained) && [SovereignGray amount] == 1, [NSString stringWithFormat:@"go back the first time, and there are twenty, still gray, also after TikTok was closed (%d)", more5]);
+    back(); more5 = 0; while (!S.cover && more5 < 40) { pass(5); swipe(20); more5++; }
+    check(more5 == 5 && resting(SovCalmDrained) && [SovereignGray amount] == 1, [NSString stringWithFormat:@"go back again, and there are five, still gray (%d)", more5]);
+    check([[C.card valueForKey:@"text"] containsString:@"50 videos"], [NSString stringWithFormat:@"and the card counts all of them: %@", [C.card valueForKey:@"text"]]);
     fresh(); swipe(20);
     check([SovereignGray amount] == 0, @"long enough away: full color");
     for (int k = 0; k < 40 && !S.cover; k++) { pass(20); arrive(video(20)); }
@@ -786,35 +792,57 @@ int main(void) { @autoreleasepool {
     check(near(SovCalmWater(10, 10), 0.5) && SovCalmWater(20, 10) == 1 && SovCalmWater(0, 10) == 0, @"water stands half as high after half of them");
     check([SovereignGray amount] == 0 && C.drained_.integerValue < 12, @"videos that move on by themselves with nobody there do not count");
     // Not every video drains the same.
-    check(SovCalmFifths(1, 20) == 1 && SovCalmFifths(2.9, 0) == 1 && SovCalmFifths(3, 20) == 0 && SovCalmFifths(12, 60) == 0, @"left within three seconds counts a fifth more");
+    check(SovCalmFifths(1, 20) == -4 && SovCalmFifths(2.9, 0) == -4 && SovCalmFifths(3, 20) == 0 && SovCalmFifths(12, 60) == 0, @"left within three seconds hardly counts");
     check(SovCalmFifths(19, 20) == -2 && SovCalmFifths(61, 600) == -2 && SovCalmFifths(61, 0) == -2, @"watched to its end, or for a minute, two fifths less");
     check(SovCalmFifths(2, 2) == 0 && SovCalmFifths(6, 5) == 0, @"a very short one that is over was neither");
     NSInteger (^all)(void) = ^NSInteger { return C.drained_.integerValue + [[C valueForKey:@"drainedBefore"] integerValue]; };
     fresh(); for (int k = 0; k < 11; k++) { swipe(20); pass(1); }
-    check(C.drained_.integerValue == 13 && all() == 11, [NSString stringWithFormat:@"eleven skipped drain like thirteen, and were eleven (%@, %ld)", C.drained_, (long)all()]);
+    check(C.drained_.integerValue == 3 && all() == 11, [NSString stringWithFormat:@"eleven skipped drain like three, and were eleven (%@, %ld)", C.drained_, (long)all()]);
     [C performSelector:@selector(p_save)]; spin(0.2);
     [C setValue:@0 forKey:@"drained"]; [C setValue:@0 forKey:@"drainedBefore"]; [C performSelector:@selector(p_load)];
-    check(C.drained_.integerValue == 13 && all() == 11, @"also after TikTok was closed");
+    check(C.drained_.integerValue == 3 && all() == 11, @"also after TikTok was closed");
     fresh(); for (int k = 0; k < 11; k++) { swipe(20); pass(19); }
     check(C.drained_.integerValue == 7 && all() == 11, [NSString stringWithFormat:@"eleven watched drain like seven (%@)", C.drained_]);
     fresh(); for (int k = 0; k < 16; k++) { swipe(20); pass(k % 5 == 0 ? 19 : k % 5 < 3 ? 1 : 8); }
-    check(C.drained_.integerValue == 16 && all() == 16, [NSString stringWithFormat:@"an ordinary evening, two skips for one watched: as many as there were (%@)", C.drained_]);
+    check(C.drained_.integerValue == 10 && all() == 16, [NSString stringWithFormat:@"an ordinary evening: of sixteen, ten count (%@)", C.drained_]);
     fresh(); for (int k = 0; k < 11; k++) { AWEAwemeModel *m = video(20); m.userDigged = YES; touch(); arrive(m); pass(1); }
-    check(C.drained_.integerValue == 13, @"one that came liked is skipped like any other");
+    check(C.drained_.integerValue == 3, @"one that came liked is skipped like any other");
     fresh(); NSMutableArray *held = [NSMutableArray array];      // the feed holds on to its videos
     for (int k = 0; k < 11; k++) { AWEAwemeModel *m = swipe(20); [held addObject:m]; pass(1); m.userDigged = YES; }
     check(C.drained_.integerValue == 11, [NSString stringWithFormat:@"liked at once is not skipped (%@)", C.drained_]);
-    fresh(); int n = 0; for (; n < 60 && !S.cover; n++) { pass(1); swipe(20); }
-    check(resting(SovCalmDrained) && n > 20 && n < 26 && [[C.card valueForKey:@"text"] containsString:[NSString stringWithFormat:@"%d videos", n - 1]], [NSString stringWithFormat:@"skip everything and it rests after %d, and says so: %@", n - 1, [C.card valueForKey:@"text"]]);
-    back(); more5 = 0; while (!S.cover && more5 < 20) { pass(1); swipe(20); more5++; }
-    check(more5 == 5, [NSString stringWithFormat:@"five more are five, skipped or not (%d)", more5]);
+    fresh(); int n = 0; for (; n < 200 && !S.cover; n++) { pass(1); swipe(20); }
+    check(resting(SovCalmDrained) && n > 110 && n < 140 && [[C.card valueForKey:@"text"] containsString:[NSString stringWithFormat:@"%d videos", n - 1]], [NSString stringWithFormat:@"skip everything and it rests after %d, and says so: %@", n - 1, [C.card valueForKey:@"text"]]);
+    back(); [C setValue:@2 forKey:@"returned"]; more5 = 0; while (!S.cover && more5 < 60) { pass(1); swipe(20); more5++; }
+    check(more5 > 14 && more5 < 30, [NSString stringWithFormat:@"five more are five that were watched (%d skipped)", more5]);
     // Set from outside, as the live test does: nothing is saved up from before.
     fresh(); for (int k = 0; k < 5; k++) { swipe(20); pass(1); }
     [C setValue:@0 forKey:@"drainedBefore"]; [C setValue:@8 forKey:@"drained"];
     NSMutableArray *got = [NSMutableArray array]; for (int k = 0; k < 4; k++) { pass(1.8); swipe(20); [got addObject:@(lround([SovereignGray amount] * 100))]; }
-    check([got isEqual:@[@0, @0, @10, @20]], [NSString stringWithFormat:@"four quick swipes after the eighth: %@", [got componentsJoinedByString:@" "]]);
-    [C setValue:@25 forKey:@"drained"]; pass(1.5); swipe(20);
+    check([got isEqual:@[@0, @0, @0, @0]], [NSString stringWithFormat:@"four quick swipes after the eighth: %@", [got componentsJoinedByString:@" "]]);
+    [C setValue:@0 forKey:@"drainedBefore"]; [C setValue:@25 forKey:@"drained"]; pass(5); swipe(20);
     check(resting(SovCalmDrained) && [[C.card valueForKey:@"text"] containsString:@"25"], [C.card valueForKey:@"text"]);
+    fresh(); swipe(20);
+    for (int k = 0; k < 20; k++) { pass(5); swipe(20); }
+    // --- on purpose ---
+    NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
+    NSArray *(^odd)(void) = ^{ return [C performSelector:@selector(rightNow)]; };
+    BOOL (^has)(NSString *) = ^BOOL(NSString *row) { for (NSDictionary *d in odd()) for (NSArray *r in d[@"rows"]) if ([r[0] isEqual:row]) return YES; return NO; };
+    void (^press)(NSString *) = ^(NSString *row) { for (NSDictionary *d in odd()) for (NSArray *r in d[@"rows"]) if ([r[0] isEqual:row]) { ((dispatch_block_t)r[2])(); return; } check(NO, [@"no such row: " stringByAppendingString:row]); };
+    fresh(); [C setValue:@0 forKey:@"drainedBefore"]; [C setValue:@5 forKey:@"drained"]; check(!odd().count, @"as long as nothing is different the menu says nothing");
+    [C setValue:@15 forKey:@"drained"]; NSString *why = [odd().firstObject objectForKey:@"title"];
+    check([why containsString:@"the sound is getting quieter on purpose"] && [why containsString:@"about 11 videos"], why);
+    [ud removeObjectForKey:@"sov_calm_fadeTold"]; pass(5); swipe(20); spin(1.8); check([C.line.text hasPrefix:@"Your phone isn\u2019t broken"], C.line.text ?: @"(nothing was said)");
+    [C.line pick:0]; [C setValue:nil forKey:@"line"]; pass(5); swipe(20); spin(1.8); check(!C.line, @"it says so once");
+    press(@"Bring everything back to normal"); check([C.drained_ integerValue] == 0 && !odd().count, @"start over: full color, and nothing to explain"); [C hush];
+    [C setValue:@15 forKey:@"drained"]; press(@"Stop fading TikTok"); check(![ud boolForKey:@"sov_calm_drain"] && !odd().count && [C.line.text isEqual:@"TikTok won\u2019t fade anymore."], @"off, from the crown"); [C hush]; set(@"sov_calm_drain", @YES);
+    [C setValue:@15 forKey:@"drained"]; [ud setInteger:3 forKey:@"sov_calm_drainHow"]; check(has(@"Stop shrinking my videos"), @"the menu names what it stops");
+    [ud setInteger:1 forKey:@"sov_calm_drainHow"]; check(has(@"Stop the water"), @"the water as well"); [ud setInteger:0 forKey:@"sov_calm_drainHow"];
+    [C setValue:@15 forKey:@"drained"]; press(@"Stop fading the color"); [C performSelector:@selector(p_soften)]; check([SovereignGray amount] == 0 && SovSoftAmount() > 0.4 && [ud boolForKey:@"sov_calm_drain"] && [[odd().firstObject objectForKey:@"title"] hasPrefix:@"The sound is getting quieter on purpose"], @"the color stays, and the sound still fades"); [C hush];
+    NSString *(^stops)(void) = ^{ return [[[SovCalmCard alloc] initWithWhy:SovCalmDrained night:NO bedtime:@"100"] text]; };
+    check([stops() containsString:@"sound again"] && ![stops() containsString:@"color"], [@"only the sound: the stop does not talk about color: " stringByAppendingString:stops()]);
+    set(@"sov_calm_color", @YES); check([stops() containsString:@"color comes back"], stops());
+    press(@"Stop fading the sound"); check(SovSoftAmount() == 0 && ![ud boolForKey:@"sov_calm_soft"] && [[odd().firstObject objectForKey:@"title"] hasPrefix:@"The color is fading on purpose"], @"or the other way around"); [C hush]; set(@"sov_calm_soft", @YES);
+    set(@"sov_grayscale", @YES); check([[odd().lastObject objectForKey:@"title"] isEqual:@"Gray screen is on."], @"the gray screen as well"); press(@"Bring the color back"); check(![ud boolForKey:@"sov_grayscale"], @"and back"); [C hush];
     fresh(); swipe(20);
     for (int k = 0; k < 20; k++) { pass(5); swipe(20); }
     set(@"sov_calm_drain", @NO); [C tick]; check([SovereignGray amount] == 0, @"switched off: color at once");

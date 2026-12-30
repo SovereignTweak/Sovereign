@@ -24,7 +24,7 @@
   <tr>
     <td width="33%" valign="top"><img src="images/ads.webp" alt="A cat pulls an ad off the screen"><br><b>No ads, even the sneaky ones</b><br>Paid posts, Shop videos, and captions that read like a sales pitch.</td>
     <td width="33%" valign="top"><img src="images/offline.webp" alt="A night train with two hours of videos ready"><br><b>Works with no internet</b><br>Keeps two hours of videos ready. Got a flight? It packs enough for that too.</td>
-    <td width="33%" valign="top"><img src="images/stop.webp" alt="That was 10 videos"><br><b>Stops when you say so</b><br>Pick 10 videos or 20 minutes, and then the feed ends. Only if you want it to.</td>
+    <td width="33%" valign="top"><img src="images/stop.webp" alt="That was 10 videos"><br><b>Stops when you say so</b><br>Pick 10 videos or 20 minutes, or let the color and sound fade as you scroll. Only if you want it to.</td>
   </tr>
   <tr>
     <td valign="top"><img src="images/point.webp" alt="Salt the water. That's it. Jump to 3:58"><br><b>Gets to the point</b><br>Sums up a long video and jumps to the part you came for.*</td>
@@ -80,7 +80,8 @@ the old one. Your settings stay.
 or an announcement. You can turn that off. Two others only if you use them: tikwm.com for *Save in HD*, and Open-Meteo if you pick a city
 for the weather option.
 
-**Will it nag me to stop scrolling?** No. Limits are off until you turn them on.
+**Will it nag me to stop scrolling?** No. Sovereign asks if you want TikTok to fade as you scroll, and
+everything that stops your feed is off until you turn it on.
 
 **What doesn't work?** Notifications, usually, and TikTok links open the App Store version.
 [Here's what helps](HELP.md).

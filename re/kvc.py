@@ -27,7 +27,7 @@ for ext in ('*.x', '*.m', 'Settings/*.m'):
 have = {k: [] for k in used}
 for line in open(sys.argv[1], encoding='utf-8'):
     cls, _, rest = line.partition(' :')
-    if not re.match(r'(AWE|TTK|TTE|IES|PNS)', cls):
+    if not re.match(r'(AWE|TTK|TTE|IES|PNS|BD|ABTestCodeGen$|UIImageView$)', cls.strip()):
         continue
     members = set(rest.split())
     for k in used:

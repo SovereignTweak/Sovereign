@@ -18,109 +18,109 @@ NSString *SovLogCount(NSInteger n) {
 static NSArray<NSArray<NSString *> *> *sovWords(void) {
     return @[
     // Watching
-    @[@"play_time", @"W", @"How long you stayed on a video", @"Logged when you leave: how long it played, how loud, how often it looped, and how long TikTok expected you to stay."],
-    @[@"video_play", @"W", @"A video started", @"Says which one, how many you\u2019ve played since you opened TikTok and in total, and its likes and views at that moment."],
-    @[@"video_play_finish", @"W", @"A video played to the end", @"Says which one, from whom, and with which hashtags."],
-    @[@"video_auto_replay", @"W", @"A video started over", @"It hit the end while you were still there."],
-    @[@"video_skip", @"W", @"Counting your skips", @"Says how many videos you skipped, now and before."],
-    @[@"video_show", @"W", @"A video came on screen", @"Says which one, and its place in line."],
-    @[@"video_pause", @"W", @"You paused", @"Says on which video."],
-    @[@"post_stay_time", @"W", @"How long you stayed on a photo post", @"Along with how long its text is and how much of it was showing."],
-    @[@"image_play_end", @"W", @"You left a photo post", @"Says how long you looked at the first picture, and how fast the pictures loaded."],
-    @[@"video_receive", @"w", @"A video was sent to you", @"It came from TikTok\u2019s server. You may never get to it."],
-    @[@"perf_feed_response", @"W", @"TikTok asked for more videos", @"Says how long that took, how many are left, your connection, and how you watched the last eight."],
-    @[@"play_session_events", @"W", @"The diary of one video", @"Hundreds of measurements while it played: stalls, picture quality, volume, and where the sound went, like Bluetooth."],
-    @[@"video_play_cla_related", @"w", @"Captions on a video", @"Says which language, whether they were showing, and whether there was a translation."],
-    @[@"debug_mandatory_login_decision_for_video_play", @"w", @"Should you be asked to log in?", @"Checked on every video, along with nearly everything known about it."],
-    @[@"first_video_play_volume", @"W", @"Your volume at the first video", @"Says how loud your phone was, how loud it was when you last left TikTok, and whether you had earphones in."],
-    @[@"first_video_play_finish_volume", @"W", @"Your volume after the first video", @"Shows whether you turned it up or down."],
-    @[@"enter_music_detail", @"W", @"You opened a sound", @"Says which one, and from which video."],
+    @[@"play_time", @"W", @"How long you stayed on a video", @"When you leave a video, TikTok writes down how long it played, how loud it was, how often it looped, and how long TikTok expected you to watch."],
+    @[@"video_play", @"W", @"A video started", @"TikTok writes down which video it was, how many you\u2019ve played since you opened TikTok and in total, and how many likes and views it had."],
+    @[@"video_play_finish", @"W", @"A video played to the end", @"TikTok writes down which video it was, who made it and which hashtags it had."],
+    @[@"video_auto_replay", @"W", @"A video started over", @"The video reached the end while you were still watching."],
+    @[@"video_skip", @"W", @"Counting your skips", @"TikTok writes down how many videos you skipped, now and before."],
+    @[@"video_show", @"W", @"A video came on screen", @"TikTok writes down which video it was, and its place in your feed."],
+    @[@"video_pause", @"W", @"You paused", @"TikTok writes down which video you paused."],
+    @[@"post_stay_time", @"W", @"How long you stayed on a photo post", @"TikTok writes down how long the caption was, too, and how much of it you could see."],
+    @[@"image_play_end", @"W", @"You left a photo post", @"TikTok writes down how long you looked at the first picture, and how fast the pictures loaded."],
+    @[@"video_receive", @"w", @"A video was sent to you", @"TikTok\u2019s server sent your phone a video. You may never scroll to it."],
+    @[@"perf_feed_response", @"W", @"TikTok asked for more videos", @"TikTok writes down how long that took, how many videos are left, your connection, and how you watched the last eight videos."],
+    @[@"play_session_events", @"W", @"The diary of one video", @"TikTok takes hundreds of measurements while a video plays, like pauses to load, picture quality, volume, and whether the sound went to Bluetooth."],
+    @[@"video_play_cla_related", @"w", @"Captions on a video", @"TikTok writes down the language of the captions, if you could see them, and if there was a translation."],
+    @[@"debug_mandatory_login_decision_for_video_play", @"w", @"Should you be asked to log in?", @"TikTok checks this on every video, along with nearly everything it knows about the video."],
+    @[@"first_video_play_volume", @"W", @"Your volume at the first video", @"TikTok writes down how loud your phone was, how loud it was when you last left TikTok, and if you had earphones in."],
+    @[@"first_video_play_finish_volume", @"W", @"Your volume after the first video", @"This shows TikTok if you turned the volume up or down."],
+    @[@"enter_music_detail", @"W", @"You opened a sound", @"TikTok writes down which sound it was, and which video you came from."],
 
     // Pages
-    @[@"stay_time", @"P", @"How long you stayed on a page", @"Says which page, for how long, and which video you came from."],
-    @[@"nxet_page_stay", @"P", @"How long a screen was open", @"A second timer for the same thing. It logs the screen\u2019s name in the code, so it can include Sovereign\u2019s own screens."],
-    @[@"btm_page_show_bd", @"P", @"You left a page", @"A third timer: when you got there, how long you stayed, and whether you\u2019d come back to it."],
-    @[@"nxet_element_stay", @"P", @"How long something was in view", @"One part of a page, like a search result."],
-    @[@"ttinfra_tab_exit", @"P", @"You left a tab", @"Says how long you were there, and where you went."],
-    @[@"enter_homepage_tab", @"P", @"You opened a tab", @"Says which one, and where you came from."],
+    @[@"stay_time", @"P", @"How long you stayed on a page", @"TikTok writes down which page it was, how long you stayed, and which video you came from."],
+    @[@"nxet_page_stay", @"P", @"How long a screen was open", @"This is a second timer for the same thing. It writes down the screen\u2019s name in the code, so it could include Sovereign\u2019s own screens."],
+    @[@"btm_page_show_bd", @"P", @"You left a page", @"This is a third timer. It writes down when you got there, how long you stayed, and if you had come back to the page."],
+    @[@"nxet_element_stay", @"P", @"How long something was in view", @"TikTok times single parts of a page, like a search result."],
+    @[@"ttinfra_tab_exit", @"P", @"You left a tab", @"TikTok writes down how long you were on the tab, and where you went next."],
+    @[@"enter_homepage_tab", @"P", @"You opened a tab", @"TikTok writes down which tab it was, and where you came from."],
 
     // Comments
-    @[@"click_comment_button", @"C", @"You opened the comments", @"Says on which video, and how many seconds in."],
-    @[@"comment_stay_time", @"C", @"How long the comments were open", @"Says on which video."],
-    @[@"close_comment", @"C", @"You closed the comments", @"Says how long they were open, and how far into the video you opened them."],
-    @[@"view_comment", @"C", @"A comment came on screen", @"Says which one, who wrote it, and its place in the list."],
-    @[@"comment_duration", @"C", @"How long a comment was on screen", @"One entry per comment, with who wrote it, its likes, length and emoji."],
-    @[@"single_comment_view_duration", @"C", @"How long you read a comment", @"A second count of the same thing, one entry per comment."],
-    @[@"keyboard_open", @"C", @"The keyboard opened or closed", @"While you were in the comments."],
+    @[@"click_comment_button", @"C", @"You opened the comments", @"TikTok writes down which video it was, and how many seconds you had watched."],
+    @[@"comment_stay_time", @"C", @"How long the comments were open", @"TikTok writes down which video you paused."],
+    @[@"close_comment", @"C", @"You closed the comments", @"TikTok writes down how long the comments were open, and how far into the video you opened them."],
+    @[@"view_comment", @"C", @"A comment came on screen", @"TikTok writes down which comment it was, who wrote it, and its place in the list."],
+    @[@"comment_duration", @"C", @"How long a comment was on screen", @"TikTok writes one entry for each comment, with who wrote it, its likes, its length and its emoji."],
+    @[@"single_comment_view_duration", @"C", @"How long you read a comment", @"This is a second count of the same thing, with one entry for each comment."],
+    @[@"keyboard_open", @"C", @"The keyboard opened or closed", @"This happened while you were in the comments."],
 
     // People
-    @[@"enter_other_profile", @"O", @"You opened a profile", @"Says whose, and where you came from."],
-    @[@"enter_personal_detail_backup", @"O", @"You opened a profile", @"A second entry for it, with how many followers they have."],
-    @[@"profile_exit", @"O", @"You left a profile", @"Says whose, and how you left."],
-    @[@"profile_tab_client_show", @"O", @"A video was in view on a profile", @"One entry for every cover you scrolled past."],
-    @[@"follow_recommend", @"O", @"An account was suggested to you", @"Says who, where in the list, and a code for how you\u2019re connected."],
-    @[@"show_recommend_user_cell", @"O", @"A suggested account came on screen", @"Says who, and where in the list."],
-    @[@"show_follow_back_button", @"O", @"You could follow someone back", @"Says who, and where the button was."],
-    @[@"click_more_button", @"O", @"You opened the share sheet", @"Says for which video."],
-    @[@"share_head_show", @"O", @"A friend was in your share sheet", @"Says who, where in the list, whether they\u2019re online, and why: you follow them, or you send them a lot."],
-    @[@"internal_share_panel_available_user", @"O", @"How many people you could send to", @"And how many you\u2019ve shared or chatted with lately."],
-    @[@"activity_status_accuracy", @"O", @"Is a friend online?", @"Says who, where that was shown, and whether they were."],
-    @[@"chat_show", @"O", @"A chat was in your inbox", @"Says who with, whether they\u2019re online, and how many messages you haven\u2019t read."],
-    @[@"ttsocial_chat_cell_show", @"O", @"A chat was in view", @"Says who with, where in the list, and what kind of message came last."],
-    @[@"story_show", @"O", @"A story was offered to you", @"Says whose, and whether you\u2019d seen it."],
-    @[@"inbox_skylight_show", @"O", @"A story circle was in your inbox", @"Says whose, where in the list, and whether you\u2019d seen it."],
-    @[@"im_psp_action_result", @"O", @"Adding up who you interact with", @"Going by its name, a tally of how you and your friends interact, kept on your phone."],
+    @[@"enter_other_profile", @"O", @"You opened a profile", @"TikTok writes down whose profile it was, and where you came from."],
+    @[@"enter_personal_detail_backup", @"O", @"You opened a profile", @"This is a second entry for the same profile, with how many followers they have."],
+    @[@"profile_exit", @"O", @"You left a profile", @"TikTok writes down whose profile it was, and how you left."],
+    @[@"profile_tab_client_show", @"O", @"A video was in view on a profile", @"TikTok writes one entry for every video you scrolled past on the profile."],
+    @[@"follow_recommend", @"O", @"An account was suggested to you", @"TikTok writes down who it was, their place in the list, and a code for how you\u2019re connected."],
+    @[@"show_recommend_user_cell", @"O", @"A suggested account came on screen", @"TikTok writes down who it was, and their place in the list."],
+    @[@"show_follow_back_button", @"O", @"You could follow someone back", @"TikTok writes down who it was, and where the button was."],
+    @[@"click_more_button", @"O", @"You opened the share sheet", @"TikTok writes down which video you wanted to share."],
+    @[@"share_head_show", @"O", @"A friend was in your share sheet", @"TikTok writes down who it was, their place in the list, if they\u2019re online, and why they were there: you follow them, or you send them a lot of videos."],
+    @[@"internal_share_panel_available_user", @"O", @"How many people you could send to", @"TikTok writes down how many people you\u2019ve shared or chatted with lately, too."],
+    @[@"activity_status_accuracy", @"O", @"Is a friend online?", @"TikTok writes down who it was, where TikTok showed it, and if they were online."],
+    @[@"chat_show", @"O", @"A chat was in your inbox", @"TikTok writes down who the chat is with, if they\u2019re online, and how many messages you haven\u2019t read."],
+    @[@"ttsocial_chat_cell_show", @"O", @"A chat was in view", @"TikTok writes down who the chat is with, its place in the list, and what kind of message came last."],
+    @[@"story_show", @"O", @"A story was offered to you", @"TikTok writes down whose story it was, and if you had already seen it."],
+    @[@"inbox_skylight_show", @"O", @"A story circle was in your inbox", @"TikTok writes down whose story it was, its place in the list, and if you had already seen it."],
+    @[@"im_psp_action_result", @"O", @"Adding up who you interact with", @"From its name, this is a count of how you and your friends interact, kept on your phone."],
 
     // Search
-    @[@"search", @"S", @"You searched", @"Your words, whether you pasted them, how long after opening TikTok, and which video you were on."],
-    @[@"search_result_stay_time", @"S", @"How long you looked at results", @"Along with the words you searched for."],
-    @[@"search_first_page_stay_time", @"S", @"How long you looked at the first results", @"Along with your words, and how you left."],
-    @[@"search_result_show_video", @"S", @"A result came on screen", @"Says which video, for which words, and where in the results."],
-    @[@"trending_words_show", @"S", @"A search was suggested to you", @"Says which words, on which video, and where the suggestion came from."],
+    @[@"search", @"S", @"You searched", @"TikTok writes down your words, if you pasted them, how long TikTok had been open, and which video you were watching."],
+    @[@"search_result_stay_time", @"S", @"How long you looked at results", @"TikTok writes down the words you searched for, too."],
+    @[@"search_first_page_stay_time", @"S", @"How long you looked at the first results", @"TikTok writes down your words, too, and how you left the results."],
+    @[@"search_result_show_video", @"S", @"A result came on screen", @"TikTok writes down which video it was, the words you searched for, and its place in the results."],
+    @[@"trending_words_show", @"S", @"A search was suggested to you", @"TikTok writes down the suggested words, the video you were watching, and where the suggestion came from."],
 
     // Ads and what TikTok makes of you
-    @[@"tt_ad_feature_upload", @"A", @"A summary of you, for ads", @"Counts of what you did, like how often you opened the comments in 7 days. Logged when TikTok asks for more videos."],
-    @[@"tt_ad_feature_center", @"a", @"When did you last see an ad?", @"TikTok looks up times it keeps on your phone, like when the last ad came and went."],
-    @[@"tt_ad_pitaya_rerank_trace", @"a", @"Where should the next ad go?", @"Going by its name, code on your phone reorders the upcoming videos and ads. It runs while you swipe."],
+    @[@"tt_ad_feature_upload", @"A", @"A summary of you, for ads", @"TikTok counts what you did, like how often you opened the comments in 7 days. It writes this down when it asks for more videos."],
+    @[@"tt_ad_feature_center", @"a", @"When did you last see an ad?", @"TikTok looks up times it keeps on your phone, like when the last ad came up and went away."],
+    @[@"tt_ad_pitaya_rerank_trace", @"a", @"Where should the next ad go?", @"From its name, this is code on your phone that changes the order of the next videos and ads while you swipe."],
 
     // Notifications and settings
-    @[@"enter_homepage_message", @"N", @"You opened your inbox", @"Says what kind of dot it had, and which video you were on."],
-    @[@"ttinfra_reddot_click", @"N", @"You tapped a tab with a dot", @"Says which tab, and how long the dot had been waiting for you."],
-    @[@"inbox_stay_time", @"N", @"How long you stayed in your inbox", @"From opening it to leaving it."],
-    @[@"inbox_message_cell", @"N", @"A notification was in your inbox", @"Says what kind, who from, and whether it was pinned or muted."],
-    @[@"notification_message_inner_message", @"N", @"An activity was in view", @"Says what kind, who from, about which video, and whether you\u2019d read it."],
-    @[@"privacy_center_enter", @"N", @"You opened the privacy settings", @"Along with what each one is set to."],
-    @[@"privacy_center_exit", @"N", @"You left the privacy settings", @"With every setting again, so changes show up."],
-    @[@"show_personalize_data", @"N", @"You opened the personalization settings", @"And whether it was on when you got there."],
-    @[@"exit_personalize_data", @"N", @"You left the personalization settings", @"And whether it was still on."],
-    @[@"enter_storage_management", @"N", @"You opened the storage page", @"And whether your phone is nearly full."],
+    @[@"enter_homepage_message", @"N", @"You opened your inbox", @"TikTok writes down what kind of red dot your inbox had, and which video you were watching."],
+    @[@"ttinfra_reddot_click", @"N", @"You tapped a tab with a dot", @"TikTok writes down which tab it was, and how long the red dot had been there."],
+    @[@"inbox_stay_time", @"N", @"How long you stayed in your inbox", @"TikTok times this from when you open your inbox to when you leave it."],
+    @[@"inbox_message_cell", @"N", @"A notification was in your inbox", @"TikTok writes down what kind of notification it was, who it was from, and if it was pinned or muted."],
+    @[@"notification_message_inner_message", @"N", @"An activity was in view", @"TikTok writes down what kind of activity it was, who it was from, which video it was about, and if you had read it."],
+    @[@"privacy_center_enter", @"N", @"You opened the privacy settings", @"TikTok writes down what each privacy setting is set to, too."],
+    @[@"privacy_center_exit", @"N", @"You left the privacy settings", @"TikTok writes down every setting again, so it can see what you changed."],
+    @[@"show_personalize_data", @"N", @"You opened the personalization settings", @"TikTok writes down if personalization was on when you got there."],
+    @[@"exit_personalize_data", @"N", @"You left the personalization settings", @"TikTok writes down if personalization was still on when you left."],
+    @[@"enter_storage_management", @"N", @"You opened the storage page", @"TikTok writes down if your phone is nearly full, too."],
 
     // The phone
-    @[@"pythia_feature", @"F", @"How your phone\u2019s doing", @"Its battery, memory and how busy it is, turned into a score for how smoothly it\u2019s running."],
-    @[@"tool_performance_base_info", @"F", @"Your battery and heat", @"Says how full it is, whether it\u2019s charging or saving power, and whether your phone is hot."],
-    @[@"livesdk_fluency", @"F", @"How smoothly LIVE runs", @"Along with your screen brightness, volume and battery."],
-    @[@"measure_download_image_speed", @"F", @"How fast your connection is", @"Measured with a small picture, and compared with what TikTok guessed."],
-    @[@"location_upload_info", @"F", @"Can TikTok see where you are?", @"If not, it logs why."],
-    @[@"pns_location_get_start", @"F", @"TikTok asked where you are", @"And which part of it asked, like search."],
-    @[@"pns_location_get_result", @"F", @"The answer about where you are", @"Says what came back, like no permission."],
-    @[@"siri_donation", @"F", @"Telling iOS you were here", @"So Siri can suggest For You or your inbox."],
-    @[@"device_activate_status", @"F", @"Reporting your phone to TikTok", @"Going by its name, tells TikTok this phone is in use. It can fail, and logs that too."],
-    @[@"psp_metrics_info", @"f", @"A small program ran on your phone", @"One of the packages TikTok sends separately from the app. Its name says what it\u2019s for."],
-    @[@"ml_scene_run", @"f", @"A model ran on your phone", @"Says which one, and how long it took."],
-    @[@"algo_api", @"f", @"Loading camera effects", @"These include a face finder and an age guesser. It says they were loaded, not that they looked at anyone."],
-    @[@"show_core_fdmt_component", @"f", @"A button or banner was on a video", @"Says which one, on which video, and where on the screen."],
-    @[@"feed_video_container", @"f", @"The size of a video on screen", @"And the space above and below it."],
-    @[@"avatar_show", @"f", @"The creator's picture", @"One of five entries that say a video\u2019s page was drawn."],
-    @[@"nickname_show", @"f", @"The creator's name", @"One of five entries that say a video\u2019s page was drawn."],
-    @[@"video_title_show", @"f", @"The caption", @"Says how long it is, and whether it got cut off."],
-    @[@"music_title_show", @"f", @"The name of the sound", @"Says whether it was on screen."],
-    @[@"music_turntable_show", @"f", @"The cover of the sound", @"Says whether it was on screen."],
-    @[@"tikbot_entrance_show", @"f", @"The Tako button was on screen", @"TikTok\u2019s assistant: where it was, and on which video."],
-    @[@"pns_privacy_control", @"f", @"What may you do with this video?", @"One entry each for saving, sharing, a duet and so on."],
-    @[@"geckosdk_resource_access", @"f", @"Opening one of its own files", @"Parts of TikTok that can change without an update. This is the most common entry."],
-    @[@"geckosdk_ng_event_match", @"f", @"Checking for newer files", @"Another entry can trigger this. It names which one."],
-    @[@"prf_prewarm_task_result", @"f", @"Getting a screen ready ahead of time", @"So that it opens faster, whether or not you go there."],
-    @[@"tt_ticket_guard_create_signature", @"f", @"Signing a request", @"Proves to TikTok\u2019s servers that it came from this phone."],
+    @[@"pythia_feature", @"F", @"How your phone\u2019s doing", @"TikTok turns your phone\u2019s battery, memory and how busy it is into a score for how smoothly it\u2019s running."],
+    @[@"tool_performance_base_info", @"F", @"Your battery and heat", @"TikTok writes down how full your battery is, if it\u2019s charging or saving power, and if your phone is hot."],
+    @[@"livesdk_fluency", @"F", @"How smoothly LIVE runs", @"TikTok writes down your screen brightness, volume and battery, too."],
+    @[@"measure_download_image_speed", @"F", @"How fast your connection is", @"TikTok measures your connection with a small picture and compares it with its own guess."],
+    @[@"location_upload_info", @"F", @"Can TikTok see where you are?", @"If it can\u2019t, TikTok writes down why."],
+    @[@"pns_location_get_start", @"F", @"TikTok asked where you are", @"TikTok writes down which part of the app asked, like search."],
+    @[@"pns_location_get_result", @"F", @"The answer about where you are", @"TikTok writes down the answer, for example that it has no permission."],
+    @[@"siri_donation", @"F", @"Telling iOS you were here", @"TikTok does this so Siri can suggest For You or your inbox."],
+    @[@"device_activate_status", @"F", @"Reporting your phone to TikTok", @"From its name, this tells TikTok that this phone is in use. If that fails, TikTok writes that down, too."],
+    @[@"psp_metrics_info", @"f", @"A small program ran on your phone", @"TikTok sends some small programs separately from the app. The program\u2019s name says what it\u2019s for."],
+    @[@"ml_scene_run", @"f", @"A model ran on your phone", @"TikTok writes down which AI model it was, and how long it took."],
+    @[@"algo_api", @"f", @"Loading camera effects", @"These include a face finder and an age guesser. The entry says TikTok loaded them, not that they looked at anyone."],
+    @[@"show_core_fdmt_component", @"f", @"A button or banner was on a video", @"TikTok writes down which button or banner it was, on which video, and where on the screen."],
+    @[@"feed_video_container", @"f", @"The size of a video on screen", @"TikTok writes down the space above and below the video, too."],
+    @[@"avatar_show", @"f", @"The creator's picture", @"This is one of five entries that say TikTok drew a video\u2019s page."],
+    @[@"nickname_show", @"f", @"The creator's name", @"This is one of five entries that say TikTok drew a video\u2019s page."],
+    @[@"video_title_show", @"f", @"The caption", @"TikTok writes down how long the caption is, and if it got cut off."],
+    @[@"music_title_show", @"f", @"The name of the sound", @"TikTok writes down if the name of the sound was on screen."],
+    @[@"music_turntable_show", @"f", @"The cover of the sound", @"TikTok writes down if the name of the sound was on screen."],
+    @[@"tikbot_entrance_show", @"f", @"The Tako button was on screen", @"Tako is TikTok\u2019s AI assistant. TikTok writes down where the button was, and on which video."],
+    @[@"pns_privacy_control", @"f", @"What may you do with this video?", @"TikTok writes one entry each for saving, sharing, duets and so on."],
+    @[@"geckosdk_resource_access", @"f", @"Opening one of its own files", @"TikTok can change these files without an update. This is the most common entry."],
+    @[@"geckosdk_ng_event_match", @"f", @"Checking for newer files", @"Another entry can start this check. This entry names which one."],
+    @[@"prf_prewarm_task_result", @"f", @"Getting a screen ready ahead of time", @"TikTok does this so the screen opens faster, even if you never go there."],
+    @[@"tt_ticket_guard_create_signature", @"f", @"Signing a request", @"This proves to TikTok\u2019s servers that a request came from this phone."],
     ];
 }
 
@@ -395,9 +395,9 @@ NSArray<NSArray<NSString *> *> *SovLogGuesses(NSDictionary *said) {
     NSDictionary *s = sovScores(said);
     NSMutableArray *out = [NSMutableArray array];
     double stay = sovNumber(s, @"staytime_ds");      // seconds, in spite of the name
-    if (stay > 0) [out addObject:@[@"You stay", sovSeconds(stay)]];
-    for (NSArray *g in @[@[@"finish", @"You watch to the end"], @[@"skip", @"You skip it"], @[@"click_comment", @"You open the comments"], @[@"share_in", @"You send it to someone"],
-                         @[@"head", @"You open the profile"], @[@"follow", @"You follow them"], @[@"comment", @"You write a comment"], @[@"dislike", @"You say you're not interested"]]) {
+    if (stay > 0) [out addObject:@[@"You\u2019ll watch for", sovSeconds(stay)]];
+    for (NSArray *g in @[@[@"finish", @"You\u2019ll watch to the end"], @[@"skip", @"You\u2019ll skip it"], @[@"click_comment", @"You\u2019ll open the comments"], @[@"share_in", @"You\u2019ll send it to someone"],
+                         @[@"head", @"You\u2019ll open the profile"], @[@"follow", @"You\u2019ll follow the creator"], @[@"comment", @"You\u2019ll write a comment"], @[@"dislike", @"You\u2019ll say you\u2019re not interested"]]) {
         double p = sovNumber(s, g[0]);
         if (p < 0 || p > 1) continue;
         [out addObject:@[g[1], p < 0.001 ? @"Under 0.1%" : [NSString stringWithFormat:p < 0.0995 ? @"%.1f%%" : @"%.0f%%", p * 100]]];
@@ -413,32 +413,32 @@ static NSString *sovRecent(NSString *digits) {
     }
     if (!left && !stayed) return nil;
     NSInteger n = left + stayed;
-    if (!left) return n == 1 ? @"You stayed on the last video." : [NSString stringWithFormat:@"You stayed on all of the last %ld videos.", (long)n];
-    return [NSString stringWithFormat:@"Of the last %ld videos you left %ld within 2 seconds.", (long)n, (long)left];
+    if (!left) return n == 1 ? @"You watched the last video for more than 2 seconds." : [NSString stringWithFormat:@"You watched all of the last %ld videos for more than 2 seconds.", (long)n];
+    return [NSString stringWithFormat:@"Of the last %ld videos, you left %ld within 2 seconds.", (long)n, (long)left];
 }
 
 NSString *SovLogReading(SovLogEntry *e) {
     NSDictionary *d = e.said;
     NSString *n = e.name;
     NSString *ours = sovSovereign(d);
-    if (ours) return [NSString stringWithFormat:@"It names one of Sovereign\u2019s screens: %@.", ours];
+    if (ours) return [NSString stringWithFormat:@"This entry names one of Sovereign\u2019s screens: %@.", ours];
 
     double ms = sovNumber(d, @"duration");
     if ([n isEqual:@"play_time"]) {
         if (ms < 0) return nil;
         double length = sovNumber(d, @"video_duration") / 1000, stay = sovNumber(sovScores(d), @"staytime_ds");
-        NSString *s = length >= 1 ? [NSString stringWithFormat:@"You stayed %@ of %@.", sovSeconds(ms / 1000), sovSeconds(length)] : [NSString stringWithFormat:@"You stayed %@.", sovSeconds(ms / 1000)];
+        NSString *s = length >= 1 ? [NSString stringWithFormat:@"You watched %@ of %@.", sovSeconds(ms / 1000), sovSeconds(length)] : [NSString stringWithFormat:@"You stayed for %@.", sovSeconds(ms / 1000)];
         return stay > 0 ? [s stringByAppendingFormat:@" TikTok expected %@.", sovSeconds(stay)] : s;
     }
-    if ([n isEqual:@"post_stay_time"]) return ms < 0 ? nil : [NSString stringWithFormat:@"You stayed %@.", sovSeconds(ms / 1000)];
+    if ([n isEqual:@"post_stay_time"]) return ms < 0 ? nil : [NSString stringWithFormat:@"You stayed for %@.", sovSeconds(ms / 1000)];
     if ([n isEqual:@"video_play"]) {
         NSInteger now = sovNumber(d, @"play_num_current_session"), all = sovNumber(d, @"play_num_all");
         if (now < 1 || all < 1) return nil;
-        return [NSString stringWithFormat:@"Number %@ since you opened TikTok, %@ in total.", SovLogCount(now), SovLogCount(all)];
+        return [NSString stringWithFormat:@"This was video number %@ since you opened TikTok, and number %@ in total.", SovLogCount(now), SovLogCount(all)];
     }
     if ([n isEqual:@"video_skip"]) {
         double now = sovNumber(d, @"current_skip_cnt"), before = sovNumber(d, @"history_skip_cnt");
-        return now < 0 || before < 0 ? nil : [NSString stringWithFormat:@"The count is at %.0f. It was at %.0f.", now, before];
+        return now < 0 || before < 0 ? nil : [NSString stringWithFormat:@"The count is at %.0f now. Before, it was at %.0f.", now, before];
     }
     if ([n isEqual:@"perf_feed_response"]) return sovRecent(sovWord(d, @"recent_video_playtime"));
     if ([n isEqual:@"play_session_events"]) {
@@ -449,7 +449,7 @@ NSString *SovLogReading(SovLogEntry *e) {
     }
     if ([n isEqual:@"first_video_play_volume"]) {
         double now = sovNumber(d, @"launch_volume_value"), last = sovNumber(d, @"last_quit_volume");
-        return now < 0 ? nil : last < 0 ? [NSString stringWithFormat:@"It was at %@.", sovPart(now)] : [NSString stringWithFormat:@"It was at %@, and at %@ when you last left.", sovPart(now), sovPart(last)];
+        return now < 0 ? nil : last < 0 ? [NSString stringWithFormat:@"Your volume was at %@.", sovPart(now)] : [NSString stringWithFormat:@"Your volume was at %@, and at %@ when you last left TikTok.", sovPart(now), sovPart(last)];
     }
     if ([n isEqual:@"stay_time"] || [n isEqual:@"core_fdmt_landing_page_stay_time"]) {
         NSString *page = sovPage(sovWord(d, @"enter_from"));
@@ -467,7 +467,7 @@ NSString *SovLogReading(SovLogEntry *e) {
     }
     if ([n isEqual:@"ttinfra_reddot_click"]) {
         double t = sovNumber(d, @"notice_show_duration");
-        return t < 0 ? nil : [NSString stringWithFormat:@"The dot had been there for %@.", sovSeconds(t / 1000)];
+        return t < 0 ? nil : [NSString stringWithFormat:@"The red dot had been there for %@.", sovSeconds(t / 1000)];
     }
     if ([n isEqual:@"inbox_stay_time"] || [n isEqual:@"search_result_stay_time"] || [n isEqual:@"search_first_page_stay_time"] || [n isEqual:@"close_comment"] || [n isEqual:@"comment_stay_time"]) {
         double t = [n isEqual:@"comment_stay_time"] ? sovNumber(d, @"stay_time") : ms;
@@ -522,7 +522,7 @@ NSString *SovLogReading(SovLogEntry *e) {
         NSString *s = sovWord(d, @"scene");
         return s ? @{@"siri_suggest_hot_homepage": @"For You.", @"siri_suggest_message_homepage": @"Your inbox."}[s] : nil;
     }
-    if ([n isEqual:@"keyboard_open"]) return sovWord(d, @"keyboard_open") ? ([d[@"keyboard_open"] boolValue] ? @"It opened." : @"It closed.") : nil;
+    if ([n isEqual:@"keyboard_open"]) return sovWord(d, @"keyboard_open") ? ([d[@"keyboard_open"] boolValue] ? @"The keyboard opened." : @"The keyboard closed.") : nil;
     if ([n isEqual:@"show_core_fdmt_component"]) return sovWord(d, @"component_key");
     if ([n isEqual:@"psp_metrics_info"]) return sovWord(d, @"strategy_key");
     if ([n isEqual:@"geckosdk_ng_event_match"]) {
@@ -538,18 +538,18 @@ NSArray<NSString *> *SovLogServer(NSString *host) {
     static NSArray *rules;
     static dispatch_once_t once;
     dispatch_once(&once, ^{ rules = @[
-        @[@"^log[.-]", @"The log itself", @"Where these entries get sent, in batches. Each batch identifies your phone."],
-        @[@"^mon[.-]", @"Performance reports", @"How fast and how smoothly TikTok runs, and what went wrong."],
-        @[@"^search[.-]", @"Search", @"Results, and the words it suggests."],
-        @[@"^webcast[.-]", @"LIVE", @"Streams, and coins."],
-        @[@"^im[.-]", @"Messages", @"Your chats."],
-        @[@"^(oec|shop|ec)[.-]", @"Shop", @"Products and orders."],
-        @[@"geckocdn|^gecko[.-]|^jsb[.-]", @"Parts of the app", @"Files that change TikTok without an update."],
-        @[@"effect", @"Effects", @"For the camera and the editor."],
-        @[@"^p\\d+[.-]|^sf\\d+[.-].*cdn", @"Pictures", @"Covers, profile pictures and photo posts."],
-        @[@"^v\\d+[.-]", @"Videos", @"The videos themselves."],
-        @[@"^api", @"TikTok's main server", @"Your feed, profiles, comments and settings."],
+        @[@"^log[.-]", @"The log itself", @"TikTok sends these entries here in batches. Each batch identifies your phone."],
+        @[@"^mon[.-]", @"Performance reports", @"This is about how fast and smoothly TikTok runs, and what went wrong."],
+        @[@"^search[.-]", @"Search", @"These are search results and suggested words."],
+        @[@"^webcast[.-]", @"LIVE", @"This is for LIVE streams and coins."],
+        @[@"^im[.-]", @"Messages", @"This is for your chats."],
+        @[@"^(oec|shop|ec)[.-]", @"Shop", @"This is for Shop products and orders."],
+        @[@"geckocdn|^gecko[.-]|^jsb[.-]", @"Parts of the app", @"These files change TikTok without an update."],
+        @[@"effect", @"Effects", @"This is for the camera and the editor."],
+        @[@"^p\\d+[.-]|^sf\\d+[.-].*cdn", @"Pictures", @"This is for video covers, profile pictures and photo posts."],
+        @[@"^v\\d+[.-]", @"Videos", @"The videos come from here."],
+        @[@"^api", @"TikTok's main server", @"This is for your feed, profiles, comments and settings."],
     ]; });
     for (NSArray *r in rules) if ([host rangeOfString:r[0] options:NSRegularExpressionSearch].length) return @[r[1], r[2]];
-    return @[@"Other", @"No idea what for."];
+    return @[@"Other", @"Sovereign doesn\u2019t know what this server is for."];
 }

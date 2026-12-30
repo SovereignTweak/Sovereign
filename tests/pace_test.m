@@ -201,7 +201,7 @@ static void speeds(void) {
     }
     check(wpm(bangla) == 0 && wpm(nihongo) == 0, @"writing that cannot be counted in words like that is left alone");
     check(wpm(suomi) > 120, [NSString stringWithFormat:@"long words count for more (%.0f)", wpm(suomi)]);
-    check([[SovereignPace noteFor:lines(talk(0, 50, 137))] isEqual:@"About 140 words a minute."] && ![SovereignPace noteFor:@[]], @"in words");
+    check([[SovereignPace noteFor:lines(talk(0, 50, 137))] isEqual:@"This person says about 140 words a minute."] && ![SovereignPace noteFor:@[]], @"in words");
 }
 
 static void playing(void) {

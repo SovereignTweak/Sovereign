@@ -355,15 +355,15 @@ static NSInteger sovDaysTo(NSDate *d, NSDate *now) {
         [SovKeepList presentFrom:from tab:due ? SovKeepTabReminders : later ? SovKeepTabLater : SovKeepTabSeen];
     };
     BOOL (^any)(void) = ^BOOL { return [SovereignManager on:kBack] || [SovereignManager on:kLater] || [SovereignManager on:kRemind]; };
-    [SovereignHub addMenu:@"Come back to it" symbol:@"arrow.uturn.backward.circle" order:25 visible:any
+    [SovereignHub addMenu:@"Come back to this video" symbol:@"arrow.uturn.backward.circle" order:25 visible:any
                     items:^NSArray *(id model, UIViewController *(^from)(void)) { return [me itemsFor:model from:from list:list]; }
                   handler:^(id model, UIViewController *from) { list(from); }];
-    [SovereignRegistry addSection:@"Come back to it" rows:@[
-        @{@"key": kBack, @"title": @"Go back after a refresh", @"detail": @"If the feed refreshes on its own, one tap takes you back to what you were watching."},
-        @{@"key": kLater, @"title": @"Watch later", @"detail": @"In the Sovereign menu. A private list on your phone that TikTok doesn\u2019t know about."},
-        @{@"key": kRemind, @"title": @"Remind me", @"detail": @"In the Sovereign menu. Brings a video back tonight, or whenever you pick."},
-        @{@"title": @"Your lists", @"detail": @"Watch later, reminders and what you just saw", @"action": list},
-        @{@"title": @"Notifications", @"detail": @"Without them, reminders show up when you open TikTok.", @"style": @"plain",
+    [SovereignRegistry addSection:@"Come back to this video" rows:@[
+        @{@"key": kBack, @"title": @"Go back after a refresh", @"detail": @"If TikTok refreshes your feed on its own, you can tap once to go back to the video you were watching."},
+        @{@"key": kLater, @"title": @"Watch later", @"detail": @"In the Sovereign menu. Saves videos to a private list on your phone that TikTok doesn\u2019t know about."},
+        @{@"key": kRemind, @"title": @"Remind me about a video", @"detail": @"In the Sovereign menu. Reminds you about a video tonight, or whenever you want."},
+        @{@"title": @"Your lists", @"detail": @"See your Watch later list, your reminders and the videos you just watched.", @"action": list},
+        @{@"title": @"Notifications", @"detail": @"If notifications are off, you\u2019ll see your reminders the next time you open TikTok.", @"style": @"plain",
           @"value": ^NSString * { return me.notices ? @"On" : @"Off"; },
           @"action": ^(UIViewController *from) { [me explainFrom:from]; }},
     ]];
@@ -391,7 +391,7 @@ static NSInteger sovDaysTo(NSDate *d, NSDate *now) {
     };
     if ([SovereignManager on:kBack] && (self.trail.models.count || [SovereignJournal isOn])) {
         NSString *who = sovString(sovValue(self.trail.models.firstObject, @"author"), @"customID");
-        add(@"Go back", who ? [@"To @" stringByAppendingString:who] : @"Back to what you were watching", @"arrow.uturn.backward", ^(UIViewController *vc) { [self goBackFrom:vc]; });
+        add(@"Go back to the last video", who ? [@"To @" stringByAppendingString:who] : @"Back to what you were watching", @"arrow.uturn.backward", ^(UIViewController *vc) { [self goBackFrom:vc]; });
     }
     SovKept *mine = [self.store entry:sovItem(model)];
     if (sovCanKeep(model) && [SovereignManager on:kLater]) {
@@ -407,7 +407,7 @@ static NSInteger sovDaysTo(NSDate *d, NSDate *now) {
     }
     NSMutableArray *what = [NSMutableArray array];
     NSUInteger later = [SovereignManager on:kLater] ? self.store.later.count : 0, bells = [SovereignManager on:kRemind] ? self.store.reminders.count : 0;
-    if (later) [what addObject:[NSString stringWithFormat:@"%lu to watch", (unsigned long)later]];
+    if (later) [what addObject:[NSString stringWithFormat:@"%lu videos to watch", (unsigned long)later]];
     if (bells) [what addObject:[NSString stringWithFormat:@"%lu %@", (unsigned long)bells, bells == 1 ? @"reminder" : @"reminders"]];
     add(@"Your lists", what.count ? [what componentsJoinedByString:@", "] : nil, @"list.bullet", list);
     return items;
@@ -535,7 +535,7 @@ static NSInteger sovDaysTo(NSDate *d, NSDate *now) {
 - (void)p_nextOn:(UIViewController *)page {
     if (![self.item isEqualToString:self.list.lastObject]) { [[SovereignAdvance shared] p_next:page]; return; }
     self.inARow = NO;
-    sovJournalToast(@"That was the last one", page.view, nil);
+    sovJournalToast(@"That was the last video", page.view, nil);
 }
 // With repeating switched off a video stops at its end, and TikTok says nothing about it.
 - (void)p_watchForEnd:(NSString *)item {
@@ -669,7 +669,7 @@ static NSInteger sovDaysTo(NSDate *d, NSDate *now) {
         if (!videos.count || !w) return;
         [self.pill removeFromSuperview];
         NSString *who = videos.firstObject.handle;
-        SovKeepPill *pill = self.pill = [[SovKeepPill alloc] initWithText:who ? [@"Go back to @" stringByAppendingString:who] : @"Go back to what you saw"];
+        SovKeepPill *pill = self.pill = [[SovKeepPill alloc] initWithText:who ? [@"Go back to @" stringByAppendingString:who] : @"Go back to the video you were watching"];
         [pill addAction:[UIAction actionWithHandler:^(UIAction *a) { [self goBackFrom:feed]; }] forControlEvents:UIControlEventTouchUpInside];
         [host addSubview:pill];
         // Under TikTok's tabs, where Listen has its own.
@@ -708,7 +708,7 @@ static NSString *sovNotice(NSString *item) { return [@"sov.keep." stringByAppend
     [self p_allowed:YES then:^(BOOL allowed) {
         void (^say)(BOOL) = ^(BOOL notice) {
             // Without a notification it still comes, but not before TikTok is open.
-            NSString *text = notice ? [NSString stringWithFormat:@"Reminder set for %@", when] : [NSString stringWithFormat:@"It\u2019ll show up when you open TikTok after %@", when];
+            NSString *text = notice ? [NSString stringWithFormat:@"Reminder set for %@", when] : [NSString stringWithFormat:@"You\u2019ll see the video when you open TikTok after %@", when];
             if (view && self.window(view)) sovJournalToast(text, view, nil);
         };
         if (allowed) [self p_schedule:[self.store entry:video.item] then:say]; else say(NO);
@@ -727,7 +727,7 @@ static NSString *sovNotice(NSString *item) { return [@"sov.keep." stringByAppend
         BOOL guest = getenv("LC_HOME_PATH") != NULL;
         NSString *text = allowed ? (guest ? @"Reminders show up as notifications from LiveContainer. If tapping one opens LiveContainer instead of TikTok, open TikTok from there and the reminder will be waiting." : @"Reminders show up as notifications, even when TikTok is closed.")
             : guest ? @"iOS does not show notifications from TikTok here. In LiveContainer, hold TikTok, open its settings and turn on \"Fix Local Notifications\". Until then, reminders come up when you open TikTok."
-            : @"Turn them on for TikTok in the Settings app. Until then, reminders show up when you open TikTok.";
+            : @"Turn on notifications for TikTok in the Settings app. Until then, you\u2019ll see your reminders when you open TikTok.";
         UIAlertController *a = [UIAlertController alertControllerWithTitle:allowed ? @"Notifications are on" : @"Notifications are off" message:text preferredStyle:UIAlertControllerStyleAlert];
         [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
         [from presentViewController:a animated:YES completion:nil];
@@ -761,7 +761,7 @@ static NSString *sovNotice(NSString *item) { return [@"sov.keep." stringByAppend
     UNUserNotificationCenter *center = self.center();
     if (!v.due || !center) { if (done) done(NO); return; }
     UNMutableNotificationContent *c = [NSClassFromString(@"UNMutableNotificationContent") new];
-    c.title = @"You wanted to watch this";
+    c.title = @"You wanted to watch this video";
     NSString *who = v.handle ? [@"@" stringByAppendingString:v.handle] : v.name, *caption = [v.caption stringByReplacingOccurrencesOfString:@"\n" withString:@" "];
     c.body = who && caption ? [NSString stringWithFormat:@"%@: %@", who, caption] : who ?: caption ?: @"A video you saved";
     c.sound = [NSClassFromString(@"UNNotificationSound") defaultSound];

@@ -1,3 +1,4 @@
+#import "../SovereignMeet.h"
 #import "../SovereignNews.h"
 #import "../SovereignRegion.h"
 #import "../SovereignWelcome.h"
@@ -113,7 +114,8 @@ static NSAttributedString *warning(NSString *text) {
     NSString *key = r[@"key"];
     BOOL isText = r[@"text"] != nil, isChoice = r[@"choices"] != nil, isSwitch = key && !isText && !isChoice;
     BOOL on = isSwitch && [SovHomeCatalog isOn:key];
-    BOOL waits = r[@"needs"] && ![SovHomeCatalog isOn:r[@"needs"]];
+    NSString *first = [SovHomeCatalog waitsFor:r];
+    BOOL waits = first != nil;
 
     // Acts at once, or deletes something: blue or red, and no chevron.
     BOOL plain = [r[@"style"] isEqual:@"plain"], destructive = [r[@"style"] isEqual:@"destructive"];
@@ -122,7 +124,7 @@ static NSAttributedString *warning(NSString *text) {
     _title.text = r[@"title"];
     _title.textColor = r[@"tint"] ?: destructive ? UIColor.systemRedColor : plain ? UIColor.systemBlueColor : UIColor.labelColor;
     NSString *detail = r[@"detail"];
-    if (waits) detail = isText ? nil : [NSString stringWithFormat:@"Turn on \"%@\" first.", [SovHomeCatalog titleForKey:r[@"needs"]]];
+    if (waits) detail = isText ? nil : [NSString stringWithFormat:@"Turn on \"%@\" first.", [SovHomeCatalog titleForKey:first]];
     _detail.text = detail;
     _detail.hidden = !detail.length;
     NSString *note = [SovHomeCatalog conflictFor:key] && on ? [SovHomeCatalog conflictFor:key] : on ? (r[@"risk"] ?: r[@"note"]) : isSwitch ? r[@"noteOff"] : r[@"note"];
@@ -415,7 +417,7 @@ static NSString *nameOf(NSDictionary *r) { return r[@"key"] ?: r[@"title"] ?: @"
             set();
         }]];
     }
-    [a addAction:[UIAlertAction actionWithTitle:rival ? @"Turn on, keep both" : @"Turn on" style:UIAlertActionStyleDefault handler:^(UIAlertAction *_) { set(); }]];
+    [a addAction:[UIAlertAction actionWithTitle:rival ? @"Turn it on and keep both" : @"Turn on" style:UIAlertActionStyleDefault handler:^(UIAlertAction *_) { set(); }]];
     [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction *_) { [self refresh]; }]];
     [self presentViewController:a animated:YES completion:nil];
 }
@@ -463,7 +465,7 @@ static NSString *nameOf(NSDictionary *r) { return r[@"key"] ?: r[@"title"] ?: @"
     for (SovHomeGroup *g in [SovHomeCatalog groups]) if ([g.title isEqual:_name]) for (NSDictionary *s in g.sections) {
         // Only what can do something now. Search still finds the rest, and says what to turn on.
         NSArray *rows = [s[@"rows"] filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary *r, id _) {
-            if (r[@"needs"] && ![SovHomeCatalog isOn:r[@"needs"]]) return NO;
+            if ([SovHomeCatalog waitsFor:r]) return NO;
             if ([r[@"filled"] boolValue]) return [[NSUserDefaults.standardUserDefaults stringForKey:r[@"key"]] length] > 0;
             return !r[@"oldLists"] || lists;
         }]];
@@ -505,7 +507,7 @@ static NSString *nameOf(NSDictionary *r) { return r[@"key"] ?: r[@"title"] ?: @"
         BOOL skipped = small.firstObject.skipped;
         count += skipped ? 0 : small.count;
         [other addObject:@{@"title": small.count == 1 ? @"1 smaller setting" : [NSString stringWithFormat:@"%lu smaller settings", (unsigned long)small.count],
-            @"detail": @"Times, lists and positions from other Sovereign screens.", @"tick": @(!skipped),
+            @"detail": @"These are times, lists and positions from other Sovereign screens.", @"tick": @(!skipped),
             @"action": ^(UIViewController *_) { for (SovHomeChange *c in small) c.skipped = !skipped; [me rebuild]; }}];
     }
     NSMutableArray *all = [NSMutableArray array];
@@ -541,7 +543,7 @@ static NSDictionary *undoSection(SovHomeList *screen) {
     NSString *name = [SovHomeCatalog undoName];
     if (!name) return nil;
     __weak SovHomeList *me = screen;
-    return @{@"rows": @[@{@"title": [NSString stringWithFormat:@"Undo \"%@\"", name], @"detail": @"Puts every switch back the way it was.", @"glyph": @"arrow.uturn.backward",
+    return @{@"rows": @[@{@"title": [NSString stringWithFormat:@"Undo \"%@\"", name], @"detail": @"Puts every setting back to how it was.", @"glyph": @"arrow.uturn.backward",
         @"tint": UIColor.systemBlueColor, @"action": ^(UIViewController *_) { [SovHomeCatalog undo]; [me rebuild]; }}]};
 }
 
@@ -566,7 +568,7 @@ static NSDictionary *undoSection(SovHomeList *screen) {
             }}];
     }
     NSDictionary *undo = undoSection(self);
-    return [@[@{@"rows": rows, @"footer": @"The number is how many settings would change. You\u2019ll see each one first."}]
+    return [@[@{@"rows": rows, @"footer": @"The number shows how many settings would change. You\u2019ll see all the changes before you decide."}]
         arrayByAddingObjectsFromArray:undo ? @[undo] : @[]];
 }
 @end
@@ -584,11 +586,11 @@ static NSDictionary *undoSection(SovHomeList *screen) {
     __weak typeof(self) me = self;
     NSMutableArray *all = [@[
         @{@"rows": @[
-            @{@"title": @"Save a backup", @"detail": @"Your settings and rules in one file. Keep it anywhere.", @"glyph": @"square.and.arrow.up", @"action": ^(UIViewController *_) { [me save]; }},
-            @{@"title": @"Restore a backup", @"detail": @"You\u2019ll see what would change first.", @"glyph": @"square.and.arrow.down", @"action": ^(UIViewController *_) { [me open]; }},
+            @{@"title": @"Save a backup", @"detail": @"Saves your settings and rules in one file. You can keep the file anywhere.", @"glyph": @"square.and.arrow.up", @"action": ^(UIViewController *_) { [me save]; }},
+            @{@"title": @"Restore a backup", @"detail": @"You\u2019ll see what would change before you decide.", @"glyph": @"square.and.arrow.down", @"action": ^(UIViewController *_) { [me open]; }},
         ], @"footer": @"Your watch history isn\u2019t included. You can export it from History."},
-        @{@"rows": @[@{@"title": @"Start over", @"detail": @"Resets every setting. Your rules and history stay.", @"glyph": @"arrow.counterclockwise", @"push": ^UIViewController *{
-            return [[SovHomeChangesScreen alloc] initWithName:@"Start over" intro:@"This resets every Sovereign setting. Your rules and history stay."
+        @{@"rows": @[@{@"title": @"Start over", @"detail": @"Resets every Sovereign setting. You keep your rules and history.", @"glyph": @"arrow.counterclockwise", @"push": ^UIViewController *{
+            return [[SovHomeChangesScreen alloc] initWithName:@"Start over" intro:@"This resets every Sovereign setting. You keep your rules and history."
                                                       changes:[SovHomeCatalog changesTo:[SovHomeCatalog defaultValues]] leftAlone:nil];
         }}]},
     ] mutableCopy];
@@ -634,7 +636,7 @@ static NSDictionary *undoSection(SovHomeList *screen) {
 @implementation SovHomeConflictsScreen
 - (instancetype)init {
     self = [super init];
-    self.title = @"Pick one";
+    self.title = @"Choose which to keep";
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     return self;
 }
@@ -677,7 +679,7 @@ static NSDictionary *undoSection(SovHomeList *screen) {
     for (SovHealthItem *i in _health.items) {
         if (i.state == SovHealthGood) { [good addObject:@{@"title": i.title}]; continue; }
         BOOL shown = [open containsObject:i.title];
-        NSString *plain = i.state == SovHealthGone ? @"TikTok no longer has what this needs."
+        NSString *plain = i.state == SovHealthGone ? @"This version of TikTok doesn\u2019t have what this feature needs."
             : [NSString stringWithFormat:@"%ld of its %ld parts %@ missing.", (long)(i.total - i.found), (long)i.total, i.total - i.found == 1 ? @"is" : @"are"];
         if (!i.used) plain = [plain stringByAppendingString:@" You have it off."];
         [(i.state == SovHealthGone ? gone : part) addObject:@{@"title": i.title,
@@ -685,7 +687,7 @@ static NSDictionary *undoSection(SovHomeList *screen) {
             @"dot": i.state == SovHealthGone ? UIColor.systemRedColor : UIColor.systemOrangeColor,
             @"action": ^(UIViewController *_) { if (shown) [open removeObject:i.title]; else [open addObject:i.title]; [me rebuild]; }}];
     }
-    if (gone.count) [all addObject:@{@"title": @"Can't work here", @"rows": gone, @"footer": @"It\u2019s fine to leave these on. Tap one to see what\u2019s missing."}];
+    if (gone.count) [all addObject:@{@"title": @"Can't work here", @"rows": gone, @"footer": @"You can leave these on. Tap a feature to see what\u2019s missing."}];
     if (part.count) [all addObject:@{@"title": @"May only partly work", @"rows": part}];
     if (_health.unread.count) {
         NSMutableArray *rows = [NSMutableArray array];
@@ -697,13 +699,13 @@ static NSDictionary *undoSection(SovHomeList *screen) {
     if (_all) [works addObjectsFromArray:good];
     if (good.count) [all addObject:@{@"title": @"Fine", @"rows": works}];
     [all addObject:@{@"rows": @[@{@"title": @"Copy the full report", @"tint": UIColor.systemBlueColor, @"glyph": @"doc.on.doc", @"action": ^(UIViewController *_) { [me copyReport]; }}],
-        @"footer": @"This checks that everything Sovereign needs is there. It can\u2019t tell if TikTok still uses it the same way."}];
+        @"footer": @"This checks if TikTok still has everything Sovereign needs. It can\u2019t tell if TikTok still uses those parts the same way."}];
     return all;
 }
 - (void)showAll { _all = !_all; [self rebuild]; }
 - (void)copyReport {
     UIPasteboard.generalPasteboard.string = [_health report];
-    [self say:@"Copied" message:@"Paste it wherever you need it."];
+    [self say:@"Copied" message:@"You can paste the report anywhere."];
 }
 @end
 
@@ -787,9 +789,9 @@ UITableViewCell *sovTodayCard(SovHomeToday *today) {
         [rows addObject:@{@"title": i[@"who"], @"dot": sovKindColor([i[@"kind"] integerValue]), @"value": when,
             @"detail": [text length] ? [NSString stringWithFormat:@"%@\n\u201C%@\u201D", i[@"why"], text] : i[@"why"]}];
     }
-    if (!rows.count) return @[@{@"rows": @[@{@"title": @"Nothing blocked yet", @"detail": @"Videos show up here with the reason.", @"glyph": @"tray"}]}];
+    if (!rows.count) return @[@{@"rows": @[@{@"title": @"Nothing blocked yet", @"detail": @"You\u2019ll see blocked videos here, and why Sovereign blocked them.", @"glyph": @"tray"}]}];
     return @[@{@"rows": rows, @"title": @"Newest first",
-        @"footer": @"Turn on Remember videos to keep this list and play blocked videos. This one clears at midnight."}];
+        @"footer": @"Turn on Remember videos to keep this list and watch blocked videos. Without it, the list clears at midnight."}];
 }
 @end
 
@@ -805,11 +807,11 @@ UITableViewCell *sovTodayCard(SovHomeToday *today) {
 // What there is, or a way to look.
 - (NSDictionary *)p_news {
     SovereignNews *n = SovereignNews.shared;
-    if (n.newer) return @{@"title": [NSString stringWithFormat:@"Sovereign %@ is out", n.newer], @"detail": n.line ?: @"Get it on GitHub.", @"glyph": @"arrow.down.circle.fill", @"color": UIColor.systemBlueColor,
+    if (n.newer) return @{@"title": [NSString stringWithFormat:@"Sovereign %@ is available", n.newer], @"detail": n.line ?: @"You can download it from GitHub.", @"glyph": @"arrow.down.circle.fill", @"color": UIColor.systemBlueColor,
         @"action": ^(UIViewController *_) { [n open]; }};
     __weak typeof(self) me = self;
     NSString *when = n.asked ? [NSDateFormatter localizedStringFromDate:n.asked dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle] : nil;
-    return @{@"title": @"Look for a new version", @"detail": _said ?: (when ? [NSString stringWithFormat:@"You have the newest one. Last checked %@.", when] : @"Asks GitHub."), @"glyph": @"arrow.clockwise", @"color": UIColor.systemBlueColor, @"style": @"plain",
+    return @{@"title": @"Look for a new version", @"detail": _said ?: (when ? [NSString stringWithFormat:@"You have the newest version. Sovereign last checked %@.", when] : @"Checks GitHub for a new version."), @"glyph": @"arrow.clockwise", @"color": UIColor.systemBlueColor, @"style": @"plain",
         @"action": ^(UIViewController *_) {
             [n look:^(BOOL answered) {
                 typeof(self) us = me;
@@ -827,9 +829,11 @@ UITableViewCell *sovTodayCard(SovHomeToday *today) {
         @{@"rows": @[@{@"title": [@"Sovereign " stringByAppendingString:SovVersion], @"detail": [NSString stringWithFormat:@"Your feed, your data, your time. Made for TikTok %@.", SovBuiltFor], @"glyph": @"crown.fill"}],
           @"footer": @"Everything Sovereign learns stays on your phone."},
         @{@"title": @"New versions", @"rows": @[[self p_news], [SovHomeCatalog rowForKey:@"sov_news"] ?: @{}]},
-        @{@"rows": @[@{@"title": @"Show the welcome again", @"detail": @"Three short cards over the feed.", @"glyph": @"hand.wave.fill", @"color": UIColor.systemYellowColor, @"was": @"onboarding intro tutorial first run", @"action": ^(UIViewController *from) { [SovereignWelcome showFrom:from]; }}]},
+        @{@"rows": @[@{@"title": @"Show the welcome", @"detail": @"Shows you the three welcome cards again.", @"glyph": @"hand.wave.fill", @"color": UIColor.systemYellowColor, @"was": @"onboarding intro tutorial first run", @"action": ^(UIViewController *from) { [SovereignWelcome showFrom:from]; }},
+            @{@"title": @"Ask me the questions again", @"detail": @"Sovereign asks you about LIVEs, AI videos, photo posts and more as they come up. If you don\u2019t answer, your settings go back to how they are now.", @"glyph": @"questionmark.bubble.fill", @"color": UIColor.systemYellowColor,
+              @"was": @"onboarding questions first time", @"action": ^(UIViewController *from) { [SovereignMeet again]; [from.navigationController dismissViewControllerAnimated:YES completion:nil]; }}]},
         @{@"title": @"Thanks", @"rows": @[
-            @{@"title": @"BHTikTok++ by Raul Saeed", @"detail": @"Sovereign started from it. It\u2019s all been rewritten since.", @"glyph": @"link", @"tint": UIColor.systemBlueColor,
+            @{@"title": @"BHTikTok++ by Raul Saeed", @"detail": @"Sovereign started from this project. All of the code has been rewritten since.", @"glyph": @"link", @"tint": UIColor.systemBlueColor,
               @"action": web(@"https://github.com/raulsaeed")},
         ]},
     ];

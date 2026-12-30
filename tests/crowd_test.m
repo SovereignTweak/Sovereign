@@ -37,7 +37,7 @@ int main(void) { @autoreleasepool {
         @(SovCrowdAI): @[@"this is AI", @"it's ai guys", @"thats so clearly AI", @"AI slop", @"AI 😭", @"ai.", @"more AI garbage", @"looks like AI to me", @"the video is ai", @"ai generated", @"made with AI", @"obviously A.I.", @"bro this is ai 💀", @"all ai now"],
         @(SovCrowdStaged): @[@"so staged", @"This is so scripted lol", @"fake", @"it's fake", @"clearly a skit", @"FAKE 🙄", @"it’s staged you can see the camera"],
         @(SovCrowdBait): @[@"rage bait", @"ragebait used to be believable", @"engagement bait"],
-        @(SovCrowdSells): @[@"this is an ad", @"nice ad", @"this is literally a paid ad", @"paid actor"],
+        @(SovCrowdSells): @[@"this is an ad", @"nice ad", @"this is literally a paid ad"],
         @(SovCrowdWrong): @[@"this is not true", @"that's just false", @"this has been debunked", @"Stop spreading this", @"misinformation"],
         @(SovCrowdStolen): @[@"stolen", @"give credit to the original", @"this is a repost", @"not your video"],
         @(SovCrowdWarns): @[@"do NOT try this", @"please don't do this at home", @"this is dangerous", @"dont eat that"],
@@ -53,6 +53,21 @@ int main(void) { @autoreleasepool {
     for (NSString *t in not) if ([SovCrowd kindOf:t] > 0) [bad addObject:[NSString stringWithFormat:@"%@ (%ld)", t, (long)[SovCrowd kindOf:t]]];
     check(bad.count <= 1, [NSString stringWithFormat:@"%lu that say nothing of the kind%@", (unsigned long)not.count, bad.count ? [@", except " stringByAppendingString:[bad componentsJoinedByString:@"; "]] : @""]);
     check([SovCrowd kindOf:@"this is not AI, I know him"] == -SovCrowdAI && [SovCrowd kindOf:@"why does everyone think this is fake"] == -SovCrowdStaged && [SovCrowd kindOf:@"everybody saying ai slop in here needs help"] == -SovCrowdAI, @"who says it is real counts against it");
+
+    // What went wrong on real videos (tests/backtest), in other words.
+    NSArray *traps = @[@"she reposted this omg", @"too risky to repost", @"who else reposted", @"i repost everything lol", @"silent repost", @"the wind is a paid actor", @"the dog is a paid actor 😭",
+                       @"10/10 rage bait", @"he mastered ragebait", @"rage baiting a cat is crazy", @"the first rage baiter", @"I thought this was AI for a second", @"grandpa would have loved saying that's AI", @"idc if it's AI",
+                       @"I can't even tell if it's AI", @"haters will say it's AI", @"better than AI", @"\u201Cthat\u2019s wrong\u201D the way he says it", @"\"this is dangerous\" and does it anyway", @"if she says it's wrong it's wrong",
+                       @"please don't do this to me", @"he stole the ball", @"she stole the show", @"staged or not he can sing", @"even if it was staged I'm crying"];
+    NSMutableArray *fell = [NSMutableArray array];
+    for (NSString *t in traps) if ([SovCrowd kindOf:t] > 0) [fell addObject:[NSString stringWithFormat:@"%@ (%ld)", t, (long)[SovCrowd kindOf:t]]];
+    check(!fell.count, [NSString stringWithFormat:@"%lu that only sound like it%@", (unsigned long)traps.count, fell.count ? [@", but " stringByAppendingString:[fell componentsJoinedByString:@", "]] : @""]);
+    NSDictionary *still = @{@"this is a repost": @(SovCrowdStolen), @"stolen video": @(SovCrowdStolen), @"at least give credit": @(SovCrowdStolen), @"stop reuploading": @(SovCrowdStolen), @"you stole this from her": @(SovCrowdStolen),
+                            @"I know it's AI but it's so cute": @(SovCrowdAI), @"guys it's AI": @(SovCrowdAI), @"this is literally rage bait": @(SovCrowdBait), @"obvious ragebait": @(SovCrowdBait), @"I didn't realize this is an ad": @(SovCrowdSells),
+                            @"false information": @(SovCrowdWrong), @"please never try this at home": @(SovCrowdWarns), @"this is actually very dangerous": @(SovCrowdWarns)};
+    NSMutableArray *lost = [NSMutableArray array];
+    for (NSString *t in still) if ([SovCrowd kindOf:t] != [still[t] integerValue]) [lost addObject:[NSString stringWithFormat:@"%@ (%ld)", t, (long)[SovCrowd kindOf:t]]];
+    check(!lost.count, [NSString stringWithFormat:@"%lu that mean it%@", (unsigned long)still.count, lost.count ? [@", but not " stringByAppendingString:[lost componentsJoinedByString:@", "]] : @""]);
 
     printf("-- all of them\n");
     SovCrowd *c = [SovCrowd from:[others(17) arrayByAddingObjectsFromArray:@[say(@"this is AI", 3), say(@"ai slop", 1), say(@"so obviously AI", 0)]] caption:nil];

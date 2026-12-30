@@ -105,7 +105,7 @@ static NSString *const kOn = @"sov_parts";
 }
 
 + (NSDictionary *)row {
-    return @{@"key": kOn, @"title": @"Find the next part", @"detail": @"A small button on videos that say part 1, 2 of 5 or day 3. It only checks with TikTok when you tap it.",
+    return @{@"key": kOn, @"title": @"Find the next part of a video", @"detail": @"Adds a small button to videos that say \u201Cpart 1\u201D, \u201C2 of 5\u201D or \u201Cday 3\u201D. Sovereign only looks for the next part when you tap the button.",
              @"was": @"part 2 series episode", @"keep": @YES};
 }
 
@@ -236,11 +236,11 @@ static NSString *const kOn = @"sov_parts";
 - (void)p_sorry:(NSString *)problem from:(UIViewController *)from {
     NSInteger wanted = self.missed ?: self.part.next;
     NSString *who = sovString(sovValue(self.model, @"author"), @"customID");
-    NSString *told = problem ?: [NSString stringWithFormat:@"Checked %ld posts around this one. It might not be out yet, or it might only say so in the video, not the caption.", (long)self.looked];
+    NSString *told = problem ?: [NSString stringWithFormat:@"Sovereign checked %ld posts around this video. The next part might not be out yet, or the caption might not say which part it is.", (long)self.looked];
     UIAlertController *a = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"No %@ found", [self p_small:wanted]] message:told preferredStyle:UIAlertControllerStyleAlert];
     __weak SovereignNextPart *me = self;
     [a addAction:[UIAlertAction actionWithTitle:who ? [@"Open @" stringByAppendingString:who] : @"Open their profile" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { [me p_profile]; }]];
-    if (problem) [a addAction:[UIAlertAction actionWithTitle:@"Look again" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { [me look:wanted from:from]; }]];
+    if (problem) [a addAction:[UIAlertAction actionWithTitle:@"Check again" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { [me look:wanted from:from]; }]];
     [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [[self p_top:from] presentViewController:a animated:YES completion:nil];
 }
@@ -361,7 +361,7 @@ static NSString *sovGap(double seconds) {
 }
 
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return (NSInteger)_maybe.count; }
-- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { return @"None of these is a sure thing. The best guess is at the top."; }
+- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { return @"Sovereign isn\u2019t sure about any of these. The best guess is at the top."; }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     UITableViewCell *c = [t dequeueReusableCellWithIdentifier:@"post"] ?: [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"post"];
     id m = _maybe[p.row].model;

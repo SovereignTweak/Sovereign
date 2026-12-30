@@ -25,8 +25,8 @@ typedef NS_OPTIONS(NSInteger, SovPartOfDay) { SovMorning = 1, SovDay = 2, SovEve
 
 + (NSArray<NSDictionary *> *)rows {
     return @[
-        @{@"key": kOn, @"title": @"Something nice at the end", @"detail": @"One small idea on the card when the feed stops. Tap it for another.", @"was": @"kind nudge suggestion idea instead do something else"},
-        @{@"title": @"Your own ideas", @"detail": @"\u201cCall Sam.\u201d \u201cWater the basil.\u201d", @"needs": kOn, @"was": @"mom dad friend custom reminder",
+        @{@"key": kOn, @"title": @"Suggest something else to do", @"detail": @"When your feed stops, the card has one small idea for what to do next. Tap it to get another idea.", @"was": @"kind nudge suggestion idea instead do something else"},
+        @{@"title": @"Your own ideas", @"detail": @"Write your own, like \u201CCall Sam\u201D or \u201CWater the basil.\u201D", @"needs": kOn, @"was": @"mom dad friend custom reminder",
           @"value": ^NSString * { NSUInteger n = SovereignAfter.shared.own.count; return n ? @(n).stringValue : nil; }, @"action": ^(UIViewController *from) { [SovAfterScreen presentFrom:from]; }},
     ];
 }
@@ -149,7 +149,7 @@ static NSArray<NSArray *> *sovLines(void) {
     [self addSubview:s];
     [NSLayoutConstraint activateConstraints:@[[s.topAnchor constraintEqualToAnchor:self.topAnchor constant:6], [s.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-6],
         [s.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [s.trailingAnchor constraintEqualToAnchor:self.trailingAnchor]]];
-    self.isAccessibilityElement = YES; self.accessibilityTraits = UIAccessibilityTraitButton; self.accessibilityHint = @"Shows another idea";
+    self.isAccessibilityElement = YES; self.accessibilityTraits = UIAccessibilityTraitButton; self.accessibilityHint = @"Shows you another idea";
     [self addTarget:self action:@selector(p_another) forControlEvents:UIControlEventTouchUpInside];
     return self;
 }
@@ -193,7 +193,7 @@ static NSArray<NSArray *> *sovLines(void) {
 }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 2; }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return s == 0 ? _lines.count < kMost : _lines.count; }
-- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { return s == 0 ? @"These show up every other time, in your own words. They stay on your phone." : nil; }
+- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { return s == 0 ? @"Every other time, you\u2019ll see one of your own ideas instead. They stay on your phone." : nil; }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
     c.selectionStyle = UITableViewCellSelectionStyleNone;
@@ -205,7 +205,7 @@ static NSArray<NSArray *> *sovLines(void) {
     }
     if (!_new) {
         _new = [UITextField new]; _new.placeholder = @"Call Sam"; _new.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody]; _new.adjustsFontForContentSizeCategory = YES;
-        _new.returnKeyType = UIReturnKeyDone; _new.delegate = self; _new.clearButtonMode = UITextFieldViewModeWhileEditing; _new.accessibilityLabel = @"A new idea"; _new.translatesAutoresizingMaskIntoConstraints = NO;
+        _new.returnKeyType = UIReturnKeyDone; _new.delegate = self; _new.clearButtonMode = UITextFieldViewModeWhileEditing; _new.accessibilityLabel = @"Write a new idea"; _new.translatesAutoresizingMaskIntoConstraints = NO;
     }
     [c.contentView addSubview:_new];
     UILayoutGuide *m = c.contentView.layoutMarginsGuide;

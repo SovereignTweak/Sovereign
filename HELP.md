@@ -34,6 +34,13 @@ People who sideload TikTok run into these a lot, with any tweak:
 - **No notifications.** An app that's been re-signed usually can't get them.
 - **TikTok links open the App Store version.** Copy the link, then use *Open copied link* in the crown.
 
+These are Sovereign, and each one is a switch:
+
+- **Find contacts comes up empty.** TikTok can't see your address book: *Privacy* > *Keep your contacts private*.
+- **The sound stops when you lock your phone.** Without headphones, that's on purpose: *Playing and saving* >
+  *Keep playing on the speaker, too*.
+- **The Shop, LIVEs or videos you've seen are gone from For You.** *Ads and shopping* and *Your feed*.
+
 ## TikTok won't open
 
 If TikTok crashes twice in a row while opening, Sovereign turns itself off for the next start and tells you. The settings

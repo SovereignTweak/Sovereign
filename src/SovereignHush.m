@@ -72,9 +72,9 @@ static char kTheirs;                                // on a player: the volume T
     [nc addObserver:me selector:@selector(p_left) name:UIApplicationDidEnterBackgroundNotification object:nil];
     [nc addObserver:me selector:@selector(p_returns) name:UIApplicationWillEnterForegroundNotification object:nil];
     [nc addObserver:me selector:@selector(p_route) name:AVAudioSessionRouteChangeNotification object:nil];
-    return @{@"key": kHush, @"title": @"Quiet start", @"default": @(SovHushOff), @"was": @"mute muted silent blast loud launch open speaker headphones",
+    return @{@"key": kHush, @"title": @"Start TikTok quietly", @"default": @(SovHushOff), @"was": @"mute muted silent blast loud launch open speaker headphones",
              @"choices": @[@[@"Off", @(SovHushOff)], @[@"Quiet", @(SovHushQuiet)], @[@"Muted", @(SovHushMuted)]],
-             @"detail": @"TikTok opens quietly on your phone\u2019s speaker until you tap the video. Nothing changes with headphones."};
+             @"detail": @"TikTok opens with the volume low on your phone\u2019s speaker until you tap the video. With headphones, nothing changes."};
 }
 
 #pragma mark - Volume
@@ -266,7 +266,7 @@ static BOOL sovTheirsIsOn(void) {
     c.image = [UIImage systemImageNamed:muted ? @"speaker.slash.fill" : @"speaker.wave.1.fill"];
     c.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithTextStyle:UIFontTextStyleSubheadline];
     c.imagePadding = 7;
-    c.title = muted ? @"Muted, tap for sound" : @"Quiet, tap for sound";
+    c.title = muted ? @"Sound off, tap to turn on" : @"Sound low, tap to turn up";
     c.titleLineBreakMode = NSLineBreakByTruncatingTail;
     c.titleTextAttributesTransformer = ^NSDictionary *(NSDictionary *old) {
         NSMutableDictionary *a = [old mutableCopy];
@@ -282,7 +282,7 @@ static BOOL sovTheirsIsOn(void) {
     self.configuration = c;
     [self.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     [self.widthAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
-    self.accessibilityLabel = muted ? @"Muted since you opened TikTok" : @"Quiet since you opened TikTok";
+    self.accessibilityLabel = muted ? @"The sound has been off since you opened TikTok" : @"The sound has been low since you opened TikTok";
     self.accessibilityHint = @"Turns the sound on";
     return self;
 }

@@ -1,5 +1,5 @@
 #import "SovereignGood.h"
-#import "SovereignTips.h"
+#import "SovereignMeet.h"
 #import "SovereignAdvance.h"
 #import "SovereignBreath.h"
 #import "SovereignCalm.h"
@@ -65,12 +65,12 @@ static atomic_bool sovPicking;
     double best = 0, sum = 0;
     NSInteger n = 0;
     NSArray *m = handle ? _makers[handle] : nil;
-    if (m) { sum += 1.2 * [m[1] doubleValue]; n++; best = [m[1] doubleValue]; if (why && best > 0.12) *why = [@"You stay for @" stringByAppendingString:handle]; }
+    if (m) { sum += 1.2 * [m[1] doubleValue]; n++; best = [m[1] doubleValue]; if (why && best > 0.12) *why = [@"You usually watch @" stringByAppendingString:handle]; }
     for (NSString *t in topics) {
         NSArray *x = _topics[sovTopicKey(t)];
         if (!x) continue;
         sum += [x[1] doubleValue]; n++;
-        if ([x[1] doubleValue] > best) { best = [x[1] doubleValue]; if (why && best > 0.08) *why = [@"You stay for " stringByAppendingString:t]; }
+        if ([x[1] doubleValue] > best) { best = [x[1] doubleValue]; if (why && best > 0.08) *why = [@"You usually watch " stringByAppendingString:t]; }
     }
     return n ? MIN(MAX(0.5 + 1.4 * sum / n, 0), 1) : 0.5;
 }
@@ -112,7 +112,7 @@ static double sovBetween(double x, double low, double high) { return x <= 0 ? 0 
         saved = sovBetween(saves / likes, 0.02, 0.5);
         shared = sovBetween(shares / likes, 0.01, 0.3);
     }
-    if (why) *why = saved > 0.72 && saved >= shared ? @"A lot of people saved it" : shared > 0.78 ? @"A lot of people shared it" : liked > 0.8 ? @"Most people who saw it liked it" : nil;
+    if (why) *why = saved > 0.72 && saved >= shared ? @"A lot of people saved this video" : shared > 0.78 ? @"A lot of people shared this video" : liked > 0.8 ? @"Most people who saw this video liked it" : nil;
     return 0.45 * saved + 0.35 * liked + 0.2 * shared;
 }
 
@@ -130,7 +130,7 @@ static double sovBetween(double x, double low, double high) { return x <= 0 ? 0 
     double guess = stay < 0 || length <= 0 ? 0.4 : MIN(MAX(stay / length, stay / 45), 1);
     double worth = 0.45 * (crowd < 0 ? 0.35 : crowd) + 0.3 * you + 0.25 * guess;
     if (caption && [bait firstMatchInString:caption options:0 range:NSMakeRange(0, caption.length)]) worth -= 0.15;
-    if (why) *why = yours && you - 0.5 > crowd - 0.6 ? yours : others ?: yours ?: (guess > 0.75 ? @"TikTok thinks you\u2019ll love it" : nil);
+    if (why) *why = yours && you - 0.5 > crowd - 0.6 ? yours : others ?: yours ?: (guess > 0.75 ? @"TikTok thinks you\u2019ll love this video" : nil);
     return MAX(worth, 0);
 }
 
@@ -142,7 +142,7 @@ static double sovBetween(double x, double low, double high) { return x <= 0 ? 0 
     for (id m in page) if (sovString(m, @"itemID")) [all addObject:@[m, @([self worthOf:m taste:taste why:nil])]];
     if (!all.count) return;
     [all sortWithOptions:NSSortStable usingComparator:^NSComparisonResult(NSArray *a, NSArray *b) { return [b[1] compare:a[1]]; }];
-    SovereignReason *why = [SovereignReason text:@"Others in this batch were better" source:@"feed.good"];
+    SovereignReason *why = [SovereignReason text:@"The other videos were better than this one" source:@"feed.good"];
     NSUInteger kept = 0;
     @synchronized (me) {
         me->_looked += all.count;
@@ -163,7 +163,7 @@ static double sovBetween(double x, double low, double high) { return x <= 0 ? 0 
     @synchronized (me) { if (item && ([me->_picked containsObject:item] || [me->_counted containsObject:item])) return nil; }
     // Loaded before it was switched on. It may be a good one as well.
     if ([self worthOf:model taste:me.taste why:nil] >= kBar || me->_misses >= kInARow) return nil;
-    return [SovereignReason text:@"You wanted just the good ones" source:@"feed.good"];
+    return [SovereignReason text:@"You asked for only the good videos" source:@"feed.good"];
 }
 
 #pragma mark - Starting and stopping
@@ -181,7 +181,7 @@ static double sovBetween(double x, double low, double high) { return x <= 0 ? 0 
     [SovereignHub addAction:@"Back to all videos" symbol:@"stop.circle" order:44 visible:^BOOL { return [SovereignGood on]; } handler:^(id model, UIViewController *from) { [me stop]; }];
     [SovereignRegistry addSection:@"Just the good ones" rows:@[
         @{@"key": kGood, @"title": @"Just the good ones", @"was": @"best of highlights curated finite quality top picks doomscroll",
-          @"detail": @"In the Sovereign menu. Picks ten videos out of about a hundred, based on what people save, what you stick around for and what TikTok expects. Then the feed stops."},
+          @"detail": @"In the Sovereign menu. Sovereign picks ten videos out of about a hundred, based on what people save and what you usually watch. After those ten, your feed stops."},
     ]];
     NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
     [nc addObserver:me selector:@selector(p_shown:) name:SovVideoShownNotification object:nil];
@@ -192,14 +192,14 @@ static double sovBetween(double x, double low, double high) { return x <= 0 ? 0 
 }
 
 - (void)start:(NSInteger)videos {
-    [SovereignTips used:@"good"];
+    [SovereignMeet used:@"good"];
     if ([SovereignListen on]) [[SovereignListen shared] stop];
     @synchronized (self) { [_picked removeAllObjects]; [_counted removeAllObjects]; [_weighed removeAllObjects]; _looked = 0; }
     _wanted = MAX(videos, 1);
     _seen = 0; _misses = 0; _item = nil;
     _turn++;
     atomic_store(&sovPicking, true);
-    [self p_note:@"Looking for good ones"];
+    [self p_note:@"Looking for good videos"];
     [[UINotificationFeedbackGenerator new] notificationOccurred:UINotificationFeedbackTypeSuccess];
     NSUInteger turn = _turn;
     void (^go)(void) = ^{

@@ -49,12 +49,12 @@ int main(void) { @autoreleasepool {
     for (int i = 0; i < 40; i++) next(8); check(cards == 1, @"and no more on that day, however long it gets");
 
     __block int on = 0, enough = 0; asked.onOn = ^{ on++; }; asked.onEnough = ^{ enough++; };
-    [asked answer:right]; check([asked.title isEqual:@"That\u2019s the one"] && !asked.blurred && !on, @"right, and it says so");
+    [asked answer:right]; check([asked.title isEqual:@"Yes, that\u2019s the video"] && !asked.blurred && !on, @"right, and it says so");
     [asked answer:(right + 1) % 3]; [asked skip]; spin(1.7); check(on == 1 && !asked.blurred, @"then it goes by itself, once");
 
     fresh(); for (int i = 0; i < 25; i++) next(8); check(cards == 1, @"the next day it may ask again");
     on = 0; asked.onOn = ^{ on++; }; [asked answer:-1];
-    check(asked.blurred && [asked.title isEqual:@"They\u2019re starting to blur together"] && [asked.text hasPrefix:@"It was "], [NSString stringWithFormat:@"not sure: \"%@. %@\"", asked.title, asked.text]);
+    check(asked.blurred && [asked.title isEqual:@"The videos are starting to blur together"] && [asked.text hasPrefix:@"The right answer was "], [NSString stringWithFormat:@"not sure: \"%@. %@\"", asked.title, asked.text]);
     spin(1.7); check(!on, @"and it waits for an answer to that"); [asked skip]; check(on == 1, @"a swipe is one");
     fresh(); for (int i = 0; i < 25; i++) next(8); on = 0; asked.onOn = ^{ on++; }; [asked skip]; [asked skip]; [asked answer:0]; check(on == 1 && !asked.blurred, @"a tap elsewhere skips it");
 

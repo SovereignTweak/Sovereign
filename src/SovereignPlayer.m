@@ -165,19 +165,19 @@ static BOOL sovHeld(id<SovFeedPlayer> p) {
     [SovSheetController install];
     [SovereignRegistry addSection:@"Playback" rows:@[
         @{@"key": @"sov_player", @"title": @"Playback controls",
-          @"detail": @"Scrub, step by frame, loop, speed and sleep timer, from the Sovereign menu"},
+          @"detail": @"In the Sovereign menu. You can jump around in a video, go frame by frame, loop it, change the speed or set a sleep timer."},
         @{@"key": @"sov_player_sheet", @"title": @"Preview pictures for long videos",
-          @"detail": @"In Playback, for videos that have them. Tap one to jump there."},
-        @{@"key": @"sov_player_keep", @"title": @"Remember speed per creator",
-          @"detail": @"Set it in Playback. It overrides Always play at one speed."},
-        @{@"title": @"Saved speeds", @"detail": @"See or delete the speeds you saved",
+          @"detail": @"Shows small pictures of the video in Playback. Tap one to jump to that part."},
+        @{@"key": @"sov_player_keep", @"title": @"Remember my speed for each creator",
+          @"detail": @"If you change the speed in Playback, Sovereign uses it for all of that creator\u2019s videos. This comes before Always play at one speed."},
+        @{@"title": @"Saved speeds", @"detail": @"See or delete the speeds Sovereign remembers for creators.",
           @"action": ^(UIViewController *from) {
             SovCreatorSpeedsController *list = [SovCreatorSpeedsController new];
             if (from.navigationController) [from.navigationController pushViewController:list animated:YES];
             else [from presentViewController:sovNav(list) animated:YES completion:nil];
         }},
         @{@"key": kEven, @"title": @"Turn down loud videos",
-          @"detail": @"When they\u2019re much louder than most"},
+          @"detail": @"Turns the volume down when a video is much louder than most."},
     ]];
 }
 
@@ -754,7 +754,7 @@ static NSHashTable *sovMuted(void) {
         PHAuthorizationStatus s = [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelAddOnly];
         BOOL refused = s == PHAuthorizationStatusDenied || s == PHAuthorizationStatusRestricted;
         dispatch_async(dispatch_get_main_queue(), ^{
-            done(ok, ok ? @"Saved to Photos" : refused ? @"Let TikTok use Photos in Settings" : @"Couldn\u2019t save it to Photos");
+            done(ok, ok ? @"Saved to Photos" : refused ? @"Allow TikTok to use Photos in the Settings app" : @"Couldn\u2019t save it to Photos");
         });
     }];
 }
@@ -941,8 +941,8 @@ static id sovFeedPlayer(UIViewController *vc, int depth) {
         if (found) [player playerDidShow:found];
     }
     if (!player.player) {
-        [self p_alertFrom:from title:@"No video to control"
-                  message:@"Photo posts and LIVE have their own players."];
+        [self p_alertFrom:from title:@"There\u2019s no video to control"
+                  message:@"Playback doesn\u2019t work with photo posts and LIVEs."];
         return;
     }
     [SovereignInspector log:[player report]];
@@ -1083,7 +1083,7 @@ static UIFont *sovDigits(UIFontTextStyle style, UIFontWeight weight) {
     UIButtonConfiguration *small = [UIButtonConfiguration plainButtonConfiguration];
     small.buttonSize = UIButtonConfigurationSizeSmall;
     small.contentInsets = NSDirectionalEdgeInsetsMake(0, 8, 0, 0);
-    _clear = sovButton(nil, @"Clear loop", nil, small);
+    _clear = sovButton(nil, @"Stop looping", nil, small);
     [_clear addTarget:self action:@selector(p_clear) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *line = [[UIStackView alloc] initWithArrangedSubviews:@[_status, _clear]];
     line.alignment = UIStackViewAlignmentCenter;
@@ -1238,9 +1238,9 @@ static void sovSetTitle(UIButton *b, NSString *title) {
     else if (player.steppedFrame >= 0) status = [NSString stringWithFormat:@"Frame %ld of %ld, %g fps", (long)player.steppedFrame + 1,
                                                  lround(d * player.fps), player.fps];
     else if (player.looping) status = [NSString stringWithFormat:@"Looping %.2f seconds", player.loopEnd - player.loopStart];
-    else if (player.loopStart >= 0) status = @"Loop starts here. Set B where it ends.";
-    else if (player.loopEnd >= 0) status = @"Loop ends here. Set A where it starts.";
-    else status = @"Set A and B to loop a section";
+    else if (player.loopStart >= 0) status = @"The loop starts here. Set B where you want it to end.";
+    else if (player.loopEnd >= 0) status = @"The loop ends here. Set A where you want it to start.";
+    else status = @"Set A and B to loop part of the video";
     if (![_status.text isEqual:status]) _status.text = status;
 }
 
@@ -1305,14 +1305,14 @@ static void sovSetTitle(UIButton *b, NSString *title) {
                                           handler:^(UIAction *x) { [player cancelSleep]; }];
         [items addObject:[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[off]]];
     }
-    _sleepButton.menu = [UIMenu menuWithTitle:@"Pause after" children:items];
+    _sleepButton.menu = [UIMenu menuWithTitle:@"Pause the video after" children:items];
 
     BOOL on = player.sleep != SovSleepOff;
     UIButtonConfiguration *c = on ? [UIButtonConfiguration tintedButtonConfiguration] : [UIButtonConfiguration grayButtonConfiguration];
     c.image = [UIImage systemImageNamed:@"moon.zzz"];
     c.imagePadding = 6;
     c.titleLineBreakMode = NSLineBreakByClipping;
-    c.title = player.sleep == SovSleepEndOfVideo ? @"At the end" : @"Sleep";
+    c.title = player.sleep == SovSleepEndOfVideo ? @"At the end of this video" : @"Sleep";
     if (on) c.baseBackgroundColor = c.baseForegroundColor = UIColor.systemIndigoColor;
     c.titleTextAttributesTransformer = ^(NSDictionary *a) {
         NSMutableDictionary *d = [a mutableCopy];
@@ -1412,8 +1412,8 @@ static void sovTap(void) { [[UISelectionFeedbackGenerator new] selectionChanged]
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return _users.count; }
 
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
-    return _users.count ? @"Swipe to delete one. Their videos go back to normal speed."
-                        : @"No saved speeds yet. Open Playback on a video, pick a speed, and turn on \"Always use this speed\".";
+    return _users.count ? @"Swipe to delete a speed. That creator\u2019s videos go back to normal speed."
+                        : @"You haven\u2019t saved any speeds yet. Open Playback on a video, pick a speed and turn on \"Always use this speed\".";
 }
 
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)path {

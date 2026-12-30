@@ -93,7 +93,7 @@ int main(void) { @autoreleasepool {
     row = [SovereignSend rowFor:m];
     check([row[@"title"] isEqual:@"Send to Robin"] && [row[@"detail"] containsString:@"12.3 MB"], row[@"detail"]);
     row = [SovereignSend rowFor:video(300e6, 143e6)];
-    check([row[@"detail"] isEqual:@"143 MB is too big for Messages. The draft has the link instead."], row[@"detail"]);
+    check([row[@"detail"] isEqual:@"This video is 143 MB, which is too big for Messages. Your message has the link instead."], row[@"detail"]);
     check([[[SovereignShare rowsFor:m] firstObject][@"title"] isEqual:@"Send to Robin"], @"first on the sheet");
     NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     NSString *folder = [docs stringByAppendingPathComponent:@"Sovereign/send"];

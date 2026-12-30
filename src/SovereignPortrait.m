@@ -66,10 +66,10 @@ static NSNumber *chanceOf(id model, NSString *name) {
     keep(@"tt_like", @"REAL", ^id(id m) { return chanceOf(m, @"rec_like_model_score"); });
     keep(@"tt_followed", @"INTEGER", ^id(id m) { id who = sovValue(m, @"author"); return who ? @([SovereignRules isFollowed:who]) : nil; });
     [SovereignRegistry addSection:@"TikTok\u2019s view of you" rows:@[
-        @{@"title": @"What TikTok thinks of you", @"detail": @"Topics, its reasons and what it expects from you",
+        @{@"title": @"What TikTok thinks of you", @"detail": @"See which topics TikTok thinks you like, why it shows you things and what it expects you to do.",
           @"action": ^(UIViewController *from) { [SovPortraitScreen presentFrom:from]; }},
         @{@"key": kOn, @"title": @"Remember what TikTok expects", @"keep": @YES,
-          @"detail": @"Saves its reasons and guesses with each video in your history. They never leave your phone."},
+          @"detail": @"Saves TikTok\u2019s guesses about you with each video in your history. They never leave your phone."},
     ]];
 }
 @end
@@ -310,7 +310,7 @@ static NSString *chanceText(double p) {
         }
     }
     p.untagged = p.videos - p.tagged;
-    if (p.tagged < kNeed) wait(@"What it fills your feed with", p.tagged, kNeed);
+    if (p.tagged < kNeed) wait(@"What TikTok fills your feed with", p.tagged, kNeed);
     else {
         BOOL compares = nBefore >= kNeed && nAfter >= kNeed;
         for (SovPortraitTopic *t in topics.allValues) {
@@ -333,8 +333,8 @@ static NSString *chanceText(double p) {
         // "Everything else" that is a single topic is that topic.
         if (p.large == (NSInteger)p.topics.count - 1 && p.large < (NSInteger)kTiles) p.large++;
         if (compares) { p.movedSince = recent; p.before = nBefore; p.after = nAfter; }
-        else if (!nBefore) [waiting addObject:@[@"How it moves", @(plusDays(began, kRecent))]];
-        else wait(@"How it moves", MIN(nBefore, nAfter), kNeed);
+        else if (!nBefore) [waiting addObject:@[@"How your topics change over time", @(plusDays(began, kRecent))]];
+        else wait(@"How your topics change over time", MIN(nBefore, nAfter), kNeed);
         NSMutableArray *days = [NSMutableArray array];
         NSInteger full = 0;
         for (NSInteger d = p.first; d <= today; d = plusDays(d, 1)) {
@@ -378,7 +378,7 @@ static NSString *chanceText(double p) {
     // The four kinds that were read on the phone hold no name but the creator's, which is
     // taken out above. Three creators with the same words confirm it. Others stay private.
     for (NSString *key in reasons) reasons[key].nameless = reasons[key].type >= 3 && reasons[key].type <= 6 && senders[key].count >= 3 && ![reasons[key].text containsString:@"@"];
-    if (p.explained < kNeed) wait(@"Why it says you see them", p.explained, kNeed);
+    if (p.explained < kNeed) wait(@"Why TikTok says it shows you videos", p.explained, kNeed);
     else p.reasons = [reasons.allValues sortedArrayUsingComparator:^NSComparisonResult(SovPortraitReason *a, SovPortraitReason *b) {
         return a.count == b.count ? [a.text compare:b.text] : a.count > b.count ? NSOrderedAscending : NSOrderedDescending;
     }];
@@ -395,7 +395,7 @@ static NSString *chanceText(double p) {
         ends += s->seconds / s->times >= MAX(1, s->length - 1);
     }
     p.guessed = whole->n;
-    if (whole->n < kNeed) wait(@"What it expects from you", whole->n, kNeed);
+    if (whole->n < kNeed) wait(@"What TikTok expects you to do", whole->n, kNeed);
     else { p.expected = whole->expected / whole->n; p.stayed = whole->stayed / whole->n; }
     p.chances = MIN(whole->given[1], whole->given[2]);
     p.timed = whether;
@@ -405,7 +405,7 @@ static NSString *chanceText(double p) {
     if (whole->n >= kNeed && p.chances < kNeed) wait(@"How likely you are to like or comment", p.chances, kNeed);
 
     NSMutableArray *hopes = [NSMutableArray array];
-    NSArray *what = @[@"You watch to the end", @"You open the comments", @"You like it"];
+    NSArray *what = @[@"You\u2019ll watch to the end", @"You\u2019ll open the comments", @"You\u2019ll like it"];
     for (int k = 0; k < 3; k++) {
         NSString *best = nil;
         NSInteger rivals = 0;
@@ -430,7 +430,7 @@ static NSString *chanceText(double p) {
     }
     if (rivals > 1 && whole->n >= kNeed) {
         SovPortraitHope *h = [SovPortraitHope new];
-        h.what = @"You stay longest"; h.topic = longest; h.count = byTopic[longest]->n; h.value = sovDuration(byTopic[longest]->expected / byTopic[longest]->n);
+        h.what = @"What you watch the longest"; h.topic = longest; h.count = byTopic[longest]->n; h.value = sovDuration(byTopic[longest]->expected / byTopic[longest]->n);
         [hopes insertObject:h atIndex:0];
     }
     p.hopes = hopes;
@@ -455,7 +455,7 @@ static NSString *chanceText(double p) {
     if (whole->n >= kNeed) {
         for (NSString *t in [byTopic.allKeys sortedArrayUsingSelector:@selector(compare:)]) judge(byTopic[t], t, nil);
         for (NSString *key in [byReason.allKeys sortedArrayUsingSelector:@selector(compare:)]) judge(byReason[key], reasons[key].text, reasons[key]);
-        if (!p.comparable) wait(@"What it gets most wrong", most, kNeedOne);
+        if (!p.comparable) wait(@"What TikTok gets the most wrong about you", most, kNeedOne);
     }
 
     NSMutableDictionary<NSString *, NSMutableDictionary<NSNumber *, NSNumber *> *> *times = [NSMutableDictionary dictionary];
@@ -491,7 +491,7 @@ static NSString *chanceText(double p) {
     }];
     p.pushed = pushed;
     p.nobody = !pushed.count && known >= kNeedNobody && !unsure;
-    if (!pushed.count && known < kNeedNobody) wait(@"Who it keeps sending you", known, kNeedNobody);
+    if (!pushed.count && known < kNeedNobody) wait(@"Creators TikTok keeps sending you", known, kNeedNobody);
     p.waiting = waiting;
     return p;
 }
@@ -955,7 +955,7 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
     if (p.miss || p.comparable) add([self miss:p]);
     if (p.pushed.count || p.nobody) add([self pushed:p]);
     if (p.waiting.count) add([self waiting:p]);
-    UILabel *foot = small(@"TikTok sends its topics, reasons and guesses with every video. How it comes up with them isn\u2019t public. All of this stays on your phone.");
+    UILabel *foot = small(@"TikTok sends topics, reasons and guesses with every video. It doesn\u2019t say how it comes up with them. Everything on this screen stays on your phone.");
     foot.textAlignment = NSTextAlignmentCenter;
     add(foot);
 }
@@ -1022,7 +1022,7 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
     NSArray<NSNumber *> *whole = pieces([p.topics valueForKey:@"share"]);
     NSString *note = [NSString stringWithFormat:@"TikTok\u2019s topics on %@, counted here.", videosText(p.tagged)];
     UILabel *said = say(note, UIFontTextStyleSubheadline, UIColor.secondaryLabelColor, UIFontWeightRegular);
-    UILabel *head = say(@"What it fills your feed with", UIFontTextStyleHeadline, UIColor.labelColor, UIFontWeightRegular);
+    UILabel *head = say(@"What TikTok fills your feed with", UIFontTextStyleHeadline, UIColor.labelColor, UIFontWeightRegular);
     head.accessibilityTraits |= UIAccessibilityTraitHeader;
     UIStackView *s = stack(UILayoutConstraintAxisVertical, 14, @[head, said]);
     [s setCustomSpacing:2 afterView:head];
@@ -1071,7 +1071,7 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
             line.alignment = UIStackViewAlignmentFirstBaseline;
             [lines addArrangedSubview:line];
         }
-        if (!moved.count) [lines addArrangedSubview:say([NSString stringWithFormat:@"The mix hasn\u2019t really changed since %@.", spell(p.movedSince, @"EEEE")], UIFontTextStyleSubheadline, UIColor.labelColor, UIFontWeightRegular)];
+        if (!moved.count) [lines addArrangedSubview:say([NSString stringWithFormat:@"Your mix of topics hasn\u2019t really changed since %@.", spell(p.movedSince, @"EEEE")], UIFontTextStyleSubheadline, UIColor.labelColor, UIFontWeightRegular)];
         [lines addArrangedSubview:small([NSString stringWithFormat:@"%@ since then, compared to %@ before.", videosText(p.after), videosText(p.before)])];
         [s addArrangedSubview:lines];
     }
@@ -1081,8 +1081,8 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
     for (SovPortraitTopic *t in [p.topics subarrayWithRange:NSMakeRange(0, p.large)]) if (t.with.count)
         [folded addObject:[NSString stringWithFormat:@"%@ with %@", listed([t.with subarrayWithRange:NSMakeRange(0, MIN(3, t.with.count))]), t.name]];
     if (folded.count) [fine addObject:[NSString stringWithFormat:@"TikTok mostly sends %@, so they count as one.", [folded componentsJoinedByString:@", and "]]];
-    [fine addObject:@"A video with two topics counts half for each."];
-    if (p.untagged) [fine addObject:[NSString stringWithFormat:@"%@ came without one.", videosText(p.untagged)]];
+    [fine addObject:@"If a video has two topics, it counts half for each."];
+    if (p.untagged) [fine addObject:[NSString stringWithFormat:@"%@ came without a topic.", videosText(p.untagged)]];
 
     UIStackView *list = stack(UILayoutConstraintAxisVertical, 0, @[]);
     for (SovPortraitTopic *t in p.topics) [list addArrangedSubview:[kit() p_row:t.name value:percent(t.share) symbol:nil color:nil share:t.share / p.topics[0].share tap:nil]];
@@ -1114,17 +1114,17 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
     NSMutableArray *rows = [NSMutableArray array];
     for (SovPortraitReason *r in [p.reasons subarrayWithRange:NSMakeRange(0, MIN(5, p.reasons.count))])
         [rows addObject:[kit() p_row:quoted(r.text) value:percent((double)r.count / p.explained) symbol:nil color:nil share:(double)r.count / p.explained tap:nil]];
-    return [kit() p_card:@"Why it says you see them" note:[NSString stringWithFormat:@"TikTok\u2019s own words. Counted on %@, one or two reasons each.", videosText(p.explained)] rows:rows];
+    return [kit() p_card:@"Why TikTok says it shows you videos" note:[NSString stringWithFormat:@"TikTok\u2019s own words. Counted on %@, one or two reasons each.", videosText(p.explained)] rows:rows];
 }
 
 - (UIView *)expects:(SovPortrait *)p {
-    NSMutableArray *rows = [NSMutableArray arrayWithObject:[SovPortraitBars title:@"How long you stay on a video" bars:stayBars(p.expected, p.stayed)]];
+    NSMutableArray *rows = [NSMutableArray arrayWithObject:[SovPortraitBars title:@"How long you watch a video" bars:stayBars(p.expected, p.stayed)]];
     double most = MAX(0.01, MAX(p.finish, MAX(p.finished, MAX(p.comments, p.like))));   // one scale for all the chances
-    if (p.finish >= 0) [rows addObject:[SovPortraitBars title:@"You watch to the end" bars:@[@[theirs(), @(p.finish / most), chanceText(p.finish), @"expected"], @[counted(), @(p.finished / most), percent(p.finished), @"counted"]]]];
-    if (p.comments >= 0) [rows addObject:[SovPortraitBars title:@"You open the comments" bars:@[@[theirs(), @(p.comments / most), chanceText(p.comments), @"expected"]]]];
-    if (p.like >= 0) [rows addObject:[SovPortraitBars title:@"You like it" bars:@[@[theirs(), @(p.like / most), chanceText(p.like), @"expected"]]]];
+    if (p.finish >= 0) [rows addObject:[SovPortraitBars title:@"You\u2019ll watch to the end" bars:@[@[theirs(), @(p.finish / most), chanceText(p.finish), @"expected"], @[counted(), @(p.finished / most), percent(p.finished), @"counted"]]]];
+    if (p.comments >= 0) [rows addObject:[SovPortraitBars title:@"You\u2019ll open the comments" bars:@[@[theirs(), @(p.comments / most), chanceText(p.comments), @"expected"]]]];
+    if (p.like >= 0) [rows addObject:[SovPortraitBars title:@"You\u2019ll like it" bars:@[@[theirs(), @(p.like / most), chanceText(p.like), @"expected"]]]];
     if (p.hopes.count) {
-        UILabel *head = say(@"Where it expects the most", UIFontTextStyleSubheadline, UIColor.labelColor, UIFontWeightSemibold);
+        UILabel *head = say(@"What TikTok expects you to watch the longest", UIFontTextStyleSubheadline, UIColor.labelColor, UIFontWeightSemibold);
         head.accessibilityTraits |= UIAccessibilityTraitHeader;
         UIStackView *list = stack(UILayoutConstraintAxisVertical, 7, @[head]);
         for (SovPortraitHope *h in p.hopes) {
@@ -1149,23 +1149,23 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
     if (p.chances >= kNeed && p.chances != p.guessed) [fine addObject:[NSString stringWithFormat:@"Comments and likes are from %@.", videosText(p.chances)]];
     if (fine.count) [rows addObject:small([fine componentsJoinedByString:@" "])];
     UIStackView *s = stack(UILayoutConstraintAxisVertical, 16, rows);
-    return [kit() p_card:@"What it expects from you" note:[NSString stringWithFormat:@"TikTok\u2019s guess for each of %@, on average, and what you did.", videosText(p.guessed)] rows:@[s]];
+    return [kit() p_card:@"What TikTok expects you to do" note:[NSString stringWithFormat:@"TikTok\u2019s guess for each of %@, on average, and what you did.", videosText(p.guessed)] rows:@[s]];
 }
 
 - (UIView *)miss:(SovPortrait *)p {
     SovPortraitMiss *m = p.miss;
-    if (!m) return [kit() p_card:@"What it gets most wrong" note:@"Nothing stands out. For every topic and reason with ten or more videos, its guess is pretty close, or the videos vary too much to tell." rows:@[]];
+    if (!m) return [kit() p_card:@"What TikTok gets the most wrong about you" note:@"Nothing stands out. For every topic and reason with at least ten videos, TikTok\u2019s guess was pretty close, or it\u2019s too hard to tell." rows:@[]];
     UILabel *what = say(m.reason ? quoted(m.text) : m.text, m.reason ? UIFontTextStyleTitle3 : UIFontTextStyleTitle1, UIColor.labelColor, UIFontWeightBold);
     double times = m.stayed / m.expected;
     NSString *much = times > 1 ? [NSString stringWithFormat:times < 9.95 ? @"%.1f times as long as" : @"%.0f times as long as", times] : [NSString stringWithFormat:@"%@ of the time", percent(times)];
-    NSString *words = m.reason ? [NSString stringWithFormat:@"When it gives this reason, you stay %@ TikTok expects. From %@.", much, videosText(m.count)]
-                               : [NSString stringWithFormat:@"You stay %@ TikTok expects. From %@.", much, videosText(m.count)];
+    NSString *words = m.reason ? [NSString stringWithFormat:@"When TikTok gives this reason, you watch %@ TikTok expects. Counted from %@.", much, videosText(m.count)]
+                               : [NSString stringWithFormat:@"You watch %@ TikTok expects. Counted from %@.", much, videosText(m.count)];
     UIStackView *s = stack(UILayoutConstraintAxisVertical, 12, @[what, [SovPortraitBars title:nil bars:stayBars(m.expected, m.stayed)], say(words, UIFontTextStyleSubheadline, UIColor.secondaryLabelColor, UIFontWeightRegular)]);
-    return [kit() p_card:@"What it gets most wrong" note:nil rows:@[s]];
+    return [kit() p_card:@"What TikTok gets the most wrong about you" note:nil rows:@[s]];
 }
 
 - (UIView *)pushed:(SovPortrait *)p {
-    if (!p.pushed.count) return [kit() p_card:@"Who it keeps sending you" note:[NSString stringWithFormat:@"Nobody you always skip. Every creator you don\u2019t follow who came up %ld times or more got you to stay at least once.", (long)kAgain] rows:@[]];
+    if (!p.pushed.count) return [kit() p_card:@"Creators TikTok keeps sending you" note:[NSString stringWithFormat:@"There\u2019s nobody you always skip. You watched at least one video from every creator TikTok showed you %ld times or more.", (long)kAgain] rows:@[]];
     NSMutableArray *rows = [NSMutableArray array];
     __weak SovPortraitScreen *weak = self;
     for (SovPortraitCreator *c in [p.pushed subarrayWithRange:NSMakeRange(0, MIN(5, p.pushed.count))]) {
@@ -1173,7 +1173,7 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
         [rows addObject:[kit() p_row:[@"@" stringByAppendingString:c.handle] value:muted ? @"Muted" : [NSString stringWithFormat:@"%@, %@ each", videosText(c.count), sovDuration(c.seconds)]
                               symbol:nil color:nil share:-1 tap:^{ [weak choose:c muted:muted]; }]];
     }
-    return [kit() p_card:@"Who it keeps sending you" note:[NSString stringWithFormat:@"At least %ld videos each. You left every one within %ld seconds, and you don\u2019t follow them.", (long)kAgain, (long)kStay] rows:rows];
+    return [kit() p_card:@"Creators TikTok keeps sending you" note:[NSString stringWithFormat:@"TikTok showed you at least %ld videos from each of these creators. You left every video within %ld seconds, and you don\u2019t follow them.", (long)kAgain, (long)kStay] rows:rows];
 }
 
 - (void)choose:(SovPortraitCreator *)c muted:(BOOL)muted {
@@ -1204,7 +1204,7 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
         NSString *value = w.count > 2 ? [NSString stringWithFormat:@"%@ of %@", w[1], videosText([w[2] integerValue])] : [@"from " stringByAppendingString:spell([w[1] integerValue], @"EEEE")];
         [rows addObject:[kit() p_row:w[0] value:value symbol:nil color:nil share:-1 tap:nil]];
     }
-    return [kit() p_card:@"Still counting" note:@"Shows up once there\u2019s enough to go on." rows:rows];
+    return [kit() p_card:@"Sovereign is still counting" note:@"You\u2019ll see this once you\u2019ve watched enough videos." rows:rows];
 }
 @end
 
@@ -1270,20 +1270,20 @@ static NSArray<NSValue *> *cut(NSArray<NSNumber *> *shares, CGRect r) {
     };
     NSArray *(^mine)(double, double) = ^(double expected, double stayed) {
         double longest = MAX(1, MAX(expected, stayed));
-        return @[@[pink, @(expected / longest), sovDuration(expected), @"it expects"], @[blue, @(stayed / longest), sovDuration(stayed), @"I stay"]];
+        return @[@[pink, @(expected / longest), sovDuration(expected), @"it expects"], @[blue, @(stayed / longest), sovDuration(stayed), @"I watch for"]];
     };
     SovPortraitReason *reason = nil;
     for (SovPortraitReason *r in p.reasons) if (r.nameless) { reason = r; break; }
-    if (reason) block([NSString stringWithFormat:@"Its reason for %@ of them", percent((double)reason.count / p.explained)], quoted(reason.text), 15, nil);
-    if (p.expected >= 0) block(@"How long I stay on a video", nil, 0, mine(p.expected, p.stayed));
-    if (p.miss.nameless) block(@"What it gets most wrong", p.miss.reason ? quoted(p.miss.text) : p.miss.text, p.miss.reason ? 15 : 22, mine(p.miss.expected, p.miss.stayed));
+    if (reason) block([NSString stringWithFormat:@"TikTok\u2019s reason for %@ of them", percent((double)reason.count / p.explained)], quoted(reason.text), 15, nil);
+    if (p.expected >= 0) block(@"How long I watch a video", nil, 0, mine(p.expected, p.stayed));
+    if (p.miss.nameless) block(@"What TikTok gets the most wrong about you", p.miss.reason ? quoted(p.miss.text) : p.miss.text, p.miss.reason ? 15 : 22, mine(p.miss.expected, p.miss.stayed));
     for (UIView *b in blocks.reverseObjectEnumerator) {
         b.frame = CGRectOffset(b.frame, 0, floor - b.frame.size.height);
         [v addSubview:b];
         floor = CGRectGetMinY(b.frame) - 16;
     }
     if (p.topics.count) {
-        top = CGRectGetMaxY(put(ink(@"What it fills my feed with", 12, UIFontWeightSemibold, pale), top - 4).frame) + 5;
+        top = CGRectGetMaxY(put(ink(@"What TikTok fills my feed with", 12, UIFontWeightSemibold, pale), top - 4).frame) + 5;
         SovPortraitMap *map = [[SovPortraitMap alloc] initWithFrame:CGRectMake(side, top, wide, MAX(80, floor - top))];
         map.plain = YES;
         // There is no list to look a topic up in, so each piece has to carry its name.

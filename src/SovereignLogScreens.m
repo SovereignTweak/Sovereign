@@ -159,13 +159,13 @@ static NSAttributedString *sovMarked(NSString *symbol, UIColor *color, NSString 
     return s;
 }
 // What became of it, said once in the list and once in full.
-static NSString *sovFate(SovLogFate f) { return f == SovLogHeld || f == SovLogOurs ? @"Held back" : f == SovLogDropped ? @"Not passed on" : nil; }
+static NSString *sovFate(SovLogFate f) { return f == SovLogHeld || f == SovLogOurs ? @"Blocked by Sovereign" : f == SovLogDropped ? @"Dropped by TikTok" : nil; }
 static NSString *sovFateInFull(SovLogFate f) {
-    if (f == SovLogHeld) return @"Held back. TikTok wrote it, and Sovereign stopped it before it could be stored or sent. Other parts of TikTok on this phone could still read it.";
-    if (f == SovLogOurs) return @"Held back. It named one of Sovereign\u2019s own screens, and those never get sent.";
-    if (f == SovLogDropped) return @"Not passed on. TikTok wrote it, then dropped it on its own. Sovereign didn\u2019t do anything.";
-    if (f == SovLogUnknown) return @"Sovereign couldn\u2019t see what happened to it.";
-    return @"Passed on to the part of TikTok that stores and sends it. TikTok may still drop some there.";
+    if (f == SovLogHeld) return @"Sovereign blocked this entry before TikTok could save or send it. Other parts of TikTok on this phone could still read it.";
+    if (f == SovLogOurs) return @"Sovereign blocked this entry because it named one of Sovereign\u2019s own screens. Those never get sent.";
+    if (f == SovLogDropped) return @"TikTok wrote this entry, then dropped it by itself. Sovereign didn\u2019t do anything.";
+    if (f == SovLogUnknown) return @"Sovereign couldn\u2019t see what happened to this entry.";
+    return @"TikTok passed this entry to the part that saves and sends its log. TikTok may still drop some entries there.";
 }
 
 #pragma mark - The live list
@@ -327,7 +327,7 @@ static NSString *sovFateInFull(SovLogFate f) {
 - (void)scrollViewDidEndDecelerating:(UIScrollView *)scroll { [self scrollViewDidScroll:scroll]; }
 
 - (void)forget {
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Forget everything?" message:@"This clears the entries and every day\u2019s counts. TikTok keeps whatever it was sent." preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Forget everything?" message:@"This deletes the entries and the counts for every day from your phone. TikTok keeps everything it already received." preferredStyle:UIAlertControllerStyleAlert];
     __weak SovLogScreen *weak = self;
     [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [a addAction:[UIAlertAction actionWithTitle:@"Forget" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) { [weak.log forgetEverything]; [weak look]; }]];
@@ -362,19 +362,19 @@ static NSString *sovFateInFull(SovLogFate f) {
     } else if ([item isEqual:@"held"]) {
         [c symbol:@"hand.raised.fill"];
         c.icon.tintColor = UIColor.systemGreenColor;
-        c.title.text = @"Held back";
+        c.title.text = @"Blocked by Sovereign";
         c.value.text = SovLogCount(t.held);
         c.detail.text = [SovereignManager on:@"sov_eventPipeDrop"]
-            ? @"\"Send only opening and closing\" is on. Entries it stops never reach the part that sends. Requests for videos, comments and searches still tell TikTok what you open."
-            : @"By \"Send only opening and closing\", while it was on.";
+            ? @"\"Only tell TikTok when I open and close the app\" is on. Entries it stops never reach the part that sends. Requests for videos, comments and searches still tell TikTok what you open."
+            : @"Blocked by \"Only tell TikTok when I open and close the app\" while it was on.";
     } else if ([item isEqual:@"gate"]) {
         [c symbol:@"exclamationmark.triangle"];
         c.icon.tintColor = UIColor.systemOrangeColor;
         c.title.text = @"The log is still on";
         c.detail.text = @"\"Turn off TikTok\u2019s event log\" is on, but this version of TikTok ignores it.";
     } else if ([item isEqual:@"off"]) {
-        c.title.text = @"Watch TikTok's log";
-        c.detail.text = @"It\u2019s off, so nothing new gets counted.";
+        c.title.text = @"Keep an eye on TikTok's log";
+        c.detail.text = @"This is off, so Sovereign isn\u2019t counting new entries.";
         UISwitch *s = [UISwitch new];
         s.on = NO;
         __weak SovLogScreen *weak = self;
@@ -385,8 +385,8 @@ static NSString *sovFateInFull(SovLogFate f) {
         c.accessoryView = s;
         c.isAccessibilityElement = NO;
     } else if ([item isEqual:@"none"]) {
-        c.title.text = self.now.entries.count ? @"Nothing about you yet" : @"Nothing yet";
-        c.detail.text = @"Swipe through a few videos and come back.";
+        c.title.text = self.now.entries.count ? @"Nothing about you yet" : @"Nothing here yet";
+        c.detail.text = @"Swipe through a few videos, then come back here.";
     } else {
         BOOL kinds = [item isEqual:@"kinds"], servers = [item isEqual:@"servers"];
         c.title.text = kinds ? @"Kinds of entries" : servers ? @"TikTok's servers" : @"Day by day";
@@ -503,12 +503,12 @@ static NSString *sovFateInFull(SovLogFate f) {
     return !_empty.count ? 0 : _open ? _empty.count : 1;
 }
 - (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s {
-    return s == 1 && _guesses.count ? @"What TikTok expected from you" : s == 2 ? @"Everything it said" : nil;
+    return s == 1 && _guesses.count ? @"What TikTok expected from you" : s == 2 ? @"Everything in this entry" : nil;
 }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
     BOOL hidden = NO;
     for (SovLogFact *f in _facts) hidden |= f.hidden;
-    if (s == 1 && _guesses.count) return @"TikTok\u2019s own guesses. They came with the video, and TikTok logs them next to what you actually did.";
+    if (s == 1 && _guesses.count) return @"These are TikTok\u2019s own guesses. They came with the video, and TikTok logs them next to what you actually did.";
     if (s == 2 && hidden) return @"Anything that looks like an account, contact, place or key is hidden here. TikTok still has it.";
     return nil;
 }
@@ -542,7 +542,7 @@ static NSString *sovFateInFull(SovLogFate f) {
         c.title.text = _guesses[p.row][0];
         c.value.text = _guesses[p.row][1];
     } else if (p.section == 2 && !_facts.count) {
-        c.title.text = @"Just its name.";
+        c.title.text = @"TikTok only wrote down the name.";
         c.title.textColor = UIColor.secondaryLabelColor;
     } else if (p.section == 3 && !_open) {
         c.title.text = _empty.count == 1 ? @"1 more is empty, zero or no" : [NSString stringWithFormat:@"%@ more are empty, zero or no", SovLogCount(_empty.count)];
@@ -595,8 +595,8 @@ static NSString *sovFateInFull(SovLogFate f) {
         }
         NSMutableArray *parts = [NSMutableArray array];
         if (you.count) [parts addObject:@[@"About you", @"", you]];
-        if (app.count) [parts addObject:@[@"How TikTok runs", @"", app]];
-        if (raw.count) [parts addObject:@[@"By TikTok's own names", @"Mostly how fast something loaded. Tap one in the list to see what it said.", raw]];
+        if (app.count) [parts addObject:@[@"How TikTok is running", @"", app]];
+        if (raw.count) [parts addObject:@[@"By TikTok's own names", @"These entries are mostly about how fast things loaded. Tap one to see everything in it.", raw]];
         _parts = parts;
     }
     return self;
@@ -648,7 +648,7 @@ static NSString *sovFateInFull(SovLogFate f) {
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 1 + _parts.count; }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return s ? 1 + [_parts[s - 1][3] count] : 1; }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
-    return s ? nil : @"Requests TikTok\u2019s main network code sent today. The videos themselves load separately and aren\u2019t counted.";
+    return s ? nil : @"These are the requests TikTok sent today. Loading the videos themselves isn\u2019t counted.";
 }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     SovLogCell *c = sovCell(t, p);
@@ -705,7 +705,7 @@ static NSString *sovDayWords(NSString *day) {
     return [NSCalendar.currentCalendar isDateInToday:d] ? @"Today" : [NSCalendar.currentCalendar isDateInYesterday:d] ? @"Yesterday" : [write stringFromDate:d];
 }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return _days.count; }
-- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { return @"Entries in TikTok\u2019s log. Only these counts are saved, for 90 days, on your phone."; }
+- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { return @"These are the entries in TikTok\u2019s log. Sovereign only saves the counts, on your phone, for 90 days."; }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     SovLogCell *c = sovCell(t, p);
     SovLogDay *d = _days[p.row];

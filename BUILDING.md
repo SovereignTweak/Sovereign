@@ -4,7 +4,7 @@ You need a Mac with Xcode, and [Theos](https://theos.dev) with the iOS 16.5 SDK.
 
 ```sh
 export THEOS=$HOME/theos
-make package FINALPACKAGE=1               # packages/tweak.sovereign_1.0.1_iphoneos-arm.deb
+make package FINALPACKAGE=1               # packages/tweak.sovereign_1.1_iphoneos-arm.deb
 mind/build.sh "$PWD/packages/SovereignMind.dylib"   # needs Xcode 26 or later
 make clean && make package DIAG=1         # the same tweak with the feed recorder on
 ```
@@ -84,6 +84,7 @@ Everything here is in `src/`, except `mind/`.
 | `SovereignPlayer.*` | Playback controls and speed per creator |
 | `SovereignAdvance.*` | Moving on after repeats, or a minute on a photo post or LIVE |
 | `SovereignSave.*` | The save button and its menu |
+| `SovereignPictures.*` | Photos and stickers from comments and messages: TikTok's own Save where it has one, and GIFs |
 | `SovereignGuard.*` | Off after two failed starts, or when you say so |
 | `SovereignManager.*` | Every setting and what it starts as |
 | `SovereignMove.m` | The names settings had in BHTikTok++, so whoever comes from there keeps theirs |
@@ -112,6 +113,7 @@ Everything here is in `src/`, except `mind/`.
 | `SovereignPortrait.*`, `SovereignLog*`, `SovereignExperiments*` | What TikTok thinks, logs and tries on you |
 | `SovereignTraces.*` | Keeps the names of Sovereign's screens out of TikTok's records |
 | `SovereignSwitches.x` | Features TikTok finished and left off: screen-off play, picking up where you left off, the Not interested button, no AI button, fewer prompts. Read once, when TikTok opens |
+| `SovereignGlass.*` | The glass look TikTok built for iOS 26: which of its flags decide what, and what to answer |
 | `SovereignScreen.*` | What happens when a video comes on screen, and the way into these settings |
 | `SovereignRegion.*` | Another region for the feed |
 | `SovereignProfiles.*` | Profiles: pictures, bios, dates and counts on the thumbnails |

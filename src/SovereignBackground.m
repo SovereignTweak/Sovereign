@@ -1,12 +1,15 @@
 #import "SovereignBackground.h"
 #import "SovereignAdvance.h"
 #import "SovereignInspector.h"
+#import "SovereignListen.h"
 #import "SovereignManager.h"
+#import "SovereignMeet.h"
 #import "SovereignPlayer.h"
+#import <AVFAudio/AVFAudio.h>
 #import <UIKit/UIKit.h>
 #import <notify.h>
 
-static NSString *const kLocked = @"sov_bg_audio", *const kAway = @"sov_bg_away";
+static NSString *const kLocked = @"sov_bg_audio", *const kAway = @"sov_bg_away", *const kSpeaker = @"sov_bg_speaker";
 static const char *const kLockState = "com.apple.springboard.lockstate";     // 1 while the phone is locked
 static const char *const kDark = "com.apple.springboard.hasBlankedScreen";   // 1 while the screen is off
 
@@ -43,6 +46,11 @@ static BOOL sovSays(const char *name, int *token) {
     _pause = 0.15;
     _sinceTouch = ^{ return NSProcessInfo.processInfo.systemUptime - [SovereignAdvance shared].touchedAt; };
     _away = ^{ return (BOOL)(UIApplication.sharedApplication.applicationState != UIApplicationStateActive); };
+    _outLoud = ^BOOL {
+        for (AVAudioSessionPortDescription *port in AVAudioSession.sharedInstance.currentRoute.outputs)
+            if (![@[AVAudioSessionPortBuiltInSpeaker, AVAudioSessionPortBuiltInReceiver] containsObject:port.portType]) return NO;
+        return YES;
+    };
     _locked = ^BOOL {
         static int lock = NOTIFY_TOKEN_INVALID, dark = NOTIFY_TOKEN_INVALID;
         return sovSays(kLockState, &lock) || sovSays(kDark, &dark) || !UIApplication.sharedApplication.protectedDataAvailable;   // the last one some seconds later
@@ -51,7 +59,7 @@ static BOOL sovSays(const char *name, int *token) {
 }
 
 + (void)install {
-    [NSUserDefaults.standardUserDefaults registerDefaults:@{kAway: @NO}];
+    [NSUserDefaults.standardUserDefaults registerDefaults:@{kAway: @NO, kSpeaker: @NO}];
     SovereignBackground *me = [self shared];
     NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
     // TikTok pauses at the first of these when it is not allowed to play in the background.
@@ -86,6 +94,15 @@ static BOOL sovSays(const char *name, int *token) {
     if (self.away()) [SovereignInspector log:[NSString stringWithFormat:@"background: %@, %.2f s after leaving", what, CFAbsoluteTimeGetCurrent() - _leftAt]];
 }
 
+- (BOOL)p_playsLocked {
+    return [SovereignManager on:kSpeaker] || [SovereignListen on] || [SovereignPlayer shared].sleep != SovSleepOff || !self.outLoud();
+}
+- (void)p_stop:(id<SovFeedPlayer>)player {
+    [player pause];
+    _ours = YES;
+    _stoppedAt = CFAbsoluteTimeGetCurrent();
+}
+
 // Leaving and locking look the same to TikTok here, and iOS says which it was more than a
 // second later. The finger tells them apart at once.
 - (void)left {
@@ -108,15 +125,20 @@ static BOOL sovSays(const char *name, int *token) {
         id<SovFeedPlayer> player = [SovereignPlayer shared].player;
         BOOL locked = self.locked(), picture = [self p_inPicture];
         [self p_say:[NSString stringWithFormat:@"locked %d, picture in picture %d, playing %d", locked, picture, [player isPlaying]]];
-        if (locked || picture || ![player isPlaying]) return;
-        [player pause];
-        self->_ours = YES;
-        self->_stoppedAt = CFAbsoluteTimeGetCurrent();
+        if (picture || ![player isPlaying] || (locked && [self p_playsLocked])) return;
+        [self p_stop:player];
+        if (locked) [[SovereignMeet shared] stoppedByLock];
     });
 }
 
 - (void)lockChanged:(BOOL)locked {
     if (!self.away()) return;
+    if (locked && ![self p_playsLocked]) {
+        // At once: the two seconds above are long when it is loud. Play on the lock screen still starts it again.
+        id<SovFeedPlayer> player = [SovereignPlayer shared].player;
+        if (!_ours && ![self p_inPicture] && [player isPlaying] && [SovereignManager on:kLocked] && ![SovereignManager on:kAway]) { [self p_stop:player]; [[SovereignMeet shared] stoppedByLock]; }
+        return;
+    }
     // Locked, and iOS was slow to say so: it was wrong to stop.
     if (locked && _ours && CFAbsoluteTimeGetCurrent() - _stoppedAt < 2) {
         _ours = NO;

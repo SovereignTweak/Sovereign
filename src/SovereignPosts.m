@@ -97,7 +97,7 @@ static void sovSend(NSString *path, NSString *uid, NSDictionary *params, void (^
 }
 
 - (void)p_ask:(NSString *)path of:(NSString *)uid params:(NSDictionary *)params then:(SovPostsDone)done {
-    if (!uid.length && path != kNumbers) { done(@[], nil, @"TikTok didn\u2019t say whose video this is."); return; }
+    if (!uid.length && path != kNumbers) { done(@[], nil, @"TikTok didn\u2019t say who made this video."); return; }
     NSMutableArray *parts = [NSMutableArray arrayWithObjects:path, uid, nil];
     for (NSString *k in [params.allKeys sortedArrayUsingSelector:@selector(compare:)]) [parts addObject:[NSString stringWithFormat:@"%@=%@", k, params[k]]];
     [_waiting addObject:@{@"key": [parts componentsJoinedByString:@"&"], @"path": path, @"uid": uid ?: @"", @"params": params, @"done": [done copy]}];
@@ -210,7 +210,7 @@ static NSString *sovProblem(NSError *error) {
 //   +[AWEAwemeManager requestAwemeItemsWithIDs:completion:]  v32@0:8@16@?24   the numbers as one string, with commas;
 //                                                              block: (AWEAwemeMultiResponseModel *, NSError *)
 static void sovSend(NSString *path, NSString *uid, NSDictionary *params, void (^answer)(NSArray *, id, NSString *)) {
-    NSString *const changed = @"This version of TikTok does it differently.";
+    NSString *const changed = @"This doesn\u2019t work in this version of TikTok.";
     if (path == kNumbers) {
         Class manager = NSClassFromString(@"AWEAwemeManager");
         SEL sel = NSSelectorFromString(@"requestAwemeItemsWithIDs:completion:");

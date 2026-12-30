@@ -2,6 +2,8 @@
 #import "../SovereignRegion.h"
 #import "SovHomeHealth.h"
 #import "../SovereignCore.h"
+#import "../SovereignGlass.h"
+#import "../SovereignMeet.h"
 #import "../SovereignManager.h"
 #import "../SovereignRules.h"
 #import "../SovereignWellbeing.h"
@@ -56,12 +58,12 @@ static NSArray *seconds(NSString *none) {
              @[@"1 minute", @60], @[@"3 minutes", @180], @[@"5 minutes", @300], @[@"10 minutes", @600]];
 }
 
-static NSString *const kNoticed = @"TikTok can notice this. It could log you out or limit your account.";
-static NSString *const kTaste = @"A matter of taste";
+static NSString *const kNoticed = @"TikTok could notice this. It could log you out or limit your account.";
+static NSString *const kTaste = @"This depends on what you like";
 static NSString *const kYours = @"Up to you";
 static NSString *const kUnsure = @"Not confirmed in this version";
 static NSString *const kNextStart = @"Changes the next time you open TikTok.";
-static NSString *const kButtons = @"Would take away buttons you use";
+static NSString *const kButtons = @"This would remove buttons you use";
 
 #pragma mark - The rows
 
@@ -83,233 +85,244 @@ static NSArray<SovHomeGroup *> *builtIn(void) {
     return @[
     group(@"Ads and shopping", @"nosign", UIColor.systemRedColor, @"Ads, Shop videos and product cards", @[
         part(@"Disguised ads", @[
-            row(@"sov_dropDisguised", @"Block disguised ads", @"Paid videos that TikTok doesn't call ads.", nil),
-            row(@"sov_dropLiveShop", @"Block LIVE shopping", @"LIVEs in For You with something for sale. Other LIVEs stay.", @{@"was": @"qvc live shop"}),
-            row(@"sov_dropPromoText", @"Block sales pitches", @"No label, but the caption is selling something.", nil),
+            row(@"sov_dropDisguised", @"Block disguised ads", @"Hides paid videos that TikTok doesn\u2019t label as ads.", nil),
+            row(@"sov_dropLiveShop", @"Block LIVE shopping", @"Hides LIVEs that are selling something from For You. Other LIVEs aren\u2019t affected.", @{@"was": @"qvc live shop"}),
+            row(@"sov_dropPromoText", @"Block sales pitches", @"Hides videos with no ad label when the caption is clearly selling something.", nil),
         ], nil),
         part(@"Ads", @[
-            row(@"sov_ads", @"Block ads", @"In the feed, when TikTok opens, and in comments.", @{@"was": @"hide ads"}),
-            row(@"sov_killSearchAds", @"Block ads in search", @"The sponsored summary and the promoted trending search.", nil),
-            row(@"sov_commentAdExcision", @"Hide leftover comment ads", @"Catches the ones that get past Block ads.", @{@"was": @"comment-ad excision"}),
-            row(@"sov_skipTopViewAds", @"Scroll past ad games", @"TikTok can lock scrolling while one is running.", @{@"was": @"auto-skip launch ads playable"}),
-            row(@"sov_noPersonalizedAds", @"Refuse personalized ads", @"Tells TikTok you said no.", nil),
+            row(@"sov_ads", @"Block ads", @"Blocks ads in your feed, in comments and when TikTok opens.", @{@"was": @"hide ads"}),
+            row(@"sov_killSearchAds", @"Block ads in search", @"Hides the sponsored summary and the paid suggestion when you search.", nil),
+            row(@"sov_commentAdExcision", @"Hide leftover comment ads", @"Catches the comment ads that get past Block ads.", @{@"was": @"comment-ad excision"}),
+            row(@"sov_skipTopViewAds", @"Scroll past ad games", @"Lets you scroll past ads you can play. TikTok sometimes locks scrolling while one is running.", @{@"was": @"auto-skip launch ads playable"}),
+            row(@"sov_noPersonalizedAds", @"Refuse personalized ads", @"Tells TikTok you don\u2019t want ads based on what you do.", nil),
         ], nil),
         part(@"TikTok Shop", @[
-            row(@"sov_skipShopVideos", @"Block Shop videos", @"Videos that sell a product.", @{@"was": @"skip videos with a shop link"}),
-            row(@"sov_killShopCard", @"Block Shop cards", @"Full-screen product cards between videos.", nil),
-            row(@"sov_killShopTab", @"Hide the Shop tab", @"In the tab bar and on profiles.", nil),
-            row(@"sov_killProductAnchors", @"Hide products in ads", @"Removes the product list from ads.", @{@"was": @"hide product cards"}),
-            row(@"sov_killAddToCart", @"Turn off Add to cart", @"On products in the feed's search cards.", @{@"was": @"neutralize cart cta coupons"}),
-            row(@"sov_killEcomStickers", @"Hide other ways into the Shop", @"Turns off other shortcuts to the Shop.", @{@"was": @"kill e-commerce entrances mall stickers"}),
-            row(@"sov_killLiveShopping", @"Hide the shopping bag in LIVE", @"The list of products a host is selling.", @{@"was": @"kill live shopping"}),
+            row(@"sov_skipShopVideos", @"Block Shop videos", @"Hides videos that sell a TikTok Shop product.", @{@"was": @"skip videos with a shop link"}),
+            row(@"sov_killShopCard", @"Block Shop cards", @"Hides the full-screen product cards between videos.", nil),
+            row(@"sov_killShopTab", @"Hide the Shop tab", @"Removes the Shop tab from the tab bar and from profiles.", nil),
+            row(@"sov_killProductAnchors", @"Hide products in ads", @"Removes the list of products from ads.", @{@"was": @"hide product cards"}),
+            row(@"sov_killAddToCart", @"Turn off Add to cart", @"Turns off the Add to cart button on products in your feed.", @{@"was": @"neutralize cart cta coupons"}),
+            row(@"sov_killEcomStickers", @"Hide other ways into the Shop", @"Turns off TikTok\u2019s other shortcuts to the Shop.", @{@"was": @"kill e-commerce entrances mall stickers"}),
+            row(@"sov_killLiveShopping", @"Hide the shopping bag in LIVE", @"Hides the list of products a LIVE host is selling.", @{@"was": @"kill live shopping"}),
         ], nil),
-        part(@"Around the video", @[
-            row(@"sov_killAnchors", @"Hide links above captions", @"Products, places, sounds, effects and Add Yours.", @{@"was": @"hide pills anchors"}),
-            row(@"sov_killFeedSearchBar", @"Hide suggested searches", @"The search bar between the caption and the tabs.", @{@"was": @"hide in-feed search bar"}),
-            row(@"sov_noCommentSearch", @"Hide searches above comments", @"The blue \"Search\" line.", @{@"was": @"comment suggested search"}),
-            row(@"sov_killFeedCards", @"Block every card in the feed", @"App promos, mini games, dramas and friend suggestions.",
+        part(@"Links and searches around the video", @[
+            row(@"sov_killAnchors", @"Hide product links", @"Hides the product links above captions.", @{@"was": @"hide pills anchors links above captions"}),
+            row(@"sov_killPlaces", @"Hide all links above captions", @"Hides links to places, sounds, effects and Add Yours, too.", @{@"was": @"hide pills anchors location capcut template", @"skip": kTaste}),
+            row(@"sov_killFeedSearchBar", @"Hide suggested searches", @"Hides the search bar between the caption and the tabs.", @{@"was": @"hide in-feed search bar"}),
+            row(@"sov_noCommentSearch", @"Hide searches above comments", @"Hides the blue \u201CSearch\u201D line at the top of the comments.", @{@"was": @"comment suggested search"}),
+            row(@"sov_killFeedCards", @"Block every card in the feed", @"Hides app promos, mini games, dramas and friend suggestions between videos.",
                 @{@"was": @"block all injected feed cards", @"note": @"This also blocks Amber Alerts.", @"skip": @"Would also block Amber Alerts"}),
+        ], nil),
+        part(@"Only ads", @[
+            row(@"sov_onlyAds", @"Show only ads", @"For You shows ads, Shop videos and sales pitches, and hides everything else.",
+                @{@"was": @"ads only mode deals shopping reverse inverse", @"note": @"Your ad blocking in For You is paused while this is on.", @"yours": @YES, @"skip": @"You\u2019d only see ads"}),
         ], nil),
     ]),
 
-    group(@"Your feed", @"rectangle.stack.fill", UIColor.systemBlueColor, @"What gets into For You", @[
+    group(@"Your feed", @"rectangle.stack.fill", UIColor.systemBlueColor, @"Which videos show up in For You", @[
         part(@"Filter", @[
-            row(@"sov_dedupe", @"Skip videos you've seen", @"Remembers the last 4,000.", @{@"was": @"dedupe skip already-seen"}),
-            row(@"sov_drop_ai", @"Skip AI videos", @"Anything with TikTok's AI label, or that the creator tagged as AI.", @{@"was": @"aigc ai generated slop sora veo midjourney fake", @"skip": kTaste}),
-            row(@"sov_feed_filter", @"Filter by length and type", @"Too short, too long, or a photo post.", @{@"was": @"enable feed filter for you", @"skip": kTaste}),
+            row(@"sov_dedupe", @"Skip videos you've seen", @"Sovereign remembers the last 4,000 videos you\u2019ve seen and keeps them out of For You.", @{@"was": @"dedupe skip already-seen"}),
+            row(@"sov_drop_ai", @"Skip AI videos", @"Skips videos that TikTok labels as AI, or that the creator tagged as AI.", @{@"was": @"aigc ai generated slop sora veo midjourney fake", @"skip": kTaste}),
+            row(@"sov_feed_filter", @"Filter by length and type", @"Skips videos that are too short or too long for you, or photo posts.", @{@"was": @"enable feed filter for you", @"skip": kTaste}),
             row(@"sov_min_dur", @"Shortest video", @"", @{@"choices": seconds(@"Any length"), @"default": @0, @"was": @"minimum duration", @"needs": @"sov_feed_filter"}),
             row(@"sov_max_dur", @"Longest video", @"", @{@"choices": seconds(@"Any length"), @"default": @0, @"was": @"maximum duration", @"needs": @"sov_feed_filter"}),
-            row(@"sov_drop_photos", @"Skip photo posts", @"Photo slideshows.", @{@"was": @"drop photo carousels", @"skip": kTaste, @"needs": @"sov_feed_filter"}),
+            row(@"sov_drop_photos", @"Skip photo posts", @"Skips posts that are a slideshow of photos.", @{@"was": @"drop photo carousels", @"skip": kTaste, @"needs": @"sov_feed_filter"}),
         ], nil),
         part(@"Older lists", @[   // from before there were rules; each row goes once it is empty
-            row(@"sov_kw_block", @"Words", @"In the caption", @{@"text": @"spoiler, gym", @"was": @"keywords", @"filled": @YES}),
-            row(@"sov_creator_block", @"Creators", @"Handle or name", @{@"text": @"someone, someone.else", @"filled": @YES}),
-            row(@"sov_hashtag_block", @"Hashtags", @"Without the #", @{@"text": @"ad, sponsored", @"filled": @YES}),
-            @{@"title": @"Move to rules", @"detail": @"Keeps everything you mute in one place. You can undo it there.", @"style": @"plain", @"was": @"keywords", @"oldLists": @YES,
+            row(@"sov_kw_block", @"Words", @"Skips videos with these words in the caption.", @{@"text": @"spoiler, gym", @"was": @"keywords", @"filled": @YES}),
+            row(@"sov_creator_block", @"Creators", @"Skips videos from these creators. Use their handle or their name.", @{@"text": @"someone, someone.else", @"filled": @YES}),
+            row(@"sov_hashtag_block", @"Hashtags", @"Skips videos with these hashtags. Leave out the #.", @{@"text": @"ad, sponsored", @"filled": @YES}),
+            @{@"title": @"Move to rules", @"detail": @"Moves everything you mute into one place. You can undo this in Rules.", @"style": @"plain", @"was": @"keywords", @"oldLists": @YES,
               @"action": ^(UIViewController *from) {
                   [[SovereignRules shared] moveOldLists];
                   [SovereignRulesUI showRulesFrom:from];
               }},
         ], @"These only work while Filter by length and type is on."),
-        part(@"What TikTok adds", @[
-            row(@"sov_noStrangerInjection", @"No suggested accounts", @"Cards with people you might know.", @{@"was": @"no stranger injection"}),
-            row(@"sov_noAccountPages", @"Skip suggested account pages", @"Skips the ones that take up the whole screen.", @{@"was": @"skip recommendations"}),
-            row(@"sov_noLive", @"No LIVE in the feed", @"Keeps LIVE streams out of For You.", @{@"was": @"disable live streaming"}),
-            row(@"sov_locationBlackout", @"Never ask where you are", @"No location prompts in the feed.", @{@"was": @"location blackout in feed gps"}),
+        part(@"Things TikTok adds to your feed", @[
+            row(@"sov_noStrangerInjection", @"No suggested accounts", @"Hides the cards with people you might know.", @{@"was": @"no stranger injection"}),
+            row(@"sov_noAccountPages", @"Skip suggested account pages", @"Skips the full-screen pages that suggest accounts to follow.", @{@"was": @"skip recommendations"}),
+            row(@"sov_noLive", @"No LIVE in the feed", @"Keeps LIVEs out of For You, except from people you follow.", @{@"was": @"disable live streaming"}),
+            row(@"sov_locationBlackout", @"Don\u2019t ask for my location", @"Stops TikTok from asking for your location while you scroll.", @{@"was": @"location blackout in feed gps"}),
         ], nil),
         part(@"Refreshing and repeats", @[
-            row(@"sov_ghost", @"Hide how long you watch", @"TikTok learns less about what keeps your attention.",
+            row(@"sov_ghost", @"Hide how long I watch", @"TikTok learns less about which videos keep your attention.",
                 @{@"was": @"ghost mode watch-time", @"skip": @"You may see repeats again"}),
-            row(@"sov_refreshLock", @"Stop the feed refreshing", @"When you hit the end, that's it.", @{@"was": @"refresh-lock finite session", @"skip": @"Your feed would run out"}),
-            row(@"sov_noPullRefresh", @"No pull to refresh", @"Pulling down does nothing.", @{@"skip": kTaste}),
+            row(@"sov_refreshLock", @"Stop my feed from refreshing", @"When you reach the last video, TikTok doesn\u2019t load more.", @{@"was": @"refresh-lock finite session", @"skip": @"Your feed would run out of videos"}),
+            row(@"sov_noPullRefresh", @"No pull to refresh", @"Pulling down on your feed doesn\u2019t refresh it.", @{@"skip": kTaste}),
         ], nil),
     ]),
 
     group(@"History", @"clock.arrow.circlepath", UIColor.systemBrownColor, @"Find a video again, or see what's in your feed", @[]),
 
-    group(@"Calm", @"leaf.fill", UIColor.systemGreenColor, @"Limits, and fewer things pulling at you", @[
+    group(@"Calm", @"leaf.fill", UIColor.systemGreenColor, @"Limits on scrolling, and fewer notifications and numbers", @[
         part(@"Playing", @[
-            row(@"sov_loopKiller", @"Play once", @"Videos stop instead of starting over.", @{@"was": @"loop killer stop playback", @"skip": @"Stops Go to the next video from working"}),
-            row(@"sov_autoplayOff", @"Tap to play", @"Every video waits until you tap it.", @{@"was": @"autoplay off", @"skip": kTaste}),
-            row(@"sov_pauseOnLaunch", @"Start paused", @"Only the first video after opening TikTok.", @{@"was": @"pause-on-launch", @"skip": kTaste}),
+            row(@"sov_loopKiller", @"Play each video once", @"Videos stop at the end instead of starting over.", @{@"was": @"loop killer stop playback", @"skip": @"Stops Go to the next video from working"}),
+            row(@"sov_autoplayOff", @"Tap to play", @"Videos don\u2019t start until you tap them.", @{@"was": @"autoplay off", @"skip": kTaste}),
+            row(@"sov_pauseOnLaunch", @"Start with the video paused", @"The first video is paused when you open TikTok.", @{@"was": @"pause-on-launch", @"skip": kTaste}),
         ], nil),
-        part(@"Less pressure", @[
-            row(@"sov_killRedDots", @"Hide red dots", @"Dots and numbers on tabs and profile pictures.", @{@"was": @"kill badges"}),
-            row(@"sov_killNudge", @"Hide streaks", @"Streak notices in messages.", @{@"was": @"kill streak nudge pressure"}),
-            row(@"sov_vanityCountBlackout", @"Hide counts in comments", @"Likes, replies and totals.", @{@"was": @"vanity-count blackout"}),
-            row(@"sov_silenceLivePush", @"No LIVE alerts", @"When someone you follow goes LIVE.", @{@"was": @"silence live push"}),
-            row(@"sov_killBubbles", @"Hide tips", @"The pop-up bubbles that point at buttons.", @{@"was": @"kill coach-mark bubbles tooltip"}),
-            row(@"sov_killGuides", @"Hide tutorials", @"Swipe-up hints and feature tours.", @{@"was": @"kill guides onboarding"}),
-            row(@"sov_noSurveys", @"No questions about videos", @"\"Interested in this video?\" and the like.", @{@"was": @"survey feedback"}),
-            row(@"sov_noPushNag", @"Don't ask for notifications", @"TikTok stops asking you to turn them on.", @{@"was": @"push guide nag"}),
-            row(@"sov_grayscale", @"Gray screen", @"No color anywhere in TikTok.", @{@"was": @"grayscale desaturate", @"skip": kTaste}),
+        part(@"Fewer distractions", @[
+            row(@"sov_killRedDots", @"Hide red dots", @"Hides the red dots and numbers on tabs and profile pictures.", @{@"was": @"kill badges"}),
+            row(@"sov_killNudge", @"Hide streaks", @"Hides streak notices in your messages.", @{@"was": @"kill streak nudge pressure"}),
+            row(@"sov_vanityCountBlackout", @"Hide counts in comments", @"Hides the number of likes, replies and comments.", @{@"was": @"vanity-count blackout"}),
+            row(@"sov_silenceLivePush", @"No LIVE alerts", @"TikTok doesn\u2019t notify you when someone you follow goes LIVE.", @{@"was": @"silence live push"}),
+            row(@"sov_killBubbles", @"Hide TikTok\u2019s tips", @"Hides the pop-up bubbles that point at buttons.", @{@"was": @"kill coach-mark bubbles tooltip"}),
+            row(@"sov_killGuides", @"Hide TikTok\u2019s tutorials", @"Hides the swipe-up hints and feature tours.", @{@"was": @"kill guides onboarding"}),
+            row(@"sov_noSurveys", @"No questions about videos", @"Hides questions like \u201CInterested in this video?\u201D", @{@"was": @"survey feedback"}),
+            row(@"sov_noPushNag", @"Don\u2019t ask me to turn on notifications", @"TikTok stops asking you to turn on notifications.", @{@"was": @"push guide nag"}),
+            row(@"sov_grayscale", @"Gray screen", @"Shows all of TikTok in black and white.", @{@"was": @"grayscale desaturate", @"skip": kTaste}),
         ], nil),
     ]),
 
-    group(@"Screen and buttons", @"iphone", UIColor.systemIndigoColor, @"What sits on top of the video", @[
+    group(@"Screen and buttons", @"iphone", UIColor.systemIndigoColor, @"Which buttons you see on a video", @[
+        part(@"Glass look", [SovereignGlass offered] ? @[
+            row(@"sov_glassBar", @"Glass tab bar", @"Makes the tab bar clear glass that floats over your video.", @{@"was": @"liquid glass ios 26 transparent floating tabs", @"note": kNextStart, @"skip": kTaste}),
+            row(@"sov_glassMenus", @"Glass menus and pop-ups", @"Makes TikTok\u2019s buttons, menus and pop-ups glass, too.", @{@"was": @"liquid glass ios 26 transparent dialogs toasts", @"note": kNextStart, @"skip": kTaste}),
+        ] : @[], @"TikTok built this for iOS 26 but hasn't turned it on for most people."),
         part(@"Hide", @[
-            row(@"sov_clearMode", @"Clear screen", @"Hides the side buttons. Turn your phone sideways for a completely clear view.", @{@"was": @"true immersive clear mode", @"skip": kButtons}),
-            row(@"sov_hideCommentElement", @"Hide the comment button", @"On every video.", @{@"was": @"hide comment sidebar", @"skip": kButtons}),
-            row(@"sov_hideShareElement", @"Hide the share button", @"On every video.", @{@"was": @"hide share sidebar", @"skip": kButtons}),
-            row(@"sov_noTako", @"Hide the AI button", @"TikTok's chat helper, on videos and in comments.", @{@"was": @"tako tikbot ai chat", @"note": kNextStart}),
-            row(@"sov_hideMusicElement", @"Hide the sound", @"The spinning disc and the sound name.", @{@"was": @"hide music sidebar", @"skip": kButtons}),
-            row(@"sov_hidePlusButton", @"Hide the + button", @"In the tab bar.", @{@"was": @"hide create button", @"skip": kButtons}),
-            row(@"sov_hideFriendsTab", @"Hide Friends above the feed", @"The tab next to For You.", @{@"was": @"hide friends tab", @"skip": kButtons}),
+            row(@"sov_clearMode", @"Clear screen", @"Hides the buttons next to your video. If you turn your phone sideways, everything but the video goes away.", @{@"was": @"true immersive clear mode", @"skip": kButtons}),
+            row(@"sov_hideCommentElement", @"Hide the comment button", @"Removes the comment button from every video.", @{@"was": @"hide comment sidebar", @"skip": kButtons}),
+            row(@"sov_hideShareElement", @"Hide the share button", @"Removes the share button from every video.", @{@"was": @"hide share sidebar", @"skip": kButtons}),
+            row(@"sov_noTako", @"Hide the AI button", @"Hides the button for TikTok\u2019s AI chat on videos and in comments.", @{@"was": @"tako tikbot ai chat", @"note": kNextStart}),
+            row(@"sov_hideMusicElement", @"Hide the sound name", @"Hides the name of the sound and the spinning disc.", @{@"was": @"hide music sidebar", @"skip": kButtons}),
+            row(@"sov_hidePlusButton", @"Hide the + button", @"Removes the + button from the tab bar.", @{@"was": @"hide create button", @"skip": kButtons}),
+            row(@"sov_hideFriendsTab", @"Hide Friends above the feed", @"Removes the Friends tab next to For You.", @{@"was": @"hide friends tab", @"skip": kButtons}),
         ], @"Side buttons change on the next video you scroll to."),
         part(@"Show", @[
-            row(@"sov_eyeButton", @"Eye button", @"Tap it on a video to clear the screen.", @{@"was": @"show hide ui button"}),
-            row(@"sov_notInterested", @"Not interested button", @"Next to every video. Tap it again to undo.", @{@"was": @"dislike button", @"note": kNextStart}),
-            row(@"sov_progressBar", @"Progress bar on every video", @"Drag it to jump around.", @{@"was": @"show progress bar"}),
-            row(@"sov_seekAnywhere", @"Keep the progress bar in view", @"TikTok hides it on some videos.", @{@"was": @"always-visible scrubber seek"}),
-            row(@"sov_handles", @"Show handles", @"Shows the @handle instead of the display name.", @{@"was": @"show usernames"}),
-            row(@"sov_postedFlag", @"Show where it was posted", @"A flag next to the creator's name.", @{@"was": @"upload region flag country"}),
+            row(@"sov_eyeButton", @"Eye button", @"Adds a button to every video that hides everything but the video.", @{@"was": @"show hide ui button"}),
+            row(@"sov_notInterested", @"Not interested button", @"Adds a Not interested button to every video. If you tap it by mistake, tap it again.", @{@"was": @"dislike button", @"note": kNextStart}),
+            row(@"sov_progressBar", @"Progress bar on every video", @"Lets you drag to any part of a video, even the ones where TikTok doesn\u2019t show a bar.", @{@"was": @"show progress bar"}),
+            row(@"sov_seekAnywhere", @"Keep the progress bar in view", @"Always shows the progress bar. TikTok hides it on some videos.", @{@"was": @"always-visible scrubber seek"}),
+            row(@"sov_handles", @"Show handles", @"Shows a creator\u2019s @handle instead of their display name.", @{@"was": @"show usernames"}),
+            row(@"sov_postedFlag", @"Show where it was posted", @"Adds the flag of the country where a video was posted.", @{@"was": @"upload region flag country"}),
         ], nil),
     ]),
 
-    group(@"Playing and saving", @"play.rectangle.fill", UIColor.systemOrangeColor, @"Quality, speed and downloads", @[
+    group(@"Playing and saving", @"play.rectangle.fill", UIColor.systemOrangeColor, @"Video quality, speed and downloads", @[
         part(@"Saving", @[
-            row(@"sov_saveButton", @"Download button", @"Video, photos, sound or a link, from any video.", nil),
-            row(@"sov_saveToShare", @"Share instead of saving", @"Downloads open the share sheet instead of going to Photos.", @{@"was": @"share sheet", @"needs": @"sov_saveButton", @"skip": kTaste}),
-            row(@"sov_noWatermark", @"No watermark", @"When you use TikTok's own Save video.", @{@"was": @"remove watermark"}),
-            row(@"sov_hd_download", @"Always allow a clean copy", @"Lets you save any video without a watermark.", @{@"was": @"force hd downloads"}),
-            row(@"sov_ripAudio", @"Always allow saving sounds", @"Even when TikTok says no.", @{@"was": @"original-audio ripping"}),
+            row(@"sov_saveButton", @"Download button", @"Saves the video, its photos, its sound or its link. Also saves photos and videos from comments and messages.",
+                @{@"was": @"save comment photo picture image sticker gif dm chat message received"}),
+            row(@"sov_saveToShare", @"Share downloads instead of saving them", @"Opens the share sheet when you download something, instead of saving it to Photos.", @{@"was": @"share sheet", @"needs": @"sov_saveButton", @"skip": kTaste}),
+            row(@"sov_noWatermark", @"Remove the watermark", @"Removes TikTok\u2019s watermark when you use TikTok\u2019s own Save video button.", @{@"was": @"remove watermark"}),
+            row(@"sov_hd_download", @"Allow saving any video", @"Lets you save any video without a watermark, even when TikTok doesn\u2019t offer it.", @{@"was": @"force hd downloads"}),
+            row(@"sov_ripAudio", @"Always allow saving sounds", @"Lets you save a video\u2019s sound, even when TikTok doesn\u2019t let you.", @{@"was": @"original-audio ripping"}),
         ], nil),
         part(@"Playing", @[
-            row(@"sov_bg_audio", @"Play with the screen off", @"Keeps playing when you lock your phone. Pause from the lock screen.", @{@"was": @"background audio keep playing", @"note": kNextStart}),
-            row(@"sov_bg_away", @"Keep playing in other apps", @"The sound keeps going when you leave TikTok, too.", @{@"was": @"background audio leave app home", @"needs": @"sov_bg_audio"}),
-            row(@"sov_comeBack", @"Pick up where you left off", @"For a day, TikTok opens on the last video you were watching.", @{@"was": @"recover last video reopen", @"note": kNextStart}),
-            row(@"sov_resumeMore", @"Remember your place in videos", @"Go back to a video and it picks up where you stopped. For videos over 20 seconds.", @{@"was": @"resume progress continue", @"note": kNextStart}),
-            row(@"sov_nextByItself", @"Go to the next video", @"When one ends, the next one starts.", @{@"was": @"auto play next video advance"}),
-            row(@"sov_moveOn", @"Move on after repeats", @"For when you put your phone down. Touching the screen resets the count. Photo posts and LIVEs move on after a minute.",
+            row(@"sov_bg_audio", @"Play with the screen off", @"Your video keeps playing when you lock your phone, if you\u2019re using headphones or you\u2019re in the car.", @{@"was": @"background audio keep playing", @"note": kNextStart}),
+            row(@"sov_bg_speaker", @"Keep playing on the speaker, too", @"Your video keeps playing out loud when you lock your phone, even without headphones.", @{@"was": @"background audio lock loud", @"needs": @"sov_bg_audio"}),
+            row(@"sov_bg_away", @"Keep playing in other apps", @"The sound keeps playing when you switch to another app.", @{@"was": @"background audio leave app home", @"needs": @"sov_bg_audio"}),
+            row(@"sov_comeBack", @"Pick up where you left off", @"If you come back within three hours, TikTok opens on the video you were watching.", @{@"was": @"recover last video reopen", @"note": kNextStart}),
+            row(@"sov_resumeMore", @"Remember your place in videos", @"When you go back to a video, it starts where you stopped watching. Works for videos over 20 seconds.", @{@"was": @"resume progress continue", @"note": kNextStart}),
+            row(@"sov_nextByItself", @"Go to the next video by itself", @"When a video ends, TikTok goes to the next one.", @{@"was": @"auto play next video advance"}),
+            row(@"sov_moveOn", @"Go to the next video after repeats", @"If a video keeps looping and you don\u2019t touch the screen, TikTok goes to the next one. Photo posts and LIVEs wait a minute.",
                 @{@"choices": @[@[@"Never", @0], @[@"2 plays", @2], @[@"3 plays", @3], @[@"5 plays", @5], @[@"10 plays", @10]], @"default": @3, @"was": @"auto advance loop stuck repeat"}),
-            row(@"sov_oneSpeed", @"Always play at one speed", @"TikTok forgets your speed. This remembers it.", @{@"was": @"playback speed", @"yours": @YES}),
+            row(@"sov_oneSpeed", @"Always play at one speed", @"Plays every video at the speed you pick. TikTok forgets your speed after each video.", @{@"was": @"playback speed", @"yours": @YES}),
             row(@"sov_oneSpeedRate", @"Speed", @"", @{@"choices": @[@[@"0.5x", @0.5], @[@"0.75x", @0.75], @[@"Normal", @1.0], @[@"1.25x", @1.25], @[@"1.5x", @1.5], @[@"2x", @2.0]],
                 @"default": @1.0, @"needs": @"sov_oneSpeed", @"was": @"speeds"}),
-            row(@"sov_pip", @"Picture in picture", @"For every video, not just some.", @{@"was": @"persistent background pip"}),
-            row(@"sov_persistentMute", @"Start every video muted", @"You can still turn the sound on.", @{@"was": @"persistent mute", @"skip": kTaste}),
+            row(@"sov_pip", @"Picture in picture", @"Lets you use picture in picture with every video. TikTok only allows it for some.", @{@"was": @"persistent background pip"}),
+            row(@"sov_persistentMute", @"Start every video muted", @"Every video starts without sound. You can still turn the sound on.", @{@"was": @"persistent mute", @"skip": kTaste}),
         ], nil),
         part(@"Picture", @[
-            row(@"sov_forceMaxQuality", @"Always best quality", @"Never drops to a blurry version.", @{@"was": @"force max quality abr bypass", @"note": @"Uses more data, and may pause to load on a slow connection."}),
-            row(@"sov_superResolution", @"Sharpen videos", @"TikTok's own upscaler, on everything.", @{@"was": @"super-resolution", @"note": @"Uses more battery."}),
-            row(@"sov_forceHDR", @"Always use HDR", @"When the video has it.", @{@"was": @"force hdr 10-bit"}),
-            row(@"sov_prefetchKill", @"Don't load videos early", @"Saves data.", @{@"was": @"prefetch preload kill", @"note": @"The next video takes a moment to start.", @"skip": @"Videos would start slower"}),
+            row(@"sov_forceMaxQuality", @"Always play the best quality", @"Videos never switch to a blurry version.", @{@"was": @"force max quality abr bypass", @"note": @"Uses more data. Videos may pause to load if your connection is slow."}),
+            row(@"sov_superResolution", @"Sharpen videos", @"Uses TikTok\u2019s own sharpening on every video.", @{@"was": @"super-resolution", @"note": @"Uses more battery."}),
+            row(@"sov_forceHDR", @"Always use HDR", @"Plays videos in HDR whenever they have it.", @{@"was": @"force hdr 10-bit"}),
+            row(@"sov_prefetchKill", @"Don't load videos early", @"Saves data by waiting to load the next video until you scroll to it.", @{@"was": @"prefetch preload kill", @"note": @"The next video takes a moment to start.", @"skip": @"Videos would start slower"}),
         ], nil),
         part(@"Text", @[
-            row(@"sov_danmaku", @"Comments over the video", @"They float across long videos.", @{@"was": @"danmaku bullet comments"}),
+            row(@"sov_danmaku", @"Comments over the video", @"Shows comments floating across long videos.", @{@"was": @"danmaku bullet comments"}),
         ], nil),
     ]),
 
     group(@"Privacy", @"hand.raised.fill", UIColor.systemTealColor, @"Trackers, contacts and who can see you", @[
         part(@"Trackers", @[
-            row(@"sov_idfaZero", @"Hide your advertising ID", @"The number that follows you between apps.", @{@"was": @"idfa zeroing"}),
-            row(@"sov_adBeaconBlock", @"Block outside ad trackers", @"Other companies don't find out which ads you saw.", @{@"was": @"3rd-party ad-beacon block"}),
-            row(@"sov_silenceOMSDK", @"Stop ad measurement", @"Advertisers don't learn how long you looked.", @{@"was": @"silence ad telemetry omsdk"}),
-            row(@"sov_appsflyerFirewall", @"Keep your email from AppsFlyer", @"A company that matches ads to people.", @{@"was": @"appsflyer pii firewall"}),
+            row(@"sov_idfaZero", @"Hide your advertising ID", @"Hides the number that companies use to follow you from app to app.", @{@"was": @"idfa zeroing"}),
+            row(@"sov_adBeaconBlock", @"Block outside ad trackers", @"Stops other companies from finding out which ads you saw.", @{@"was": @"3rd-party ad-beacon block"}),
+            row(@"sov_silenceOMSDK", @"Stop ad measurement", @"Stops advertisers from finding out how long you looked at an ad.", @{@"was": @"silence ad telemetry omsdk"}),
+            row(@"sov_appsflyerFirewall", @"Keep your email from AppsFlyer", @"Keeps TikTok from giving your email to AppsFlyer, a company that matches ads to people.", @{@"was": @"appsflyer pii firewall"}),
         ], nil),
         part(@"Your phone", @[
-            row(@"sov_contactsBlock", @"Keep your contacts private", @"TikTok sees an empty address book.", @{@"was": @"contacts block"}),
-            row(@"sov_pasteboardBlock", @"Hide what you copied", @"TikTok can't read the clipboard.", @{@"was": @"pasteboard firewall", @"note": @"You can't paste into TikTok while this is on.", @"skip": @"You couldn't paste into TikTok"}),
-            row(@"sov_locationStarve", @"Hide your location", @"TikTok gets nothing at all.", @{@"was": @"location starvation", @"note": @"Nearby stops working.", @"skip": @"Nearby would stop working"}),
-            row(@"sov_motionFreeze", @"Hide how your phone moves", @"Blocks the motion sensors.", @{@"was": @"motion sensor freeze gyro", @"note": @"Effects that follow your movement stop working.", @"skip": @"Some effects would stop working"}),
-            row(@"sov_lock", @"Lock TikTok", @"Face ID or your passcode when you open it.", @{@"was": @"app lock", @"yours": @YES}),
+            row(@"sov_contactsBlock", @"Keep your contacts private", @"TikTok sees an empty address book, so it can\u2019t find your contacts for you either.", @{@"was": @"contacts block"}),
+            row(@"sov_pasteboardBlock", @"Hide what you copied", @"Stops TikTok from reading what you copied in other apps.", @{@"was": @"pasteboard firewall", @"note": @"You can't paste into TikTok while this is on.", @"skip": @"You couldn't paste into TikTok"}),
+            row(@"sov_locationStarve", @"Hide your location", @"Stops TikTok from finding out where you are.", @{@"was": @"location starvation", @"note": @"Nearby stops working.", @"skip": @"Nearby would stop working"}),
+            row(@"sov_motionFreeze", @"Hide how your phone moves", @"Stops TikTok from reading your phone\u2019s motion sensors.", @{@"was": @"motion sensor freeze gyro", @"note": @"Effects that follow your movement stop working.", @"skip": @"Some effects would stop working"}),
+            row(@"sov_lock", @"Lock TikTok", @"Asks for Face ID or your passcode when you open TikTok.", @{@"was": @"app lock", @"yours": @YES}),
         ], nil),
         part(@"Who can see you", @[
-            row(@"sov_ghostRead", @"Read messages quietly", @"No read receipts.", @{@"was": @"ghost read"}),
-            row(@"sov_storyQuiet", @"Watch stories quietly", @"The person who posted it doesn't see that you watched.", @{@"was": @"unseen anonymous ghost story views viewer list", @"note": @"Likes and replies still show your name."}),
-            row(@"sov_profileQuiet", @"Visit profiles quietly", @"You don't show up in their profile views.", @{@"was": @"profile views unseen anonymous visitor ghost"}),
-            row(@"sov_silentTyping", @"Type quietly", @"Nobody sees you typing.", @{@"was": @"silent typing"}),
-            row(@"sov_appearOffline", @"Appear offline", @"You still see who else is online.", @{@"was": @"appear offline"}),
-            row(@"sov_invisibleLists", @"Allow hiding follower lists", @"Adds TikTok's own setting for it if you don't have it yet.", @{@"was": @"invisible follower following"}),
+            row(@"sov_ghostRead", @"Read messages quietly", @"People don\u2019t see that you read their message.", @{@"was": @"ghost read"}),
+            row(@"sov_storyQuiet", @"Watch stories quietly", @"People don\u2019t see that you watched their story.", @{@"was": @"unseen anonymous ghost story views viewer list", @"note": @"Likes and replies still show your name."}),
+            row(@"sov_profileQuiet", @"Visit profiles quietly", @"People don\u2019t see that you looked at their profile.", @{@"was": @"profile views unseen anonymous visitor ghost"}),
+            row(@"sov_silentTyping", @"Type quietly", @"People don\u2019t see when you\u2019re typing a message to them.", @{@"was": @"silent typing"}),
+            row(@"sov_appearOffline", @"Appear offline", @"People don\u2019t see when you\u2019re online. You can still see when they are.", @{@"was": @"appear offline"}),
+            row(@"sov_invisibleLists", @"Allow hiding follower lists", @"Adds TikTok\u2019s setting for who can see your follower lists, if you don\u2019t have it yet.", @{@"was": @"invisible follower following"}),
             button(@"Who can see your follower lists", @"Opens TikTok's own setting.", ^(UIViewController *from) { sovOpenListVisibility(from); }),
         ], nil),
-        part(@"TikTok can notice these", @[
-            row(@"sov_eventPipeDrop", @"Send only opening and closing", @"Everything else you do stays out of the log.", @{@"was": @"event-pipe selective drop", @"risk": kNoticed}),
-            row(@"sov_heimdallrStub", @"Turn off performance reports", @"The tool that reports crashes and slowdowns.", @{@"was": @"heimdallr apm stub", @"risk": kNoticed}),
+        part(@"TikTok could notice you using these", @[
+            row(@"sov_eventPipeDrop", @"Only tell TikTok when I open and close the app", @"Keeps everything else you do out of TikTok\u2019s log.", @{@"was": @"event-pipe selective drop", @"risk": kNoticed}),
+            row(@"sov_heimdallrStub", @"Turn off performance reports", @"Turns off the tool TikTok uses to report crashes and slowdowns.", @{@"was": @"heimdallr apm stub", @"risk": kNoticed}),
         ], nil),
     ]),
 
-    group(@"Comments and profiles", @"bubble.left.and.bubble.right.fill", UIColor.systemPinkColor, @"Asking first, longer text, extra details", @[
-        part(@"Ask me first", @[
-            row(@"sov_askLike", @"Before a like", @"No more likes by accident.", @{@"was": @"like confirmation", @"skip": @"Would ask every time you tap"}),
-            row(@"sov_askFollow", @"Before a follow", @"On videos and profiles.", @{@"was": @"follow confirmation", @"skip": @"Would ask every time you tap"}),
-            row(@"sov_askSend", @"Before a quick send", @"When one tap would send or repost a video, or post an emoji.", @{@"was": @"accident accidental share quick share send friend hold share comment emoji", @"keep": @YES}),
-            row(@"sov_noHoldRepost", @"No repost by holding Like", @"Holding the heart does nothing. Repost is still under Share.", @{@"was": @"accidental repost long press hold like button", @"keep": @YES}),
-            row(@"sov_askCommentLike", @"Before liking a comment", @"", @{@"was": @"like comment confirmation", @"skip": @"Would ask every time you tap"}),
-            row(@"sov_askCommentDislike", @"Before disliking a comment", @"", @{@"was": @"dislike comment confirmation", @"skip": @"Would ask every time you tap"}),
+    group(@"Comments and profiles", @"bubble.left.and.bubble.right.fill", UIColor.systemPinkColor, @"Fewer accidental likes, longer comments, more details", @[
+        part(@"Ask me before I tap", @[
+            row(@"sov_askLike", @"Ask before I like a video", @"Asks if you\u2019re sure, so you don\u2019t like a video by accident.", @{@"was": @"like confirmation", @"skip": @"Sovereign would ask you every time you tap"}),
+            row(@"sov_askFollow", @"Ask before I follow someone", @"Asks if you\u2019re sure when you tap Follow on a video or a profile.", @{@"was": @"follow confirmation", @"skip": @"Sovereign would ask you every time you tap"}),
+            row(@"sov_askSend", @"Ask before I send something with one tap", @"Asks if you\u2019re sure when a single tap would send a video, repost it or post an emoji.", @{@"was": @"accident accidental share quick share send friend hold share comment emoji", @"keep": @YES}),
+            row(@"sov_noHoldRepost", @"Don\u2019t repost when I hold Like", @"Holding the heart does nothing. You can still repost from Share.", @{@"was": @"accidental repost long press hold like button", @"keep": @YES}),
+            row(@"sov_askCommentLike", @"Ask before I like a comment", @"Asks if you\u2019re sure, so you don\u2019t like a comment by accident.", @{@"was": @"like comment confirmation", @"skip": @"Sovereign would ask you every time you tap"}),
+            row(@"sov_askCommentDislike", @"Ask before I dislike a comment", @"Asks if you\u2019re sure, so you don\u2019t dislike a comment by accident.", @{@"was": @"dislike comment confirmation", @"skip": @"Sovereign would ask you every time you tap"}),
         ], nil),
         part(@"Comments", @[
-            row(@"sov_longComments", @"Longer comments", @"Up to 500 characters.", @{@"was": @"extended comments"}),
-            row(@"sov_rethinkNagRemoval", @"No \"Are you sure?\"", @"Skips the prompt to reconsider a comment.", @{@"was": @"rethink nag removal"}),
-            row(@"sov_commentKeywordMute", @"Always filter comments", @"Uses the word list in TikTok's privacy settings.", @{@"was": @"keyword comment muting"}),
+            row(@"sov_longComments", @"Write longer comments", @"Lets you write comments up to 500 characters.", @{@"was": @"extended comments"}),
+            row(@"sov_rethinkNagRemoval", @"Don\u2019t ask me to rethink comments", @"Skips TikTok\u2019s \u201CAre you sure?\u201D before you post a comment.", @{@"was": @"rethink nag removal"}),
+            row(@"sov_commentKeywordMute", @"Always filter comments", @"Always hides comments with the words you listed in TikTok\u2019s own privacy settings.", @{@"was": @"keyword comment muting"}),
         ], nil),
         part(@"Profiles", @[
-            row(@"sov_followCheck", @"Tell me when a follow gets undone", @"Sometimes TikTok quietly undoes a follow.", @{@"was": @"follow did not stick unfollow", @"note": @"Checks the person you followed once, a few seconds later."}),
-            row(@"sov_savePictures", @"Save profile pictures", @"Touch and hold one.", @{@"was": @"profile save"}),
-            row(@"sov_copyBios", @"Copy bios", @"Touch and hold the text.", @{@"was": @"profile copy"}),
-            row(@"sov_thumbLikes", @"Likes on thumbnails", @"On the videos in a profile.", @{@"was": @"video like count"}),
-            row(@"sov_thumbDates", @"Dates on thumbnails", @"When each one was posted.", @{@"was": @"video upload date"}),
-            row(@"sov_howManyVideos", @"Show how many videos", @"Next to their likes, at the top of the profile.", @{@"was": @"video count"}),
-            row(@"sov_longBio", @"Longer bio", @"Up to 222 characters.", @{@"was": @"extended bio"}),
+            row(@"sov_followCheck", @"Tell me when a follow gets undone", @"TikTok sometimes undoes a follow without telling you. Sovereign tells you when that happens.", @{@"was": @"follow did not stick unfollow", @"note": @"Checks the person you followed once, a few seconds after you follow them."}),
+            row(@"sov_savePictures", @"Save profile pictures", @"Touch and hold a profile picture to save it.", @{@"was": @"profile save"}),
+            row(@"sov_copyBios", @"Copy bios", @"Touch and hold a bio to copy the text.", @{@"was": @"profile copy"}),
+            row(@"sov_thumbLikes", @"Show likes on profile videos", @"Shows how many likes each video on a profile has.", @{@"was": @"video like count"}),
+            row(@"sov_thumbDates", @"Show dates on profile videos", @"Shows when each video on a profile was posted.", @{@"was": @"video upload date"}),
+            row(@"sov_howManyVideos", @"Show how many videos someone posted", @"Shows the number of videos at the top of a profile, next to the likes.", @{@"was": @"video count"}),
+            row(@"sov_longBio", @"Write a longer bio", @"Lets you write a bio up to 222 characters.", @{@"was": @"extended bio"}),
         ], nil),
         part(@"Warnings on videos", @[
-            row(@"sov_showCovered", @"Show covered videos", @"No blur over sensitive ones.", @{@"was": @"disable sensitive content"}),
-            row(@"sov_noWarnings", @"Hide warning labels", @"The banners TikTok puts on videos.", @{@"was": @"disable warnings"}),
+            row(@"sov_showCovered", @"Show blurred videos", @"Shows sensitive videos without TikTok\u2019s blur.", @{@"was": @"disable sensitive content"}),
+            row(@"sov_noWarnings", @"Hide warning labels", @"Hides the warning banners TikTok puts on videos.", @{@"was": @"disable warnings"}),
         ], nil),
     ]),
 
     group(@"Camera and posting", @"camera.fill", UIColor.systemPurpleColor, @"Recording, effects and uploads", @[
         part(@"Uploads", @[
-            row(@"sov_postHD", @"Post in HD", @"Turns on TikTok's HD option for each post.", @{@"was": @"upload hd"}),
-            row(@"sov_forceHDUpload", @"Always offer HD posting", @"Even when TikTok hides the option.", @{@"was": @"force hd 1080p upload"}),
-            row(@"sov_killRecompression", @"Don't compress twice", @"Skips the extra compression before posting.", @{@"was": @"kill upload re-compression bitrate"}),
-            row(@"sov_unlockDuetStitch", @"Duet and Stitch anything", @"Ignores the limits on sounds and accounts.", @{@"was": @"unlock duet stitch"}),
+            row(@"sov_postHD", @"Post in HD", @"Turns on TikTok\u2019s HD option every time you post.", @{@"was": @"upload hd"}),
+            row(@"sov_forceHDUpload", @"Always offer HD posting", @"Shows TikTok\u2019s HD option even when TikTok hides it.", @{@"was": @"force hd 1080p upload"}),
+            row(@"sov_killRecompression", @"Don\u2019t compress my videos twice", @"Skips the extra compression TikTok does before you post.", @{@"was": @"kill upload re-compression bitrate"}),
+            row(@"sov_unlockDuetStitch", @"Duet and Stitch anything", @"Lets you Duet and Stitch videos that TikTok normally doesn\u2019t allow.", @{@"was": @"unlock duet stitch"}),
         ], nil),
         part(@"Recording", @[
-            row(@"sov_extendedRecording", @"Record up to 10 minutes", @"And use a whole song.", @{@"was": @"extended recording"}),
-            row(@"sov_unlockEffects", @"Allow every effect", @"In modes where TikTok limits them.", @{@"was": @"unlock all effects allowlist"}),
-            row(@"sov_greenScreenAnywhere", @"Green screen everywhere", @"The picker shows for every effect.", nil),
-            row(@"sov_voiceEffects", @"Voice effects everywhere", @"In the editor.", @{@"was": @"full voice-effect suite"}),
-            row(@"sov_editorPro", @"Editor Pro", @"TikTok's multi-track editor.", @{@"was": @"unlock editor pro timeline"}),
-            row(@"sov_teleprompter", @"Teleprompter", @"Scrolls your script while you record.", @{@"was": @"ai teleprompter unlock"}),
-            row(@"sov_unlockedSpeed", @"Always show speed", @"While editing clips.", @{@"was": @"unlocked speed control"}),
+            row(@"sov_extendedRecording", @"Record up to 10 minutes", @"Lets you record for up to 10 minutes and use a whole song.", @{@"was": @"extended recording"}),
+            row(@"sov_unlockEffects", @"Allow every effect", @"Lets you use every effect in modes where TikTok normally limits them.", @{@"was": @"unlock all effects allowlist"}),
+            row(@"sov_greenScreenAnywhere", @"Use any effect as a green screen", @"Shows the background picker for every effect.", nil),
+            row(@"sov_voiceEffects", @"Voice effects everywhere", @"Shows voice effects every time you edit a video.", @{@"was": @"full voice-effect suite"}),
+            row(@"sov_editorPro", @"Turn on Editor Pro", @"Gives you TikTok\u2019s editor with more than one track.", @{@"was": @"unlock editor pro timeline"}),
+            row(@"sov_teleprompter", @"Teleprompter", @"Scrolls your script on the screen while you record.", @{@"was": @"ai teleprompter unlock"}),
+            row(@"sov_unlockedSpeed", @"Always show the speed option", @"Shows the speed option every time you edit a clip.", @{@"was": @"unlocked speed control"}),
         ], nil),
     ]),
 
     group(@"Region and extras", @"globe", UIColor.systemGrayColor, @"Region, LIVE button, tools for finding ads", @[
         part(@"Region", @[
-            row(@"sov_regionOn", @"Change region", @"Makes TikTok think you're somewhere else.", @{@"was": @"enable region changing", @"yours": @YES}),
+            row(@"sov_regionOn", @"Change region", @"Makes TikTok think you\u2019re in another country.", @{@"was": @"enable region changing", @"yours": @YES}),
             @{@"title": @"Region", @"detail": @"", @"was": @"regions country", @"needs": @"sov_regionOn", @"region": @YES,
               @"action": ^(UIViewController *from) { [from.navigationController pushViewController:[SovRegionPicker new] animated:YES]; }},
         ], nil),
         part(@"LIVE button", @[
-            row(@"sov_liveButton", @"Change the LIVE button", @"The one at the top left of the feed.", @{@"was": @"live button action", @"yours": @YES}),
-            row(@"sov_liveButtonOpens", @"It opens", @"", @{@"choices": @[@[@"LIVE, as usual", @0], @[@"Sovereign", @1]], @"default": @0, @"needs": @"sov_liveButton", @"was": @"live button actions"}),
+            row(@"sov_liveButton", @"Change the LIVE button", @"Lets the LIVE button at the top left of your feed open something else.", @{@"was": @"live button action", @"yours": @YES}),
+            row(@"sov_liveButtonOpens", @"What the LIVE button opens", @"", @{@"choices": @[@[@"LIVE, as usual", @0], @[@"Sovereign", @1]], @"default": @0, @"needs": @"sov_liveButton", @"was": @"live button actions"}),
         ], nil),
         part(@"Links", @[
-            row(@"sov_ownBrowser", @"Open links in your browser", @"Instead of inside TikTok.", @{@"was": @"always open safari", @"yours": @YES}),
+            row(@"sov_ownBrowser", @"Open links in your browser", @"Opens links in your browser instead of inside TikTok.", @{@"was": @"always open safari", @"yours": @YES}),
         ], nil),
         part(@"Tools", @[
-            row(@"sov_inspector", @"Screen inspector", @"Hold two fingers anywhere to copy what's on screen.", @{@"was": @"surface inspector diagnostics", @"yours": @YES}),
+            row(@"sov_inspector", @"Screen inspector", @"Hold two fingers anywhere on the screen to copy what\u2019s under them.", @{@"was": @"surface inspector diagnostics", @"yours": @YES}),
         ], nil),
     ]),
     ];
@@ -319,7 +332,7 @@ static NSArray<SovHomeGroup *> *builtIn(void) {
 // carries a title and a detail.
 static NSDictionary *extraFor(NSString *key) {
     return @{
-        @"sov_recorder": @{@"skip": @"A tool for finding ads", @"yours": @YES},
+        @"sov_recorder": @{@"skip": @"This is a tool for finding ads", @"yours": @YES},
         // "Just the ads" keeps these: they are what you chose yourself, or only explain and remember.
         @"sov_hub": @{@"keep": @YES}, @"sov_hubBadge": @{@"keep": @YES}, @"sov_hubGuess": @{@"keep": @YES}, @"sov_news": @{@"keep": @YES}, @"sov_journal": @{@"keep": @YES},
         @"sov_rules": @{@"keep": @YES}, @"sov_player": @{@"keep": @YES}, @"sov_player_keep": @{@"keep": @YES},
@@ -439,21 +452,25 @@ NSDictionary<NSString *, NSString *> *SovOldNames(void);          // SovereignMo
 + (NSArray<SovHomeRow *> *)basics {
     [self p_build];
     NSArray *ads = adKeys();
-    NSMutableArray *rows = [NSMutableArray arrayWithObject:@{@"key": ads[0], @"also": [ads subarrayWithRange:NSMakeRange(1, ads.count - 1)], @"title": @"Block ads and Shop", @"detail": @"Labeled or disguised, in the feed, search, comments and LIVE."}];
+    NSMutableArray *rows = [NSMutableArray arrayWithObject:@{@"key": ads[0], @"also": [ads subarrayWithRange:NSMakeRange(1, ads.count - 1)], @"title": @"Block ads and Shop", @"detail": @"Blocks ads in your feed, search, comments and LIVE, even when TikTok doesn\u2019t label them."}];
     void (^add)(NSString *, NSString *, NSString *) = ^(NSString *key, NSString *title, NSString *detail) {
         NSMutableDictionary *r = [cachedRows[key] mutableCopy];
         if (!r) return;
         r[@"title"] = title; r[@"detail"] = detail;
         [rows addObject:r];
     };
-    add(@"sov_noLive", @"No LIVE in your feed", @"The LIVE tab stays.");
-    add(@"sov_dedupe", @"No repeats", @"Videos you've seen don't come back.");
-    add(@"sov_drop_ai", @"No AI videos", @"With TikTok's AI label, or tagged that way.");
-    add(@"sov_calm_drain", @"Help me stop", @"The longer you scroll, the more the feed fades. Then it stops.");
-    if ([self isOn:@"sov_calm_drain"]) add(@"sov_calm_drainHow", @"How it fades", @"");
-    add(@"sov_nextByItself", @"Next video by itself", @"When one ends, the next one starts.");
-    add(@"sov_bg_audio", @"Play with the screen off", @"Pause from the lock screen.");
-    add(@"sov_lock", @"Lock TikTok", @"Face ID or your passcode.");
+    add(@"sov_noLive", @"No LIVEs in your feed", @"Hides LIVEs, except from people you follow. The LIVE tab is still there.");
+    add(@"sov_dedupe", @"No repeat videos", @"Videos you've already seen don't show up again.");
+    add(@"sov_drop_ai", @"No AI videos", @"Hides videos that are labeled or tagged as AI.");
+    add(@"sov_calm_drain", @"Help me stop scrolling", @"The longer you scroll, the more TikTok fades. Then your feed stops.");
+    if ([self isOn:@"sov_calm_drain"]) {
+        add(@"sov_calm_color", @"Fade the picture", @"");
+        if ([self isOn:@"sov_calm_color"]) add(@"sov_calm_drainHow", @"How your videos fade", @"");
+        add(@"sov_calm_soft", @"Fade the sound", @"");
+    }
+    add(@"sov_nextByItself", @"Go to the next video by itself", @"When a video ends, TikTok goes to the next one.");
+    add(@"sov_bg_audio", @"Play with the screen off", @"Your video keeps playing when you lock your phone, with headphones or in the car.");
+    add(@"sov_lock", @"Lock TikTok", @"Asks for Face ID or your passcode when you open TikTok.");
     return rows;
 }
 
@@ -488,6 +505,12 @@ NSDictionary<NSString *, NSString *> *SovOldNames(void);          // SovereignMo
 
 #pragma mark - Reading and writing
 
++ (NSString *)waitsFor:(SovHomeRow *)row {
+    NSString *first = nil, *key = row[@"needs"];
+    for (int i = 0; key && i < 5; i++, key = [self rowForKey:key][@"needs"]) if (![self isOn:key]) first = key;
+    return first;
+}
+
 + (BOOL)isOn:(NSString *)key {
     if (sovStored(key)) return YES;
     for (NSString *other in [self rowForKey:key][@"also"]) if (sovStored(other)) return YES;
@@ -495,6 +518,7 @@ NSDictionary<NSString *, NSString *> *SovOldNames(void);          // SovereignMo
 }
 
 static void store(NSString *key, id value) {
+    [SovereignMeet settled:key];
     if (value && value != (id)[NSNull null]) [ud() setObject:value forKey:key]; else [ud() removeObjectForKey:key];
 }
 
@@ -519,7 +543,7 @@ static void settle(void) {
         // -[TTKMediaPlaybackCore videoEngineDidFinish:error:] only reports a loop, which is
         // what moves the feed on, when looping is allowed.
         @{@"a": @"sov_loopKiller", @"b": @"sov_nextByItself", @"text": @"A video that only plays once never moves on to the next one."},
-        @{@"a": @"sov_autoplayOff", @"b": @"sov_nextByItself", @"text": @"The next video comes up paused."},
+        @{@"a": @"sov_autoplayOff", @"b": @"sov_nextByItself", @"text": @"The next video starts paused."},
     ];
 }
 + (NSArray<NSDictionary *> *)conflicts {
@@ -550,7 +574,7 @@ static void settle(void) {
 static NSArray *adKeys(void) {
     return @[@"sov_ads", @"sov_dropDisguised", @"sov_dropLiveShop", @"sov_dropPromoText", @"sov_killSearchAds", @"sov_commentAdExcision",
              @"sov_skipTopViewAds", @"sov_noPersonalizedAds", @"sov_skipShopVideos", @"sov_killShopCard", @"sov_killShopTab",
-             @"sov_killProductAnchors", @"sov_killAddToCart", @"sov_killEcomStickers", @"sov_killLiveShopping",
+             @"sov_killProductAnchors", @"sov_killEcomStickers", @"sov_killLiveShopping",
              @"sov_idfaZero", @"sov_adBeaconBlock", @"sov_silenceOMSDK", @"sov_appsflyerFirewall"];
 }
 
@@ -604,15 +628,15 @@ static NSString *whyLeftAlone(NSDictionary *r) {
 
     return @[
         @{@"title": @"Recommended", @"symbol": @"crown.fill", @"values": start,
-          @"detail": @"How Sovereign starts out. No ads, Shop, LIVE or repeats, and nothing you need to think about."},
+          @"detail": @"The settings Sovereign starts with. You won\u2019t see ads, Shop videos, LIVEs from strangers or repeat videos."},
         @{@"title": @"Just the ads", @"symbol": @"nosign", @"values": justAds,
-          @"detail": @"Regular TikTok minus the ads, Shop and ad trackers. Your rules, history and playback settings stay. Most other switches turn off."},
+          @"detail": @"Normal TikTok without ads, the Shop and ad trackers. You keep your rules, history and playback settings. Most other settings turn off."},
         @{@"title": @"Calm", @"symbol": @"leaf.fill", @"values": calm,
-          @"detail": @"No ads, a limit on scrolling, and no red dots or streaks."},
+          @"detail": @"You won\u2019t see ads, red dots or streaks, and Sovereign helps you stop scrolling."},
         @{@"title": @"Private", @"symbol": @"hand.raised.fill", @"values": private,
-          @"detail": @"No ads or ad trackers. Nobody sees that you read a message, watched a story, visited a profile, or that you're online."},
+          @"detail": @"You won\u2019t get ads or ad trackers. People don\u2019t see that you read their message, watched their story, visited their profile or that you\u2019re online."},
         @{@"title": @"Everything on", @"symbol": @"square.stack.3d.up.fill", @"values": all, @"all": @YES,
-          @"detail": @"Every switch that isn't risky, doesn't break anything and doesn't take buttons away."},
+          @"detail": @"Turns on every setting that isn\u2019t risky, doesn\u2019t break anything and doesn\u2019t remove buttons."},
     ];
 }
 
@@ -628,7 +652,7 @@ static NSString *whyLeftAlone(NSDictionary *r) {
 
 // What Sovereign remembers rather than what you chose.
 static BOOL isMemory(NSString *key) {
-    return [@[@"sov_seen_ids", @"sov_vids_session", @"sov_vids_today", @"sov_today_stamp", @"sov_calm_breathLog", @"sov_newsState", @"sov_storyQuietSeen", @"sov_crashes", @"sov_setup", @"sov_welcomed", @"sov_moved", @"sov_hadBefore", @"sov_tipsLog", @"sov_calm_onlyUntil", kUndo] containsObject:key];
+    return [@[@"sov_seen_ids", @"sov_vids_session", @"sov_vids_today", @"sov_today_stamp", @"sov_calm_breathLog", @"sov_newsState", @"sov_storyQuietSeen", @"sov_crashes", @"sov_setup", @"sov_meet", @"sov_meetLog", @"sov_calm_fadeTold", @"sov_newDefaults", @"sov_welcomed", @"sov_moved", @"sov_hadBefore", @"sov_tipsLog", @"sov_calm_onlyUntil", kUndo] containsObject:key];
 }
 // Choices that belong to today. They stay out of a backup, but starting over ends them.
 static BOOL isPassing(NSString *key) {
@@ -684,7 +708,7 @@ static NSString *readable(NSDictionary *r, id value) {
         if ([key isEqual:SovHomeRulesKey]) {
             NSUInteger n = [[SovereignRules shared] readImport:want error:nil].fresh.count;
             c.title = n == 1 ? @"Adds 1 rule" : [NSString stringWithFormat:@"Adds %lu rules", (unsigned long)n];
-            c.detail = @"Adds the ones you don't have yet. You won't lose anything you've muted since.";
+            c.detail = @"Adds the rules you don\u2019t have yet. You keep everything you\u2019ve muted since then.";
             if (n) [out addObject:c];
             return;
         }
@@ -730,6 +754,7 @@ static NSString *readable(NSDictionary *r, id value) {
         }
     }
     if (!before.count && !absent.count && !rules.count) return;
+    [SovereignMeet settled:nil];
     [ud() setObject:@{@"name": name ?: @"", @"before": before, @"absent": absent, @"rules": rules} forKey:kUndo];
     settle();
 }

@@ -191,7 +191,7 @@ static BOOL sovCommentsUp;
 - (void)p_end {
     UIView *host = self.page.viewIfLoaded;
     if (self.end || !host.window) return;
-    SovReelEnd *end = self.onEnd ? self.onEnd() : [[SovReelEnd alloc] initWithTitle:@"That was the last one" line:nil];
+    SovReelEnd *end = self.onEnd ? self.onEnd() : [[SovReelEnd alloc] initWithTitle:@"That was the last video" line:nil];
     self.end = end;
     __weak SovereignReel *me = self;
     __weak SovReelEnd *weakEnd = end;
@@ -264,7 +264,7 @@ static BOOL sovCommentsUp;
     };
     UILabel *head = text(title, UIFontTextStyleTitle1, UIFontDescriptorTraitBold, UIColor.labelColor);
     head.accessibilityTraits |= UIAccessibilityTraitHeader;
-    UILabel *body = text(line, UIFontTextStyleBody, 0, UIColor.secondaryLabelColor), *rest = text(@"That\u2019s all of them. You can close TikTok now.", UIFontTextStyleBody, 0, UIColor.secondaryLabelColor);
+    UILabel *body = text(line, UIFontTextStyleBody, 0, UIColor.secondaryLabelColor), *rest = text(@"You\u2019ve seen all the videos. You can close TikTok now.", UIFontTextStyleBody, 0, UIColor.secondaryLabelColor);
 
     __weak SovReelEnd *me = self;
     UIButtonConfiguration *fill = [UIButtonConfiguration filledButtonConfiguration];

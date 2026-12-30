@@ -196,14 +196,14 @@ int main(void) { @autoreleasepool {
     // --- the menu and the settings ---------------------------------------------------------
     NSString *(^menu)(void) = ^{ return [[[SovereignHub actions] valueForKey:@"title"] componentsJoinedByString:@", "]; };
     same(menu(), @"Listen, Session");
-    [L startFor:0]; same(menu(), @"Stop listening, Session"); [L stop];
+    [L startFor:0]; same(menu(), @"Turn off Listen, Session"); [L stop];
     [ud setBool:NO forKey:@"sov_player_listen"]; same(menu(), @"Session"); [ud setBool:YES forKey:@"sov_player_listen"];
     SovListenChoices *sheet = ((UINavigationController *)[SovListenChoices sheet]).viewControllers.firstObject;
     NSMutableArray *rows = [NSMutableArray array];
     for (NSInteger i = 0; i < [sheet tableView:sheet.tableView numberOfRowsInSection:0]; i++) {
         [rows addObject:((UIListContentConfiguration *)[sheet tableView:sheet.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:i inSection:0]].contentConfiguration).text];
     }
-    same([rows componentsJoinedByString:@", "], @"Until I stop, 10 minutes, 30 minutes, 1 hour");
+    same([rows componentsJoinedByString:@", "], @"Until I turn it off, 10 minutes, 30 minutes, 1 hour");
     NSMutableDictionary *home = [NSMutableDictionary dictionary];
     for (SovHomeGroup *g in [SovHomeCatalog groups]) for (NSDictionary *s in g.sections) for (NSDictionary *r in s[@"rows"]) if (r[@"key"]) home[r[@"key"]] = g.title;
     same(home[@"sov_player_listen"], @"Playing and saving");
@@ -280,7 +280,7 @@ int main(void) { @autoreleasepool {
     }
 
     // --- the pill -----------------------------------------------------------------------------
-    for (NSString *text in @[@"Listening", @"Listening, 60 min", @"Stops after this video"]) {
+    for (NSString *text in @[@"Listening", @"Listening, 60 min", @"Stopping after this video"]) {
         SovListenPill *pill = [SovListenPill buttonWithType:UIButtonTypeCustom];
         [pill showText:text spoken:@"x" symbol:@"waveform"];
         CGSize z = [pill systemLayoutSizeFittingSize:UILayoutFittingCompressedSize];

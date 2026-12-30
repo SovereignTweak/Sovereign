@@ -2,6 +2,7 @@
 #import "SovereignCore.h"
 #import "SovereignListen.h"
 #import "SovereignManager.h"
+#import "SovereignMeet.h"
 #import "SovereignPlayer.h"
 #import "SovereignSession.h"
 #import <objc/message.h>
@@ -83,7 +84,10 @@ static BOOL sovFree(UIViewController *page) {
 - (void)looped:(UIViewController *)page {
     if (![page isKindOfClass:NSClassFromString(@"AWENewFeedTableViewController")]) return;
     NSString *item = sovString(sovValue(page, @"currentAweme"), @"itemID");
-    if ([self played:item atMost:[SovereignManager on:@"sov_nextByItself"] ? 1 : [SovereignAdvance plays]]) [self p_next:page];
+    BOOL one = [SovereignManager on:@"sov_nextByItself"];
+    if (![self played:item atMost:one ? 1 : [SovereignAdvance plays]]) return;
+    [self p_next:page];
+    if (!one && ![SovereignListen on] && self.free(page)) [[SovereignMeet shared] looped];
 }
 
 - (void)onPage:(UIViewController *)page {

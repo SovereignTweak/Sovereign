@@ -1,5 +1,6 @@
 #import "TikTok.h"
 #import "SovereignManager.h"
+#import "SovereignGlass.h"
 
 // ============================================================================
 // Sovereign - features TikTok finished and left switched off, or on but narrow.
@@ -26,6 +27,8 @@ static NSDictionary *sovAnswers(void) {
 		if ([SovereignManager on:@"sov_notInterested"]) d[@"dislike_to_main_area"] = @2;
 		// Merged into TikTok's own answer: from 20 s long (60) and watched for 5 s (30).
 		if ([SovereignManager on:@"sov_resumeMore"]) d[@"feed_play_progress_continue_config"] = @{@"enable": @YES, @"duration": @20000, @"playback": @5000, @"maxcount": @200};
+		// The glass look. What each of these decides is in SovereignGlass.h.
+		[d addEntriesFromDictionary:[SovereignGlass answersForBar:[SovereignManager on:@"sov_glassBar"] menus:[SovereignManager on:@"sov_glassMenus"]]];
 		all = [d copy];
 	});
 	return all;
@@ -38,7 +41,9 @@ static NSDictionary *sovAnswers(void) {
 	id ours = [key isKindOfClass:[NSString class]] ? sovAnswers()[key] : nil;
 	if (!ours) return theirs;
 	if (![ours isKindOfClass:[NSDictionary class]]) return ours;
-	if (![theirs isKindOfClass:[NSDictionary class]]) return theirs;     // the list of places it works in is theirs
+	// The first time theirs is nil, and TikTok goes on to ask what its server said. That has the list of
+	// places a video can continue in, so that one waits for it. Glass is asked only once, and ours is whole.
+	if (![theirs isKindOfClass:[NSDictionary class]]) return [SovereignGlass owns:key] ? ours : theirs;
 	NSMutableDictionary *both = [theirs mutableCopy];
 	[both addEntriesFromDictionary:ours];
 	return both;
@@ -103,24 +108,15 @@ static NSDictionary *sovAnswers(void) {
 
 // TikTok stores the video on screen every time you leave, but puts it back only if
 // iOS closed the app, and only for three hours. For every other ending it asks here,
-// and the answer is always NO.
+// and the answer is always NO. The three hours stay TikTok's: a day of it meant that TikTok
+// opened in the morning with the last video of the night.
 //   TTKFeedAbnormalRecoveryComponent -canRecoverWhenLastExitReasonIs:       B24@0:8q16
-//   TTKFeedAbnormalRecoverManager    -abnoralRecoveryExpireTimeInSeconds    q16@0:8   (their spelling)
 // If that video is what crashes TikTok, SovereignGuard turns this off at the third start.
 %hook TTKFeedAbnormalRecoveryComponent
 
 - (BOOL)canRecoverWhenLastExitReasonIs:(NSInteger)reason {
 	if ([SovereignManager on:@"sov_comeBack"]) return YES;
 	return %orig;
-}
-
-%end
-
-%hook TTKFeedAbnormalRecoverManager
-
-- (NSInteger)abnoralRecoveryExpireTimeInSeconds {
-	NSInteger theirs = %orig;
-	return [SovereignManager on:@"sov_comeBack"] ? MAX(theirs, 24 * 3600) : theirs;
 }
 
 %end

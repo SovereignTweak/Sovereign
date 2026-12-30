@@ -529,7 +529,7 @@ static const CGFloat kGap = 6, kSide = 16;
     top.spacing = 4;
 
     UILabel *sorry = [UILabel new];
-    sorry.text = @"Some pictures didn\u2019t load. Tapping one still works.";
+    sorry.text = @"Some pictures didn\u2019t load. You can still tap them to jump there.";
     sorry.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
     sorry.textColor = UIColor.secondaryLabelColor;
     sorry.adjustsFontForContentSizeCategory = YES;

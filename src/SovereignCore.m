@@ -129,18 +129,21 @@ static NSString *sovPitchInCaption(NSString *caption) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         strong = @[@"#tiktokshop", @"#ttshop", @"#shopwithtiktok", @"#tiktokmademebuyit", @"#sponsored",
-                   @"#paidpartner", @"#commissionearned", @"#commissionsearned", @"#affiliate",
+                   @"#commissionearned", @"#commissionsearned", @"#affiliate",
                    @"#dealsforyou", @"#giftedbybrand", @"orange cart", @"yellow basket", @"yellow cart"];
         weak = @[@"tiktok shop", @"pricing mistake", @"pricing error", @"price mistake", @"price error",
                  @"price glitch", @"pricing glitch", @"glitch price", @"messed up the price", @"wrong price",
                  @"before they fix", @"run don't walk", @"run don\u2019t walk", @"link below", @"tap the link",
                  @"flash sale", @"selling out", @"sold out", @"back in stock", @"restock", @"free shipping",
                  @"% off", @"coupon", @"add to cart", @"grab yours", @"get yours", @"while it lasts",
-                 @"while supplies last", @"#deal", @"#sale", @"#ad "];
+                 @"while supplies last", @"#deal", @"#sale", @"#ad ", @"#paidpartner"];
     });
     NSString *s = [caption.lowercaseString stringByAppendingString:@" "];
-    for (NSString *p in strong) if ([s containsString:p]) return p;
     NSMutableArray *hits = [NSMutableArray array];
+    // Somebody who writes every hashtag there is wants to be seen, and the Shop's are only two of forty. The
+    // same goes for #PaidPartnership: TikTok's own label says whether it's true (tests/backtest: 18 of 18 were not).
+    BOOL pile = [s componentsSeparatedByString:@"#"].count > 21;
+    for (NSString *p in strong) if ([s containsString:p]) { if (!pile || ![p hasPrefix:@"#"]) return p; [hits addObject:p]; break; }
     for (NSString *p in weak) if ([s containsString:p]) [hits addObject:[p stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]];
     return hits.count >= 2 ? [hits componentsJoinedByString:@"\" and \""] : nil;
 }
@@ -224,7 +227,7 @@ static NSArray<SovereignBoost *> *sovBoosts(id aweme) {
     id payload = sovValue(aweme, @"originAdInfo");
     if (sovBool(aweme, @"isAds") || (payload && !sovBool(payload, @"isEmpty"))) {
         sig |= SovSignalAd;
-        [why addObject:@"TikTok served this as an ad"];
+        [why addObject:@"TikTok showed you this as an ad"];
     }
     if (sovBool(aweme, @"isSoftAds")) {
         sig |= SovSignalSoftAd;
@@ -232,7 +235,7 @@ static NSArray<SovereignBoost *> *sovBoosts(id aweme) {
     }
     if (sovBool(commerce, @"isPseudoAd")) {
         sig |= SovSignalPseudoAd;
-        [why addObject:@"A paid placement TikTok treats like a normal video"];
+        [why addObject:@"Someone paid for this video, but TikTok treats it like a normal one"];
     }
 
     id extras = sovValue(aweme, @"i18nAnchorsExtras");
@@ -298,9 +301,9 @@ static NSArray<SovereignBoost *> *sovBoosts(id aweme) {
                : (sig & SovSignalLiveShop)  ? @"LIVE shopping"
                : (sig & SovSignalShop)      ? @"Shop video"
                : (sig & SovSignalDisclosed) ? @"Paid content"
-               : (sig & SovSignalPromoText) ? @"Reads like a sales pitch"
+               : (sig & SovSignalPromoText) ? @"The caption sounds like a sales pitch"
                : (sig & SovSignalHeated)    ? @"Boosted by TikTok"
-                                            : @"Nothing commercial found";
+                                            : @"This video isn\u2019t selling anything";
     return v;
 }
 
@@ -310,6 +313,7 @@ static NSArray<SovereignBoost *> *sovBoosts(id aweme) {
 
 - (BOOL)shouldDrop {
     SovSignal s = self.signals;
+    if ([SovereignFeedFilter onlyAds]) return NO;
     if ((s & (SovSignalAd | SovSignalSoftAd)) && [SovereignManager on:@"sov_ads"]) return YES;
     if ((s & (SovSignalPseudoAd | SovSignalDisclosed)) && [SovereignManager on:@"sov_dropDisguised"]) return YES;
     if ((s & SovSignalShop) && [SovereignManager on:@"sov_skipShopVideos"]) return YES;
@@ -349,7 +353,7 @@ static void sovPost(NSNotificationName name, NSDictionary *info) {
 + (void)postShown:(id)model { [self postShown:model forYou:YES]; }
 + (void)postBlocked:(id)model reason:(SovereignReason *)reason where:(NSString *)where {
     SovereignVerdict *verdict = [SovereignVerdict verdictForModel:model];
-    if (!verdict) return;
+    if (!verdict || [reason.source isEqual:@"feed.onlyAds"]) return;
     NSMutableDictionary *info = [@{@"model": model, @"verdict": verdict, @"where": where ?: @""} mutableCopy];
     info[@"rule"] = reason.text;
     info[@"source"] = reason.source;
@@ -382,7 +386,13 @@ static NSMutableArray *sovPageRules(void) {
     @synchronized (self) { [sovPageRules() addObject:[rule copy]]; }
 }
 
+// The feed the other way around: for the deals, or to see what is being sold. It goes before the switches that block
+// ads, and what it leaves out is no news: it's not counted, and not in the history.
+static NSString *const kOnlyAds = @"feed.onlyAds";
++ (BOOL)onlyAds { return [SovereignManager on:@"sov_onlyAds"]; }
+
 + (SovereignReason *)ruleBlocking:(id)model {
+    if ([self onlyAds] && ![SovereignVerdict verdictForModel:model].isCommercial) return [SovereignReason text:@"Not an ad" source:kOnlyAds];
     SovereignReason *why = [SovereignFeed reasonToDrop:model];
     if (why) return why;
     NSArray *rules;
@@ -409,10 +419,11 @@ static NSMutableArray *sovPageRules(void) {
     Class aweme = NSClassFromString(@"AWEAwemeModel");
     NSMutableArray *kept = [NSMutableArray arrayWithCapacity:list.count];
     NSMutableArray *dropped = [NSMutableArray array];   // @[model] or @[model, reason]
+    BOOL only = [self onlyAds];                         // there are few enough of them: one may come back
     for (id item in list) {
         if (![item isKindOfClass:aweme]) { [kept addObject:item]; continue; }
         BOOL drop = [SovereignVerdict verdictForModel:item].shouldDrop;
-        SovereignReason *why = drop ? nil : [SovereignFeed reasonAlreadySeen:item] ?: [self ruleBlocking:item];
+        SovereignReason *why = drop ? nil : (only ? nil : [SovereignFeed reasonAlreadySeen:item]) ?: [self ruleBlocking:item];
         if (drop || why) [dropped addObject:why ? @[item, why] : @[item]];
         else [kept addObject:item];
     }

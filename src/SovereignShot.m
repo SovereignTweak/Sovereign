@@ -69,8 +69,8 @@ static void sovFace(UIButton *b, NSString *title, NSString *symbol) {
     CGFloat w = tall ? 52 : 92, h = MIN(92, w * pixels.height / MAX(1, pixels.width));
     [picture setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
 
-    _title = sovText(@"Clean frame", UIFontTextStyleHeadline, UIColor.whiteColor);
-    _size = sovText([NSString stringWithFormat:@"%.0f \u00d7 %.0f, no buttons", pixels.width, pixels.height], UIFontTextStyleFootnote, [UIColor colorWithWhite:1 alpha:0.65]);
+    _title = sovText(@"Clean screenshot", UIFontTextStyleHeadline, UIColor.whiteColor);
+    _size = sovText([NSString stringWithFormat:@"%.0f \u00D7 %.0f, without buttons", pixels.width, pixels.height], UIFontTextStyleFootnote, [UIColor colorWithWhite:1 alpha:0.65]);
     __weak SovShotCard *me = self;
     _saveButton = [UIButton buttonWithType:UIButtonTypeSystem primaryAction:[UIAction actionWithHandler:^(UIAction *a) { [me saveFrame]; }]];
     sovFace(_saveButton, @"Save", @"square.and.arrow.down");
@@ -185,7 +185,7 @@ static void sovFace(UIButton *b, NSString *title, NSString *symbol) {
 
 + (NSArray<NSDictionary *> *)settingsRows {
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{kShot: @YES}];
-    return @[@{@"key": kShot, @"title": @"Clean screenshots", @"detail": @"After you screenshot a video, offers a version without the buttons, plus the link."}];
+    return @[@{@"key": kShot, @"title": @"Clean screenshots", @"detail": @"After you take a screenshot of a video, Sovereign offers you a copy without the buttons, and the link."}];
 }
 
 + (void)install {

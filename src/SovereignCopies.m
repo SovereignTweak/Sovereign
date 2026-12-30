@@ -65,9 +65,9 @@ static NSString *sovDay(NSDate *d) {
     dispatch_async(dispatch_get_main_queue(), ^{ if ([SovereignManager on:kOn]) [self.shared p_ask]; });
     // The first row moves here from the built-in list, so that the two sit together.
     [SovereignRegistry addSection:@"Repeats in your feed" rows:@[
-        @{@"key": @"sov_dedupe", @"title": @"Skip videos you\u2019ve seen", @"detail": @"Remembers the last 4,000.", @"was": @"dedupe skip already-seen"},
-        @{@"key": kOn, @"title": @"Skip re-uploads of videos you\u2019ve seen", @"detail": @"When TikTok counts them as the same video.",
-          @"note": @"Needs Remember videos, or it starts over each time you open TikTok.", @"was": @"copies copy duplicate repost same video again"},
+        @{@"key": @"sov_dedupe", @"title": @"Skip videos you\u2019ve seen", @"detail": @"Sovereign remembers the last 4,000 videos you\u2019ve seen and keeps them out of For You.", @"was": @"dedupe skip already-seen"},
+        @{@"key": kOn, @"title": @"Skip re-uploads of videos you\u2019ve seen", @"detail": @"Skips a video if someone else posted the same one and you\u2019ve already seen it.",
+          @"note": @"This needs Remember videos. Without it, Sovereign forgets what you\u2019ve seen each time you close TikTok.", @"was": @"copies copy duplicate repost same video again"},
     ]];
 }
 
@@ -118,7 +118,7 @@ static NSString *sovDay(NSDate *d) {
     NSNumber *last;
     @synchronized (self) { last = _new[@(group)] ?: _old[@(group)]; }
     if (!last || last.unsignedLongLongValue == sovNumber(sovString(model, @"itemID"))) return nil;
-    return [SovereignReason text:@"TikTok counts it as a video you\u2019ve seen" source:@"feed.copy"];
+    return [SovereignReason text:@"TikTok says you\u2019ve already seen this video" source:@"feed.copy"];
 }
 
 // What the history remembers, once. Until it has answered a copy can come through.
@@ -200,10 +200,10 @@ static NSString *sovDay(NSDate *d) {
         if (rows.count && [rows[0][2] isEqual:e]) continue;
         if (shown == 3) { more++; continue; }
         shown++;
-        [rows addObject:@[[@"One you saw " stringByAppendingString:[ago localizedStringForDate:e.date relativeToDate:now]],
+        [rows addObject:@[[@"A post you saw " stringByAppendingString:[ago localizedStringForDate:e.date relativeToDate:now]],
                           e.handle ? [@"@" stringByAppendingString:e.handle] : e.name ?: @"Open", e]];
     }
-    if (more) [rows addObject:@[@"Others you saw", @(more).stringValue]];
+    if (more) [rows addObject:@[@"Other posts you saw", @(more).stringValue]];
     return rows;
 }
 
@@ -257,7 +257,7 @@ static NSString *sovNamed(NSArray *used, NSArray<NSArray<NSString *> *> *names) 
     // ask, but it was NO on 13 of 13 videos, two of them called "original sound".
     unsigned long long source = sovNumber(sovValue(sovValue(sovValue(model, @"music"), @"extraModel"), @"extractItemId"));
     unsigned long long item = sovNumber(sovString(model, @"itemID"));
-    if (source && source == item) add(@"Sound", @"Its own");
+    if (source && source == item) add(@"Sound", @"TikTok\u2019s own");
     else if (source && item) {
         SovJournalEntry *e = [SovJournalEntry new];
         e.item = @(source).stringValue;

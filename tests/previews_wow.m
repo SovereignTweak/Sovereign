@@ -78,7 +78,7 @@ static SovPoint *sovSample(void) {
 }
 
 #define SCREEN(name) @interface name : NSObject @end @implementation name + (UIViewController *)sovPreview
-static SovBreathCard *sovBreath(void) { return [[SovBreathCard alloc] initWithWhy:@"Third time this hour" turned:4 asked:9]; }
+static SovBreathCard *sovBreath(void) { return [[SovBreathCard alloc] initWithWhy:@"This is the third time you\u2019ve opened your feed this hour" turned:4 asked:9]; }
 SCREEN(SovWowBreath) { sovRest(sovBreath()); return nil; } @end
 SCREEN(SovWowBreathAsk) { SovBreathCard *c = sovBreath(); sovRest(c); [c finish]; return nil; } @end
 SCREEN(SovWowGoodCall) { SovBreathCard *c = sovBreath(); sovRest(c); [c finish]; [c p_turn]; return nil; } @end
@@ -111,7 +111,7 @@ SCREEN(SovWowPill) {
 } @end
 SCREEN(SovWowPointWait) { return sovPoint(nil, nil, YES); } @end
 SCREEN(SovWowPoint) { return sovPoint(sovSample(), nil, NO); } @end
-SCREEN(SovWowPointNo) { return sovPoint(nil, @"There are no captions to read for this video.", NO); } @end
+SCREEN(SovWowPointNo) { return sovPoint(nil, @"This video has no captions to read.", NO); } @end
 SCREEN(SovWowPointLarge) {
     if (@available(iOS 17.0, *)) sovRoot().view.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategoryAccessibilityLarge;
     return sovPoint(sovSample(), nil, NO);

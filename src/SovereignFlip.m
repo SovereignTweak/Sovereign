@@ -77,8 +77,8 @@ void sovFeelMotion(CMMotionManager *motion, CMAccelerometerHandler felt) {
     [nc addObserver:me selector:@selector(p_back) name:UIApplicationDidBecomeActiveNotification object:nil];
     [nc addObserver:me selector:@selector(p_close) name:UIDeviceProximityStateDidChangeNotification object:nil];
     [nc addObserver:me selector:@selector(playbackChanged) name:SovGuardChangedNotification object:nil];    // Sovereign off as a whole
-    return @{@"key": kFlip, @"title": @"Flip your phone over to pause", @"keep": @YES, @"was": @"flip face down table",
-             @"detail": @"Put your phone face down and the video pauses. Pick it up and it keeps playing."};
+    return @{@"key": kFlip, @"title": @"Flip my phone over to pause", @"keep": @YES, @"was": @"flip face down table",
+             @"detail": @"Put your phone face down to pause the video. Pick it up to keep watching."};
 }
 - (void)observeValueForKeyPath:(NSString *)key ofObject:(id)o change:(NSDictionary *)c context:(void *)ctx { [self playbackChanged]; }
 

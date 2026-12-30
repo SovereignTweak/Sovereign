@@ -3,6 +3,7 @@
 #import "SovereignCore.h"
 #import "SovereignFiles.h"
 #import "SovereignGood.h"
+#import "SovereignJournal.h"
 #import "SovereignListen.h"
 #import "SovereignManager.h"
 #import "SovereignPlayer.h"
@@ -17,9 +18,17 @@ static NSString *const kRow = @"sovereign_settings";
 @implementation SovereignScreen
 
 + (void)install {
+    [SovereignHub addAction:@"Back to normal videos" symbol:@"stop.circle" order:44 visible:^BOOL { return [SovereignFeedFilter onlyAds]; } handler:^(id model, UIViewController *from) {
+        [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"sov_onlyAds"];
+    }];
     NSNotificationCenter *c = NSNotificationCenter.defaultCenter;
     [c addObserverForName:UIApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) { [SovereignFiles tidy]; }];
     [c addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:nil usingBlock:^(NSNotification *n) { [[SovereignWellbeing shared] beginSession]; }];
+}
+
+static void sovNext(UIViewController *page) {
+    SEL next = NSSelectorFromString(@"scrollToNextVideo");
+    if ([page respondsToSelector:next]) ((void (*)(id, SEL))objc_msgSend)(page, next);
 }
 
 #pragma mark - A video came up
@@ -52,8 +61,24 @@ static NSString *const kRow = @"sovereign_settings";
     if (item && [item isEqual:passed]) return;
     passed = item;
     if (blocked) [SovereignBus postBlocked:model reason:why where:@"on screen"];
-    SEL next = NSSelectorFromString(@"scrollToNextVideo");
-    if ([page respondsToSelector:next]) ((void (*)(id, SEL))objc_msgSend)(page, next);
+    sovNext(page);
+    if (blocked && [SovereignFeedFilter onlyAds]) [self p_chase:item on:page since:CACurrentMediaTime()];
+}
+
+// Only ads: a page of eight often has one or none, so the next one is usually still on its way, and a scroll at
+// the end of the list does nothing. Quiet meanwhile, and on as soon as there is something to go to.
++ (void)p_chase:(NSString *)item on:(UIViewController *)page since:(CFTimeInterval)since {
+    __weak UIViewController *weak = page;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        UIViewController *there = weak;
+        BOOL still = there.viewIfLoaded.window && [sovString(sovValue(there, @"currentAweme"), @"itemID") isEqual:item];
+        if (!still || ![SovereignFeedFilter onlyAds]) return;
+        double waited = CACurrentMediaTime() - since;
+        if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive || waited > 30) { [SovereignPlayer.shared.player play]; return; }     // no more to be had: then this one plays
+        if (waited < 1) { [SovereignPlayer.shared.player pause]; sovJournalToast(@"Looking for the next ad", there.view, nil); }
+        sovNext(there);
+        [self p_chase:item on:there since:since];
+    });
 }
 
 + (void)startsOver:(id)player {

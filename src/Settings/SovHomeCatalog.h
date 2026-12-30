@@ -49,6 +49,7 @@ extern NSString *const SovHomeRulesKey;
 
 // What is stored, even while Sovereign is switched off as a whole.
 + (BOOL)isOn:(NSString *)key;
++ (NSString *)waitsFor:(SovHomeRow *)row;             // the switch to turn on first, or nil. What that one needs counts, too
 + (void)set:(BOOL)on row:(SovHomeRow *)row;
 
 // Switches working against each other right now.

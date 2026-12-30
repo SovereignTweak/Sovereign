@@ -1,5 +1,5 @@
 #import "SovereignPoint.h"
-#import "SovereignTips.h"
+#import "SovereignMeet.h"
 #import "SovereignCore.h"
 #import "SovereignInspector.h"
 #import "SovereignLens.h"
@@ -187,8 +187,8 @@ static Class<SovMind> sovMind(void) {
     if (_asker) return nil;
     Class<SovMind> mind = sovMind();
     NSString *s = mind ? [mind state] : @"phone";
-    return [@{@"off": @"Turn on Apple Intelligence in the iPhone's Settings to use it.", @"loading": @"Your iPhone is still getting its AI model ready.",
-              @"old": @"It needs iOS 26.", @"phone": @"This iPhone doesn\u2019t have its own AI model."} objectForKey:s];
+    return [@{@"off": @"To use this, turn on Apple Intelligence in your iPhone\u2019s Settings.", @"loading": @"Your iPhone is still getting its AI model ready.",
+              @"old": @"This needs iOS 26.", @"phone": @"This iPhone doesn\u2019t have its own AI model."} objectForKey:s];
 }
 + (BOOL)canAsk { return [self whyNot] == nil; }
 
@@ -233,7 +233,7 @@ static NSString *const kHow =
     NSString *caption = sovNeat(sovString(model, @"descriptionString"), 300);
     [[SovereignSpoken shared] read:model again:YES then:^(SovSaidVideo *said) {
         NSArray<SovSaidLine *> *lines = said.lines;
-        if (said.state != SovSaidReady || lines.count < 3) { done(nil, @"There are no captions to read for this video."); return; }
+        if (said.state != SovSaidReady || lines.count < 3) { done(nil, @"This video has no captions to read."); return; }
         NSArray<NSArray<SovSaidLine *> *> *cut = [SovPoint partsOf:lines];
         NSArray<NSString *> *texts = [SovPoint textsFor:cut];
         NSMutableArray<SovPoint *> *parts = [NSMutableArray array];
@@ -246,7 +246,7 @@ static NSString *const kHow =
                 next = nil;
                 if (p && item) [known setObject:p forKey:item];
                 [SovereignInspector log:[NSString stringWithFormat:@"point: %lu lines, %lu parts, %.1f s", (unsigned long)lines.count, (unsigned long)texts.count, -start.timeIntervalSinceNow]];
-                done(p, p ? nil : @"It couldn\u2019t make sense of this one.");
+                done(p, p ? nil : @"The AI model couldn\u2019t make sense of this video.");
                 return;
             }
             NSString *prompt = [NSString stringWithFormat:@"%@Captions:\n%@", caption ? [NSString stringWithFormat:@"The maker's own title: %@\n\n", caption] : @"", texts[i]];
@@ -255,7 +255,7 @@ static NSString *const kHow =
                 if (p) [parts addObject:p];
                 else {
                     [SovereignInspector log:[@"point: " stringByAppendingString:problem ?: answer ?: @"nothing"]];
-                    if (texts.count == 1) { next = nil; done(nil, [problem containsString:@"uardrail"] || [problem containsString:@"efus"] || [problem containsString:@"ensitive"] ? @"Your iPhone\u2019s AI model won\u2019t talk about this one." : @"It couldn\u2019t make sense of this one."); return; }
+                    if (texts.count == 1) { next = nil; done(nil, [problem containsString:@"uardrail"] || [problem containsString:@"efus"] || [problem containsString:@"ensitive"] ? @"Your iPhone\u2019s AI model won\u2019t sum up this video." : @"The AI model couldn\u2019t make sense of this video."); return; }
                 }
                 next(i + 1);
             }];
@@ -271,7 +271,7 @@ static NSString *const kHow =
                     handler:^(id model, UIViewController *from) { [SovPointScreen presentFrom:from model:model]; }];
     [SovereignRegistry addSection:@"Get to the point" rows:@[
         @{@"key": kPointOn, @"title": @"Get to the point", @"keep": @YES, @"needs": @"sov_spoken", @"was": @"ai summary summarize tldr answer jump apple intelligence long video",
-          @"detail": @"In the Sovereign menu on longer videos with talking. The AI model on your iPhone reads the captions, tells you what it comes down to and jumps there.",
+          @"detail": @"In the Sovereign menu, on long videos with talking. The AI model on your iPhone reads the captions, tells you the main point and jumps to that part of the video.",
           @"note": @"Nothing leaves your phone. Needs Apple Intelligence."},
     ]];
 }
@@ -323,7 +323,7 @@ static NSString *const kHow =
 }
 
 + (void)presentFrom:(UIViewController *)from model:(id)model {
-    [SovereignTips used:@"point"];
+    [SovereignMeet used:@"point"];
     SovPointScreen *me = [self new];
     me->_model = model;
     UINavigationController *nav = sovNav(me);
@@ -349,7 +349,7 @@ static UILabel *sovWords(NSString *text, UIFontTextStyle style, UIFontWeight wei
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"The point";
+    self.title = @"The main point";
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(p_close)];
     UIScrollView *scroll = [UIScrollView new];
     scroll.translatesAutoresizingMaskIntoConstraints = NO;
@@ -390,7 +390,7 @@ static UILabel *sovWords(NSString *text, UIFontTextStyle style, UIFontWeight wei
             b.image = [UIImage systemImageNamed:@"scope"];
             b.imagePadding = 8;
             double saves = point.at - now;
-            if (saves >= 10) b.subtitle = [NSString stringWithFormat:@"Saves you %@", sovDuration(round(saves))];
+            if (saves >= 10) b.subtitle = [NSString stringWithFormat:@"Skips %@ of the video", sovDuration(round(saves))];
             b.titleAlignment = UIButtonConfigurationTitleAlignmentCenter;
             __weak SovPointScreen *me = self;
             double at = point.at;

@@ -9,6 +9,7 @@
 // Anywhere else: model says what is on screen, asked as the menu opens.
 + (void)addButtonTo:(UIView *)view model:(id (^)(void))model;
 + (UIButton *)buttonIn:(UIView *)view;
++ (NSArray<NSValue *> *)buttonsOn:(UIView *)page but:(UIView *)ours;    // TikTok's own, in the coordinates of the page
 + (NSArray<UIMenuElement *> *)menuFor:(id)model;    // @[Save, Copy]
 + (NSURL *)bestURL:(id)urlModel;                    // AWEURLModel: the one that is a plain file
 // The same download, handed over instead of kept: a file that is gone at the next launch,

@@ -11,6 +11,7 @@
 // feed and a card over it, and never both: the card takes the place of Session's cards
 // (-[SovereignSession rest:]), and a line only appears where there is no card. All six use
 // one time, the bedtime, which is also the "Stop at" of Session.
+#import "SovereignLine.h"
 #import "SovereignSession.h"
 @protocol SovFeedPlayer;
 
@@ -31,12 +32,13 @@ typedef NS_ENUM(NSInteger, SovCalmWhy) {
 // How gray the feed is after this many videos, if the color lasts for `lasts`: it drains
 // over as many again. After five gray ones the feed rests.
 double SovCalmDrain(NSInteger videos, NSInteger lasts);
-BOOL SovCalmDrainEnds(NSInteger videos, NSInteger lasts);
+NSInteger SovCalmDrainEnd(NSInteger lasts, NSInteger returned);        // the last video before the feed stops
 double SovCalmWater(NSInteger videos, NSInteger lasts);           // how high the water stands instead
 NSInteger SovCalmAfter(NSInteger videos, NSTimeInterval away);    // what is left of the count after a break
 // Not every video drains the same. What one of `length` seconds (0: it has none) that was on
 // screen for `stay` seconds counts more or less than one video, in fifths of a video.
 NSInteger SovCalmFifths(NSTimeInterval stay, double length);
+extern const NSTimeInterval SovSkip;                 // left sooner than this was only looked at
 
 // 0 to 1: `since` seconds into something that takes `over` seconds.
 double SovCalmLevel(NSTimeInterval since, NSTimeInterval over);
@@ -46,7 +48,7 @@ NSInteger SovCalmMany(NSInteger skipped, NSInteger seen);
 // Seconds the nth new video after bedtime takes to come: 0.3, a little more each time, never above 4.
 NSTimeInterval SovCalmWait(NSInteger nth);
 
-@class SovCalmLine, SovCalmCard;
+@class SovCalmCard;
 
 // Where you fell asleep: the last video a finger was there for. Kept on the phone for a
 // day, or until you have seen it.
@@ -73,6 +75,11 @@ NSTimeInterval SovCalmWait(NSInteger nth);
 // From SovereignSession.
 - (void)feedOpened;                           // For You is in front. Before Session looks at it
 - (void)feedClosed;
+// What is different on purpose right now: @{@"title": what and why, @"rows": @[@[words, symbol, what it does], ..]}. For the
+// crown's menu, so that nobody has to wonder whether their sound or their screen is broken.
+- (NSArray<NSDictionary *> *)rightNow;
+- (void)previewSound:(BOOL)on;
+- (void)startOver;                            // the fading feed was just turned on: it counts from here
 - (BOOL)holdsNight;                           // the cutoff waits: it is still getting dark
 - (void)forget;                               // where you fell asleep
 
@@ -86,20 +93,17 @@ NSTimeInterval SovCalmWait(NSInteger nth);
 
 @property (nonatomic, readonly) SovCalmLine *line;    // what is said right now, or nil
 - (void)say:(NSString *)text buttons:(NSArray<NSString *> *)titles for:(NSTimeInterval)seconds picked:(void (^)(NSInteger index))picked;   // nobody else may be speaking
+- (void)say:(NSString *)text symbol:(NSString *)symbol color:(UIColor *)color buttons:(NSArray<NSString *> *)titles for:(NSTimeInterval)seconds picked:(void (^)(NSInteger index))picked;
+- (void)tell:(NSString *)text undo:(dispatch_block_t)undo;   // what came of an answer. The card that asked turns into it
+@property (nonatomic, readonly) BOOL maySpeak;        // like isFree, but an answer to "stop here?" does not count: that was about stopping
+@property (nonatomic, readonly) NSInteger skippedInARow, manySkips;
+- (void)hush;                                         // takes it away again
 @property (nonatomic, readonly) BOOL isFree;          // the feed is in front, nobody is speaking, and nothing lies over it
 @property (nonatomic, readonly) SovCalmCard *card;
 @property (nonatomic, copy) NSDate *(^clock)(void);   // replaced in tests
 @end
 
 #pragma mark - What it looks like
-
-// One sentence and one or two buttons, under TikTok's tabs. Goes away by itself.
-@interface SovCalmLine : UIView
-- (instancetype)initWithText:(NSString *)text buttons:(NSArray<NSString *> *)titles picked:(void (^)(NSInteger index))picked;
-@property (nonatomic, readonly, copy) NSString *text;
-- (void)pick:(NSInteger)index;
-- (void)lead:(UIView *)picture tap:(dispatch_block_t)tap;    // a small picture in front of the words, for a line without buttons
-@end
 
 // When the night starts, for Session and for everything here.
 @interface SovCalmBedtimeSheet : UIViewController

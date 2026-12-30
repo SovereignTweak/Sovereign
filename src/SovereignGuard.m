@@ -262,7 +262,7 @@ static UIWindow *sovWindow(void) {
     };
     UIStackView *words = [[UIStackView alloc] initWithArrangedSubviews:@[
         label(@"Sovereign is off", UIFontTextStyleHeadline, UIColor.labelColor),
-        label(@"TikTok crashed twice while opening, so Sovereign turned itself off. Your settings are safe.", UIFontTextStyleSubheadline, UIColor.secondaryLabelColor)]];
+        label(@"TikTok crashed twice while it was opening, so Sovereign turned itself off. Your settings are still saved.", UIFontTextStyleSubheadline, UIColor.secondaryLabelColor)]];
     words.axis = UILayoutConstraintAxisVertical;
     words.spacing = 2;
     UIStackView *top = [[UIStackView alloc] initWithArrangedSubviews:@[icon, words]];
@@ -283,8 +283,8 @@ static UIWindow *sovWindow(void) {
         return b;
     };
     UIStackView *buttons = [[UIStackView alloc] initWithArrangedSubviews:@[
-        press(@"Leave it off", UIColor.tertiarySystemFillColor, UIColor.labelColor, @selector(close)),
-        press(@"What changed", UIColor.labelColor, UIColor.systemBackgroundColor, @selector(look))]];
+        press(@"Leave Sovereign off", UIColor.tertiarySystemFillColor, UIColor.labelColor, @selector(close)),
+        press(@"See what I changed", UIColor.labelColor, UIColor.systemBackgroundColor, @selector(look))]];
     buttons.distribution = UIStackViewDistributionFillEqually;
     buttons.spacing = 10;
     if (UIContentSizeCategoryIsAccessibilityCategory(UIApplication.sharedApplication.preferredContentSizeCategory)) buttons.axis = UILayoutConstraintAxisVertical;

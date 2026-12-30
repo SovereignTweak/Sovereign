@@ -14,7 +14,14 @@ static NSArray<NSString *> *lowerList(NSString *csv) {
 
 @implementation SovereignManager
 
-+ (BOOL)on:(NSString *)key { return [ud() boolForKey:key]; }
++ (BOOL)on:(NSString *)key {
+    static NSSet *selling;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ selling = [NSSet setWithObjects:@"sov_killAnchors", @"sov_killProductAnchors", @"sov_killAddToCart", @"sov_killShopCard", nil]; });
+    // "Only ads" is for finding something: then the products, their links and their buttons are what somebody came for.
+    if ([selling containsObject:key] && [ud() boolForKey:@"sov_onlyAds"]) return NO;
+    return [ud() boolForKey:key];
+}
 
 #pragma mark - Pillar 1
 // Driven by the single, familiar "Hide Ads" toggle so one switch kills every
@@ -112,6 +119,7 @@ static NSArray<NSString *> *lowerList(NSString *csv) {
         // --- ads & commerce (all pure ad surfaces) ------------------------
         @"sov_ads": @YES,
         @"sov_saveButton": @YES, @"sov_progressBar": @YES, @"sov_savePictures": @YES, @"sov_copyBios": @YES, @"sov_longBio": @YES, @"sov_longComments": @YES,
+        @"sov_onlyAds": @NO,
         @"sov_killShopCard": @YES,
         // Diagnostics gesture: off until you want it.
         @"sov_inspector": @NO,
@@ -122,6 +130,7 @@ static NSArray<NSString *> *lowerList(NSString *csv) {
         @"sov_recorder": @NO,
 #endif
         @"sov_killAnchors": @YES,
+        @"sov_killPlaces": @YES,
         @"sov_skipShopVideos": @YES,
         @"sov_dropDisguised": @YES,
         @"sov_dropPromoText": @YES,
@@ -134,7 +143,8 @@ static NSArray<NSString *> *lowerList(NSString *csv) {
         @"sov_noPersonalizedAds": @YES,
         @"sov_silenceOMSDK": @YES,
         @"sov_killLiveShopping": @YES,
-        @"sov_killAddToCart": @YES,
+        // OFF: whoever got as far as the button wants it to work.
+        @"sov_killAddToCart": @NO,
         @"sov_killEcomStickers": @YES,
         @"sov_commentAdExcision": @YES,
         // OFF: also blocks Amber Alert cards.
@@ -164,6 +174,8 @@ static NSArray<NSString *> *lowerList(NSString *csv) {
         @"sov_noCommentSearch": @YES,
         @"sov_noSurveys": @YES,
         @"sov_noPushNag": @YES,
+        // OFF: another look, and TikTok itself gives it to few people (SovereignGlass.h).
+        @"sov_glassBar": @NO, @"sov_glassMenus": @NO,
         @"sov_hd_download": @YES,
         // OFF: cost data or battery rather than being a straight win.
         @"sov_forceMaxQuality": @NO,

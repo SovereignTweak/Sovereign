@@ -158,12 +158,12 @@ int main(void) { @autoreleasepool {
     SovPackScreen *screen = [SovPackScreen new]; screen.pack = p; screen.hours = 5; (void)screen.view; pump(); [screen show];
     NSString *(^says)(void) = ^{ return [screen.words componentsJoinedByString:@" | "]; };
     check([says() containsString:@"5 h | About "] && [says() containsString:@"32 min"] && [says() containsString:@"Pack"], says());
-    x.room = 4e9; [screen show]; check([says() containsString:@"You only have 4.0 GB free"], @"too little room is said before, not after"); x.room = 60e9;
-    [p start:0.5 later:NO people:NO]; seconds(p, x, 3); [screen show]; check([says() containsString:@"ready"] && [says() containsString:@"That\u2019s enough"] && ![says() containsString:@"cellular"], says());
-    x.network = 2; seconds(p, x, 1); check([says() containsString:@"Waiting for Wi-Fi"] && [says() containsString:@"Use cellular"], @"it says what it waits for, and offers the way on"); x.network = 1;
-    seconds(p, x, 200); [screen show]; check([says() containsString:@"Ready for takeoff"] && [says() containsString:@"on your phone"] && [says() containsString:@"Delete the pack"], says());
+    x.room = 4e9; [screen show]; check([says() containsString:@"You only have 4.0 GB of space left"], @"too little room is said before, not after"); x.room = 60e9;
+    [p start:0.5 later:NO people:NO]; seconds(p, x, 3); [screen show]; check([says() containsString:@"ready"] && [says() containsString:@"Stop downloading"] && ![says() containsString:@"cellular"], says());
+    x.network = 2; seconds(p, x, 1); check([says() containsString:@"Waiting for Wi-Fi"] && [says() containsString:@"Download over cellular, too"], @"it says what it waits for, and offers the way on"); x.network = 1;
+    seconds(p, x, 200); [screen show]; check([says() containsString:@"Ready for takeoff"] && [says() containsString:@"on your phone"] && [says() containsString:@"Delete these videos"], says());
     x.network = 0; [p shown:x.here[0]]; now += 4000; [p shown:x.here[1]]; [screen show]; check([says() containsString:@"left | 2 of"] && [says() containsString:@"in the air"] && [p.left hasSuffix:@"left"], says());
-    x.network = 1; [p shown:nil]; [screen show]; check([says() containsString:@"Welcome back | 2 of"] && [says() containsString:@"Free "] && !p.left, says());
+    x.network = 1; [p shown:nil]; [screen show]; check([says() containsString:@"Welcome back | 2 of"] && [says() containsString:@"Delete watched videos"] && !p.left, says());
     [p keep]; [screen show]; check([says() containsString:@"Ready for takeoff"], @"kept for the way home"); [p drop];
 
     NSDate *today = [NSDate dateWithTimeIntervalSince1970:now]; SovPackTrip *trip = [SovPackTrip new]; trip.hours = 5;

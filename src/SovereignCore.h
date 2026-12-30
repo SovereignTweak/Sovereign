@@ -99,6 +99,7 @@ extern NSNotificationName const SovVideoBlockedNotification;  // + @"verdict", @
 #pragma mark - Feed filter
 
 @interface SovereignFeedFilter : NSObject
++ (BOOL)onlyAds;                          // "Only ads" is on: everything else stays out
 // Returns the list minus what the user blocks. Never returns an empty list for a
 // non-empty one: an empty page reads as "end of feed", so one item is kept and
 // the on-display skip deals with it.

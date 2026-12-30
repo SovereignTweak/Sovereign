@@ -207,7 +207,7 @@ static void sovAllowed(dispatch_block_t go) {
 + (void)ask:(void (^)(NSString *))done {
     void (^say)(NSString *) = ^(NSString *problem) { dispatch_async(dispatch_get_main_queue(), ^{ done(problem); }); };
     NSDictionary *app = sovStartedApp();
-    if (!sovMayAsk(app)) { say(@"This copy of TikTok isn\u2019t allowed to ask for the microphone. iOS would close it."); return; }
+    if (!sovMayAsk(app)) { say(@"This copy of TikTok can\u2019t ask to use your microphone. If it tried, iOS would close TikTok."); return; }
     NSString *name = app[@"CFBundleDisplayName"] ?: app[@"CFBundleName"] ?: @"TikTok";
     Class c = sovRecognizerClass();
     SEL request = NSSelectorFromString(@"requestAuthorization:");
@@ -427,8 +427,8 @@ static const NSInteger kTaken = 3;               // how often TikTok may take th
 + (BOOL)on { return [SovereignManager on:kVoice]; }
 + (NSDictionary *)row {
     return @{@"key": kVoice, @"title": @"Voice commands", @"yours": @YES, @"needs": @"sov_player_listen", @"was": @"voice control microphone speech hands free say",
-             @"detail": @"While Listen is on, say next, back, pause or play.",
-             @"note": @"Turns on the mic while Listen is on and the sound is coming from your phone\u2019s speaker. Your phone recognizes the words itself. Nothing is recorded or sent."};
+             @"detail": @"While Listen is on, you can say \u201Cnext\u201D, \u201Cback\u201D, \u201Cpause\u201D or \u201Cplay\u201D.",
+             @"note": @"Your phone\u2019s mic is on while Listen plays through the speaker. Your phone understands the words by itself. Nothing is recorded or sent."};
 }
 
 - (void)turnOn:(BOOL)on then:(void (^)(NSString *))done {
@@ -520,7 +520,7 @@ static const NSInteger kTaken = 3;               // how often TikTok may take th
             _since = self.clock();
             if (self.open) break;
             self.open = YES;
-            if (!_told) { _told = YES; [self p_say:@"Say next, back, pause or play" for:6]; }
+            if (!_told) { _told = YES; [self p_say:@"You can say \u201Cnext\u201D, \u201Cback\u201D, \u201Cpause\u201D or \u201Cplay\u201D" for:6]; }
             [self p_changed];
             break;
         }
@@ -529,7 +529,7 @@ static const NSInteger kTaken = 3;               // how often TikTok may take th
             break;
         case SovMicTaken:
             [SovereignInspector logOnce:@"voice: the audio session was taken back"];
-            if (++_taken > kTaken) [self p_stop:@"TikTok kept taking over the mic. Start Listen again to retry."];
+            if (++_taken > kTaken) [self p_stop:@"TikTok kept taking over your microphone. Start Listen again to retry."];
             else [self p_close];                 // Listen asks again within two seconds
             break;
         case SovMicFailed:

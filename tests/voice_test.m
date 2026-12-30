@@ -148,7 +148,7 @@ int main(void) { @autoreleasepool {
     [V listening:YES on:feed]; [V listening:YES on:feed];
     check(mic.opened == 1, @"once");
     mic.news(SovMicStarted, nil); settle();
-    check(V.open && [V.note isEqual:@"Say next, back, pause or play"], @"open, and it says what to say");
+    check(V.open && [V.note isEqual:@"You can say \u201Cnext\u201D, \u201Cback\u201D, \u201Cpause\u201D or \u201Cplay\u201D"], @"open, and it says what to say");
     now += 7; check(!V.note, @"for a moment");
     void (^say)(NSString *) = ^(NSString *text) { mic.news(SovMicWords, text); [V look]; now += 0.5; [V look]; };
     say(@"next");
@@ -221,7 +221,7 @@ int main(void) { @autoreleasepool {
     __block NSString *why = nil;
     [SovVoiceMic ask:^(NSString *problem) { why = problem; }];
     settle();
-    check([why containsString:@"allowed to ask"], @"without the lines iOS wants, it does not even ask");
+    check([why containsString:@"ask to use your microphone"], @"without the lines iOS wants, it does not even ask");
     printf(failed ? "\n%d failed\n" : "\nall ok\n", failed);
     return failed != 0;
 } }

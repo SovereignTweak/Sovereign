@@ -28,8 +28,8 @@ static void sovSample(void) {
         @[@"thebikefixer", @"Sam fixes bikes", @"original sound - Sam", @"Your brakes squeal because of this one part", @[@"cycling", @"diy"]]];
     NSArray *blocked = @[
         @[@"dealsbydana", @"Buldak PRICING MISTAKE?? run don't walk before they fix it", @(SovSignalShop | SovSignalPromoText), @"Sells a TikTok Shop product: Buldak carbonara, 5 pack"],
-        @[@"glowlab.official", @"My skin in 14 days, no filter", @(SovSignalPseudoAd), @"A paid placement TikTok treats like a normal video"],
-        @[@"mobilekingdom", @"Can you beat level 9?", @(SovSignalAd), @"TikTok served this as an ad"],
+        @[@"glowlab.official", @"My skin in 14 days, no filter", @(SovSignalPseudoAd), @"Someone paid for this video, but TikTok treats it like a normal one"],
+        @[@"mobilekingdom", @"Can you beat level 9?", @(SovSignalAd), @"TikTok showed you this as an ad"],
         @[@"homewithlea", @"The mop everyone keeps asking me about", @(SovSignalDisclosed), @"Disclosure label: \"Creator earns commission\""],
         @[@"trendfinds.us", @"They messed up the price again, link below", @(SovSignalPromoText), @"Caption says \"messed up the price\" and \"link below\""],
         @[@"cryptocarl", @"This coin will change your life", @0, @""]];

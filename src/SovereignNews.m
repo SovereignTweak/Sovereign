@@ -2,7 +2,7 @@
 #import "SovereignInspector.h"
 #import "SovereignManager.h"
 
-NSString *const SovVersion = @"1.0.1";
+NSString *const SovVersion = @"1.1";
 NSNotificationName const SovNewsNotification = @"SovNews";
 static NSString *const kOn = @"sov_news", *const kState = @"sov_newsState";
 static NSString *const kAsk = @"https://api.github.com/repos/SovereignTweak/Sovereign/releases/latest";      // no drafts, no test versions
@@ -101,7 +101,7 @@ static NSDate *sovLastMoment(id day) {
 
 + (NSArray<NSDictionary *> *)rows {
     return @[@{@"key": kOn, @"title": @"Tell me about new versions", @"was": @"update updates upgrade release github check notify notification news announcement announcements",
-               @"detail": @"And the rare thing everyone should know. Once a day, Sovereign asks GitHub, and if there\u2019s something, the button gets a blue badge. GitHub sees your IP address, and nothing about you."}];
+               @"detail": @"Once a day, Sovereign checks GitHub for a new version or an important announcement. If there is one, the crown gets a blue badge. GitHub sees your IP address and nothing else about you."}];
 }
 
 + (BOOL)is:(NSString *)version newerThan:(NSString *)other {

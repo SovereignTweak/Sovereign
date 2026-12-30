@@ -31,10 +31,10 @@ static void sovSay(NSString *text) {
 // then: gets the files instead; nil means that it failed.
 static void sovSave(NSArray<NSURL *> *addresses, NSString *extension, NSString *name, void (^then)(NSArray<NSURL *> *)) {
     UIView *in = sovTop().view;
-    SovHUD *hud = in ? [SovHUD in:in text:then ? @"Getting the video" : @"Saving"] : nil;
+    SovHUD *hud = in ? [SovHUD in:in text:then ? @"Downloading the video" : @"Saving"] : nil;
     __weak SovHUD *weak = hud;
     hud.onTap = ^{                                      // nobody has to wait for it
-        weak.text = then ? @"The draft opens when it\u2019s ready" : @"Saving in the background";
+        weak.text = then ? @"Your message opens when the video is ready" : @"Saving in the background";
         weak.detail = nil; weak.part = -1;
         [weak goAfter:0.8];
     };
@@ -45,7 +45,7 @@ static void sovSave(NSArray<NSURL *> *addresses, NSString *extension, NSString *
     };
     [SovDownload get:addresses extension:extension part:^(double part) { weak.part = part; } done:^(NSArray<NSURL *> *files) {
         files = files.count ? [SovereignSave name:files as:name] : nil;
-        if (then) { files ? [weak goAfter:0] : failed(@"Couldn\u2019t get the video"); then(files); return; }
+        if (then) { files ? [weak goAfter:0] : failed(@"Couldn\u2019t download the video"); then(files); return; }
         if (!files) { failed(@"Couldn\u2019t save"); return; }
         // Photos takes no sound.
         if ([SovereignManager on:@"sov_saveToShare"] || [@[@"mp3", @"m4a"] containsObject:extension]) {
@@ -134,7 +134,7 @@ static void sovCopy(NSString *text, NSString *otherwise) {
         // is told the video's number.
         NSURL *better = sovIsVideo(model) ? [NSURL URLWithString:[NSString stringWithFormat:@"https://tikwm.com/video/media/hdplay/%@.mp4", itemID]] : nil;
         UIAction *hd = item(@"Save in HD", @"film.stack", ^{ sovFetch(one(better), @"mp4", name, @"Couldn\u2019t save this video."); });
-        hd.subtitle = @"Through tikwm.com";
+        hd.subtitle = @"Downloads through tikwm.com";
         if (!sovBool(model, @"isStory")) [save addObject:hd];     // a story is often for friends, and tikwm is not one
         [copy addObject:item(@"Copy video link", @"link", ^{ sovCopy(video.absoluteString, @"Couldn\u2019t copy the link."); })];
     }
@@ -156,6 +156,22 @@ static void sovCopy(NSString *text, NSString *otherwise) {
 + (UIButton *)buttonIn:(UIView *)view {
     for (UIView *s in view.subviews) if (s.tag == kButton && [s isKindOfClass:UIButton.class]) return (UIButton *)s;
     return nil;
+}
+static void sovButtons(UIView *v, UIView *page, UIView *ours, NSMutableArray<NSValue *> *found) {
+    for (UIView *s in v.subviews) {
+        if (s == ours || s.hidden || s.alpha < 0.05) continue;
+        BOOL taps = [s isKindOfClass:UIControl.class] || (s.accessibilityTraits & UIAccessibilityTraitButton);
+        for (UIGestureRecognizer *g in taps ? @[] : s.gestureRecognizers) taps |= [g isKindOfClass:UITapGestureRecognizer.class];
+        CGRect r = [s convertRect:s.bounds toView:page];
+        // The page itself takes taps too, to go to the next story. That is not a button.
+        if (taps && r.size.width > 0 && r.size.width <= 160 && r.size.height <= 100) [found addObject:[NSValue valueWithCGRect:r]];
+        sovButtons(s, page, ours, found);
+    }
+}
++ (NSArray<NSValue *> *)buttonsOn:(UIView *)page but:(UIView *)ours {
+    NSMutableArray *found = [NSMutableArray array];
+    if (page) sovButtons(page, page, ours, found);
+    return found;
 }
 + (void)addButtonTo:(UIView *)cell {
     __weak UIView *weakCell = cell;

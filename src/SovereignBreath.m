@@ -54,8 +54,8 @@ static const NSUInteger kThird = 3;
     [nc addObserver:me selector:@selector(opened) name:UIApplicationDidBecomeActiveNotification object:nil];
     [SovereignRegistry addSection:@"Take a breath" rows:@[
         @{@"key": kBreath, @"title": @"Take a breath", @"default": @(SovBreathOff), @"was": @"one sec reflex open habit pause doomscroll addiction mindful",
-          @"detail": @"One slow breath before the feed opens, then it asks if you still want to.",
-          @"choices": @[@[@"Never", @(SovBreathOff)], @[@"When I keep coming back", @(SovBreathReflex)], @[@"Every time", @(SovBreathAlways)]]},
+          @"detail": @"Before your feed opens, you take one slow breath. Then Sovereign asks if you still want to scroll.",
+          @"choices": @[@[@"Never", @(SovBreathOff)], @[@"When I keep opening my feed", @(SovBreathReflex)], @[@"Every time I open my feed", @(SovBreathAlways)]]},
     ]];
 }
 
@@ -103,7 +103,7 @@ static NSString *sovNth(NSUInteger n) {
     if (when == SovBreathOff || (when == SovBreathReflex && !reflex)) return;
     // It went on playing with the screen off. That is listening, not opening.
     if (listened) return;
-    NSString *why = hour >= kThird ? [NSString stringWithFormat:@"%@ time this hour", sovNth(hour)] : opens.count > 1 ? [NSString stringWithFormat:@"%@ time today", sovNth(opens.count)] : @"First time today";
+    NSString *why = hour >= kThird ? [NSString stringWithFormat:@"This is the %@ time you\u2019ve opened your feed this hour", sovNth(hour).lowercaseString] : opens.count > 1 ? [NSString stringWithFormat:@"This is the %@ time you\u2019ve opened your feed today", sovNth(opens.count).lowercaseString] : @"This is the first time you\u2019ve opened your feed today";
     [self p_try:why left:60 turn:++_turn];
 }
 // The feed can take a moment to be there: six seconds and more when TikTok was not running.
@@ -154,7 +154,7 @@ static UILabel *sovCentered(UIFontTextStyle style, BOOL bold, UIColor *color) {
     _why = why;
     _turned = turned;
     // A record that says you never turn back helps nobody.
-    if (turned > 0) _record = [NSString stringWithFormat:@"You\u2019ve turned back %ld of the last %ld times.", (long)turned, (long)MAX(asked, turned)];
+    if (turned > 0) _record = [NSString stringWithFormat:@"You decided not to scroll %ld of the last %ld times.", (long)turned, (long)MAX(asked, turned)];
     UIVisualEffectView *back = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThickMaterialDark]];
     UIView *dark = [UIView new];
     dark.backgroundColor = [UIColor colorWithWhite:0 alpha:0.55];
@@ -181,8 +181,8 @@ static UILabel *sovCentered(UIFontTextStyle style, BOOL bold, UIColor *color) {
     _title.accessibilityTraits |= UIAccessibilityTraitHeader;
     _text = sovCentered(UIFontTextStyleBody, NO, UIColor.secondaryLabelColor);
     __weak SovBreathCard *me = self;
-    UIButtonConfiguration *(^dress)(UIButtonConfiguration *, NSString *) = ^(UIButtonConfiguration *c, NSString *title) { c.title = title; c.cornerStyle = UIButtonConfigurationCornerStyleLarge; return c; };
-    UIButtonConfiguration *white = dress([UIButtonConfiguration filledButtonConfiguration], @"Not now"), *quiet = dress([UIButtonConfiguration plainButtonConfiguration], @"Open the feed");
+    UIButtonConfiguration *(^dress)(UIButtonConfiguration *, NSString *) = ^(UIButtonConfiguration *c, NSString *title) { c.title = title; c.cornerStyle = UIButtonConfigurationCornerStyleCapsule; return c; };
+    UIButtonConfiguration *white = dress([UIButtonConfiguration filledButtonConfiguration], @"Not now"), *quiet = dress([UIButtonConfiguration plainButtonConfiguration], @"Open my feed");
     white.baseBackgroundColor = UIColor.whiteColor; white.baseForegroundColor = UIColor.blackColor;
     quiet.baseForegroundColor = UIColor.secondaryLabelColor;
     _no = [UIButton buttonWithConfiguration:white primaryAction:[UIAction actionWithHandler:^(UIAction *a) { [me p_turn]; }]];
@@ -248,7 +248,7 @@ static UILabel *sovCentered(UIFontTextStyle style, BOOL bold, UIColor *color) {
 - (void)finish {
     if (_asking) return;
     _asking = YES;
-    [self p_say:@"Still want to?" text:_record ? [NSString stringWithFormat:@"%@.\n%@", _why, _record] : [_why stringByAppendingString:@"."]];
+    [self p_say:@"Still want to scroll?" text:_record ? [NSString stringWithFormat:@"%@.\n%@", _why, _record] : [_why stringByAppendingString:@"."]];
     [UIView animateWithDuration:0.5 animations:^{ self->_no.superview.alpha = 1; } completion:^(BOOL done) { UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, self->_title); }];
 }
 - (void)p_turn {
@@ -256,7 +256,7 @@ static UILabel *sovCentered(UIFontTextStyle style, BOOL bold, UIColor *color) {
     if (self.onTurn) self.onTurn();
     UIApplication.sharedApplication.idleTimerDisabled = NO;                 // TikTok keeps the screen on. The phone may go dark now
     [[UINotificationFeedbackGenerator new] notificationOccurred:UINotificationFeedbackTypeSuccess];
-    [self p_say:@"Good call" text:_turned == 1 ? @"You can put it down now." : [NSString stringWithFormat:@"That\u2019s %ld times you\u2019ve turned back. You can put it down now.", (long)_turned]];
+    [self p_say:@"Good call" text:_turned == 1 ? @"You can put your phone down now." : [NSString stringWithFormat:@"You\u2019ve decided not to scroll %ld times now. You can put your phone down.", (long)_turned]];
     SovAfterLine *after = [SovAfterLine line];
     UIStackView *words = (UIStackView *)_text.superview;
     if (after) { after.alpha = 0; [words addArrangedSubview:after]; [words setCustomSpacing:26 afterView:_text]; }

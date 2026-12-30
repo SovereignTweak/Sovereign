@@ -21,6 +21,7 @@
 %hook AWECommerceModuleService
 
 - (BOOL)shouldRemoveFeedAds {
+	if ([SovereignFeedFilter onlyAds]) return NO;
 	if ([SovereignManager on:@"sov_ads"]) {
 		return YES;
 	}

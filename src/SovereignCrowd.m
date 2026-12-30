@@ -5,7 +5,7 @@
 #import "SovereignListen.h"
 #import "SovereignManager.h"
 #import "SovereignPoint.h"
-#import "SovereignTips.h"
+#import "SovereignMeet.h"
 #import "SovereignLens.h"
 #import "SovereignUseful.h"
 #import <objc/message.h>
@@ -22,19 +22,20 @@ static const NSUInteger kPage = 20, kRead = 40;
     NSString *_caption;
 }
 
-// Each says it about the video, not about the world: "this is AI", but not "I use AI at work".
+// Each says it about the video, not about the world: "this is AI", but not "I use AI at work". Tried on the
+// comments of 57,000 videos (tests/backtest). What it took to be right there: "reposted" is praise since TikTok has
+// a Repost button, "paid actor" is a joke, "10/10 rage bait" is about somebody in the video.
 static NSArray<NSRegularExpression *> *sovSays(void) {
     static NSArray *all; static dispatch_once_t once;
     dispatch_once(&once, ^{
-        NSString *it = @"(?:this|that|it|its|it['’]s|that['’]s|thats|vid|video|clip|pic|picture|image|voice|obviously|clearly|definitely|totally|100%|pure|all|so|just|more|another|looks?(?: like)?|must be|gotta be|has to be)";
         NSArray *said = @[
-            [NSString stringWithFormat:@"\\b%@ (?:\\w+ ){0,2}a\\.?i\\b(?!\\s+(?:is|will|can|tool|model|app|compan|bubble|job|class))|\\ba\\.?i[- ]?(?:slop|generated|gen|made|garbage|crap|trash|video|vid|clip|voice|image|bs)\\b|\\bmade (?:by|with|using) a\\.?i\\b|^\\W*(?:fake |more |bad |good |ew |ugh |nah |bro |omg |wow |lol )?a\\.?i\\W*(?:\\w+\\W*)?$|\\bsora (?:watermark|video|logo)\\b", it],
-            @"\\b(?:staged|scripted|(?:it['’]?s|this is|that['’]?s|obviously|clearly) (?:\\w+ )?(?:a )?(?:skit|acting|planned|set ?up|fake|fake af))\\b|^\\W*(?:so |clearly |obviously |totally |super )?(?:fake|staged|scripted|cap)\\W*$",
-            @"\\b(?:rage|engagement|click)[- ]?bait",
-            @"\\b(?:this|it|that)(?:['’]?s| is| was| has to be| must be) (?:just |literally |clearly |obviously |basically )?(?:an? )?(?:paid |hidden |secret )?(?:ad|advert|advertisement|commercial|promo|promotion)\\b|^\\W*(?:nice |another |good )?ad\\W*$|\\bundisclosed (?:ad|sponsor)|\\bpaid (?:promo|partnership|actor)",
-            @"\\b(?:this|that|it)(?:['’]?s| is) (?:\\w+ )?(?:not true|untrue|false|incorrect|wrong|misinformation|a (?:lie|myth)|bs|bullshit|not how)\\b(?! on so many)|\\bmisinformation\\b|\\bfake news\\b|\\b(?:has been|was|been) debunked\\b|\\bstop spreading\\b",
-            @"\\b(?:stolen|stole (?:this|it|the)|repost(?:ed)?|re-?upload(?:ed)?)\\b|\\bnot (?:your|ur|his|her|their) (?:video|content|vid)\\b|\\b(?:give|gave|where['’]?s|no|proper) credits?\\b|\\bcredit (?:the|to the|og|original)\\b|\\boriginal (?:video|creator|poster) is\\b",
-            @"\\b(?:do not|don['’]?t|dont|never|please don['’]?t|nobody|no one) (?:ever )?(?:try|do|attempt|eat|drink|mix|copy) (?:this|that|it)\\b|\\b(?:this|that|it)(?:['’]?s| is) (?:\\w+ )?(?:dangerous|deadly|toxic|not safe|unsafe)\\b",
+            @"\\b(?:this|that|it|its|it['\u2019]s|that['\u2019]s|thats|vid|video|clip|pic|picture|image|voice|obviously|clearly|definitely|totally|100%|pure|all|so|just|more|another|looks?(?: like)?|must be|gotta be|has to be) (?:\\w+ ){0,2}a\\.?i\\b(?!\\s+(?:is|will|can|tool|model|app|compan|bubble|job|class|stuff|shot|accent|asmr|chat))|\\ba\\.?i[- ]?(?:slop|generated|gen|made|garbage|crap|trash|video|vid|clip|voice|image|bs)\\b|\\bmade (?:by|with|using) a\\.?i\\b|^\\W*(?:fake |more |bad |good |ew |ugh |nah |bro |omg |wow |lol )?a\\.?i\\W*(?:\\w+\\W*)?$|\\bsora (?:watermark|video|logo)\\b",      // made by AI
+            @"\\b(?:staged|scripted|(?:it['\u2019]?s|this is|that['\u2019]?s|obviously|clearly) (?:\\w+ )?(?:a )?(?:skit|acting|set ?up|fake|fake af))\\b|^\\W*(?:so |clearly |obviously |totally |super )?(?:fake|staged|scripted|cap)\\W*$",      // staged
+            @"\\b(?:this|it|that|video|post)(?:['\u2019]?s| is| was| has to be| must be| gotta be)? (?:just |literally |clearly |obviously |definitely |pure |such |all |actual )*(?:an? )?(?:obvious |pure |clear )?(?:rage|engagement|click)[- ]?bait\\b(?!\\w)|\\b(?:obvious|clearly|just|definitely) (?:rage|engagement)[- ]?bait\\b|\\b(?:engagement|click)[- ]?bait\\b|\\brage[- ]?bait used to be\\b|^\\W*(?:rage|engagement|click)[- ]?bait\\W*$",      // bait
+            @"\\b(?:this|it|that)(?:['\u2019]?s| is| was| has to be| must be) (?:just |literally |clearly |obviously |basically )?(?:an? )?(?:paid |hidden |secret )?(?:ad|advert|advertisement|commercial|promo|promotion)\\b|^\\W*(?:nice |another |good )?ad\\W*$|\\bundisclosed (?:ad|sponsor)|\\bpaid promo",      // an ad
+            @"\\b(?:this|that|it)(?:['\u2019]?s| is) (?:\\w+ )?(?:not true|untrue|false|incorrect|misinformation|a (?:lie|myth)|bs|bullshit)\\b|\\bmisinformation\\b|\\bfake news\\b|\\b(?:has been|was|been) debunked\\b|\\bstop spreading (?:lies|false|fake|mis|this)\\b|\\b(?:false|wrong|incorrect) info(?:rmation)?\\b",      // not true
+            @"\\b(?:this|it|that)(?:['\u2019]?s| is| was) (?:just |literally |clearly |obviously )?(?:a )?(?:stolen|repost|re-?upload)\\b|\\bstolen (?:video|content|clip|post|vid)\\b|^\\W*(?:stolen|repost)\\W*$|\\bstop (?:stealing|re-?uploading|reposting)\\b|\\bstole (?:this|that|the|my|his|her|their|someone['\u2019]?s) (?:video|content|clip|vid|post|idea)\\b|\\bstole (?:this|it) from\\b|\\brepost(?:ed)? from\\b|\\bre-?upload(?:ed)?\\b|\\bnot (?:your|ur) (?:video|content|vid)\\b|\\b(?:give|where['\u2019]?s|where is|no|proper|without) (?:(?:the|them|him|her|any|some|proper) )?credits?\\b(?! card| score)|\\bcredit (?:the|to the) (?:og|original|creator|artist|owner)\\b|\\boriginal (?:video|creator|poster) is\\b",      // somebody else's
+            @"\\b(?:do not|don['\u2019]?t|dont|never|please don['\u2019]?t|nobody|no one)(?: should)? (?:ever )?(?:try|do|attempt|eat|drink|mix|copy) (?:this|that)(?: at home| yourself| please| guys| ever|\\s*[,.!;]|\\W*$)|\\b(?:this|that)(?:['\u2019]?s| is) (?:\\w+ ){0,2}(?:dangerous|deadly|not safe|unsafe)\\b",      // do not do this
         ];
         NSMutableArray *a = [NSMutableArray array];
         for (NSString *s in said) {
@@ -51,16 +52,21 @@ static BOOL sovFinds(NSRegularExpression *r, NSString *text) { return [r firstMa
 
 + (NSInteger)kindOf:(NSString *)text {
     if (!text.length || text.length > 400) return 0;
-    static NSRegularExpression *no, *asks; static dispatch_once_t once;
+    static NSRegularExpression *no, *asks, *quoted; static dispatch_once_t once;
     dispatch_once(&once, ^{
-        no = [NSRegularExpression regularExpressionWithPattern:@"\\b(?:not|isn['’]?t|aint|ain['’]t|wasn['’]?t|no way|never) (?:\\w+ ){0,3}(?:a\\.?i\\b|fake|staged|scripted|an? ad\\b|stolen|(?:rage|click)[- ]?bait|dangerous)|\\b(?:everyone|everybody|people|yall|y['’]all|you guys|who|why|stop) (?:\\w+ ){0,5}(?:say|says|saying|think|thinks|thinking|call|calling)\\b" options:NSRegularExpressionCaseInsensitive error:nil];
-        asks = [NSRegularExpression regularExpressionWithPattern:@"^\\W*(?:is|are|was|isn['’]?t) (?:this|that|it|the)\\b|\\?\\s*$" options:NSRegularExpressionCaseInsensitive error:nil];
+        NSRegularExpression *(^make)(NSString *) = ^(NSString *p) { return [NSRegularExpression regularExpressionWithPattern:p options:NSRegularExpressionCaseInsensitive error:nil]; };
+        no = make(@"\\b(?:not|isn['\u2019]?t|aint|ain['\u2019]t|wasn['\u2019]?t|no way|never) (?:\\w+ ){0,3}(?:a\\.?i\\b|fake|staged|scripted|an? ad\\b|stolen|(?:rage|click)[- ]?bait|dangerous)|\\b(?:everyone|everybody|people|ppl|yall|y['\u2019]all|you guys|who|why|stop|haters) (?:\\w+ ){0,5}(?:say|says|saying|sayin|think|thinks|thinking|call|calling)\\b|\\bbetter than a\\.?i\\b|\\bbut (?:i know |i swear )?it['\u2019]?s not\\b");
+        // Asking is not knowing. Nor is "I thought it was AI", "rather AI or not", or a joke about what somebody would have loved.
+        asks = make(@"^\\W*(?:is|are|was|isn['\u2019]?t) (?:this|that|it|the)\\b|\\?\\W*$|\\b(?:thought|think(?:ing)?|convinced|told|swore|pray(?:ing)?|hop(?:e|ing)|wish) (?:\\w+ ){0,3}(?:this|it|that)?\\W?(?:s|was|is|were)? ?(?:\\w+ ){0,2}(?:a\\.?i\\b|fake|staged|scripted)|\\bwould(?:['\u2019]?ve| have| of|a)? (?:\\w+ )?love|\\b(?:can['\u2019]?t|cannot|couldn['\u2019]?t|hard to|trying to|trying my \\w+ to|even|how to) tell (?:if|whether)|\\b(?:idk|not sure|unsure|wonder|don['\u2019]?t know|doesn['\u2019]?t matter|don['\u2019]?t care|idc|even|what|only|as) if\\b|\\b(?:or not|imitate|replicate|recreate)\\b");
+        quoted = make(@"[\\\"\u201C\u201D][^\\\"\u201C\u201D]{3,}[\\\"\u201C\u201D]");
     });
+    // What stands in quotes is what somebody in the video says.
+    NSString *own = [quoted stringByReplacingMatchesInString:text options:0 range:NSMakeRange(0, text.length) withTemplate:@" \u2026 "];
     NSArray *says = sovSays();
     for (NSUInteger i = 0; i < says.count; i++) {
-        if (!sovFinds(says[i], text)) continue;
-        if (sovFinds(no, text)) return -(NSInteger)(i + 1);
-        return sovFinds(asks, text) ? 0 : i + 1;          // asking is not knowing
+        if (!sovFinds(says[i], own)) continue;
+        if (sovFinds(no, own)) return -(NSInteger)(i + 1);
+        return sovFinds(asks, own) ? 0 : i + 1;
     }
     return 0;
 }
@@ -107,7 +113,7 @@ static BOOL sovFinds(NSRegularExpression *r, NSString *text) { return [r firstMa
 }
 
 - (NSString *)line {
-    NSArray *lines = @[@"", @"People say it\u2019s AI", @"People say it\u2019s staged", @"People call it bait", @"People say it\u2019s an ad", @"People say it\u2019s wrong", @"People say it\u2019s stolen", @"People warn about this"];
+    NSArray *lines = @[@"", @"People say it\u2019s AI", @"People say it\u2019s staged", @"People call it rage bait", @"People say it\u2019s an ad", @"People say it\u2019s wrong", @"People say it\u2019s stolen", @"People warn about this"];
     return _kind ? lines[_kind] : nil;
 }
 
@@ -263,13 +269,13 @@ static void sovFetch(id model, NSUInteger offset, void (^done)(NSArray *)) {
     NSUInteger total = sovInteger(sovValue(model, @"statistics"), @"commentCount");
     void (^fetch)(id, NSUInteger, void (^)(NSArray *)) = self.fetch;
     fetch(model, 0, ^(NSArray *first) {
-        if (!first.count) { done(nil, total ? @"Couldn\u2019t get the comments from TikTok." : @"Nobody has said anything yet."); return; }
+        if (!first.count) { done(nil, total ? @"Couldn\u2019t get the comments from TikTok." : @"Nobody has commented yet."); return; }
         void (^all)(NSArray *) = ^(NSArray *list) {
             SovCrowd *c = [SovCrowd from:list caption:caption];
             NSString *item = sovString(model, @"itemID");
             if (item) [self->_known setObject:c forKey:item];
             [self draw];
-            done(c, c.all.count ? nil : @"The comments are all pictures and emoji.");
+            done(c, c.all.count ? nil : @"All the comments are pictures and emoji.");
         };
         if (first.count < kPage - 4 || total <= kPage) { all(first); return; }
         fetch(model, kPage, ^(NSArray *more) { all(more ? [first arrayByAddingObjectsFromArray:more] : first); });
@@ -279,15 +285,15 @@ static void sovFetch(id model, NSUInteger offset, void (^done)(NSArray *)) {
 + (void)install {
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{kCrowd: @YES}];
     [[NSNotificationCenter defaultCenter] addObserverForName:SovVideoShownNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
-        [[self shared] shown:[n.userInfo[@"forYou"] boolValue] ? n.object : nil];
+        [[self shared] shown:[n.userInfo[@"forYou"] boolValue] ? n.userInfo[@"model"] : nil];
     }];
     [SovereignHub addAction:@"What people say" symbol:@"text.bubble" order:13
                     visible:^BOOL { return [self on] && sovInteger(sovValue([SovereignHub currentModel], @"statistics"), @"commentCount") >= 5; }
                     handler:^(id model, UIViewController *from) { [SovCrowdScreen presentFrom:from model:model]; }];
     [SovereignRegistry addSection:@"Comments" rows:@[
         @{@"key": kCrowd, @"title": @"What people say", @"keep": @YES, @"was": @"ai generated fake staged scripted rage bait stolen misinformation summary comments crowd fact check apple intelligence",
-          @"detail": @"Shows a small line on the video when several top comments call it AI, staged, stolen or wrong. The Sovereign menu sums up the comments in one sentence.",
-          @"note": @"The line uses comments TikTok already loads. The sentence is written by the AI model on your iPhone."},
+          @"detail": @"If several top comments say a video is AI, staged, stolen or wrong, a small line on the video tells you. The Sovereign menu also sums up the comments in one sentence.",
+          @"note": @"The line uses comments TikTok has already loaded. The AI model on your iPhone writes the sentence."},
     ]];
 }
 @end
@@ -319,7 +325,7 @@ static NSString *const kHow =
 }
 
 + (void)presentFrom:(UIViewController *)from model:(id)model {
-    [SovereignTips used:@"people"];
+    [SovereignMeet used:@"people"];
     SovCrowdScreen *me = [self new];
     me->_model = model;
     UINavigationController *nav = sovNav(me);
@@ -375,7 +381,7 @@ static UILabel *sovWords(NSString *text, UIFontTextStyle style, UIFontWeight wei
     for (UIView *v in _page.arrangedSubviews) [v removeFromSuperview];
     if (problem) { [_page addArrangedSubview:sovWords(problem, UIFontTextStyleBody, UIFontWeightRegular, UIColor.secondaryLabelColor)]; return; }
     if (crowd.line) {
-        UILabel *l = sovWords([NSString stringWithFormat:@"%@: %ld of the %lu comments read", crowd.line, (long)crowd.agree, (unsigned long)crowd.all.count], UIFontTextStyleSubheadline, UIFontWeightSemibold, UIColor.systemOrangeColor);
+        UILabel *l = sovWords([NSString stringWithFormat:@"%@: Sovereign read %ld of the %lu comments", crowd.line, (long)crowd.agree, (unsigned long)crowd.all.count], UIFontTextStyleSubheadline, UIFontWeightSemibold, UIColor.systemOrangeColor);
         [_page addArrangedSubview:l];
     }
     BOOL writes = [SovereignPoint canAsk] && crowd.all.count >= 4;
@@ -403,7 +409,7 @@ static UILabel *sovWords(NSString *text, UIFontTextStyle style, UIFontWeight wei
         [UIView transitionWithView:page duration:0.3 options:UIViewAnimationOptionTransitionCrossDissolve animations:^{
             NSUInteger at = [page.arrangedSubviews indexOfObject:wait];
             [wait removeFromSuperview];
-            if (!say.length) { foot.text = @"Your iPhone\u2019s AI model wouldn\u2019t sum these up."; return; }
+            if (!say.length) { foot.text = @"Your iPhone\u2019s AI model couldn\u2019t sum up these comments."; return; }
             s->_say = sovWords(say, UIFontTextStyleTitle3, UIFontWeightSemibold, UIColor.labelColor);
             [page insertArrangedSubview:s->_say atIndex:at == NSNotFound ? 0 : at];
             if (!best) return;
@@ -418,7 +424,7 @@ static UILabel *sovWords(NSString *text, UIFontTextStyle style, UIFontWeight wei
     UIStackView *v = [UIStackView new];
     v.axis = UILayoutConstraintAxisVertical;
     v.spacing = 2;
-    if (useful) [v addArrangedSubview:sovWords(@"Stands out", UIFontTextStyleFootnote, UIFontWeightSemibold, UIColor.systemTealColor)];
+    if (useful) [v addArrangedSubview:sovWords(@"The most useful comment", UIFontTextStyleFootnote, UIFontWeightSemibold, UIColor.systemTealColor)];
     [v addArrangedSubview:sovWords(s.text, UIFontTextStyleBody, UIFontWeightRegular, UIColor.labelColor)];
     NSString *likes = s.likes ? [NSString stringWithFormat:@"%@ %@", [NSNumberFormatter localizedStringFromNumber:@(s.likes) numberStyle:NSNumberFormatterDecimalStyle], s.likes == 1 ? @"like" : @"likes"] : nil;
     NSString *by = [@[s.who ? [@"@" stringByAppendingString:s.who] : @"", likes ?: @""] componentsJoinedByString:s.who && likes ? @"  " : @""];

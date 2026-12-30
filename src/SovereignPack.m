@@ -151,8 +151,8 @@ static BOOL sovAsk(id thing, NSString *sel, NSString *item) {
     id store = sovStore(), loads = sovLoads();
     if (![store respondsToSelector:NSSelectorFromString(@"storeAwemeModelData:complete:")] || ![loads respondsToSelector:NSSelectorFromString(@"addDownloadTaskForModel:")]) return @"This version of TikTok handles offline videos differently.";
     Class c = NSClassFromString(@"AWEOfflineVideoConfigUtils"); SEL in = NSSelectorFromString(@"isUserLogin"), on = NSSelectorFromString(@"isOfflineModeEnable");
-    if ([c respondsToSelector:in] && !((BOOL (*)(id, SEL))objc_msgSend)(c, in)) return @"Log in first. TikTok saves offline videos to your account.";
-    if ([c respondsToSelector:on] && !((BOOL (*)(id, SEL))objc_msgSend)(c, on)) return @"Offline videos are off. Turn them on in TikTok: Settings and privacy, Offline videos.";
+    if ([c respondsToSelector:in] && !((BOOL (*)(id, SEL))objc_msgSend)(c, in)) return @"Log in to TikTok first. It saves offline videos to your account.";
+    if ([c respondsToSelector:on] && !((BOOL (*)(id, SEL))objc_msgSend)(c, on)) return @"Offline videos are turned off. In TikTok, go to Settings and privacy, then Offline videos, and turn them on.";
     return nil;
 }
 - (NSInteger)network {
@@ -495,7 +495,7 @@ static NSString *const kAlways = @"sov_packAlways";
     NSInteger out = [self p_arrivals:problem asked:&asked news:&news];
     double wanted = _trip.hours * 3600 * kMore, ready = _trip.ready;
     if (news) [_shelf order];
-    if (!out && (ready >= wanted || (_dry >= kDry && !_asking))) { [self p_end]; if (_trip.there) [self p_say:[NSString stringWithFormat:@"You\u2019re packed: %@ of videos.", SovPackTime(ready)]]; return; }
+    if (!out && (ready >= wanted || (_dry >= kDry && !_asking))) { [self p_end]; if (_trip.there) [self p_say:[NSString stringWithFormat:@"You\u2019re ready to fly with %@ of videos.", SovPackTime(ready)]]; return; }
     BOOL changed = ![problem ?: @"" isEqual:_waiting ?: @""];
     _waiting = problem;
     if (!problem) {
@@ -639,7 +639,7 @@ static NSString *const kAlways = @"sov_packAlways";
     if (item) [self shown:item]; else [self look];
     [self tend];
     if (!wasLanded && _trip.landed) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-        if (self->_trip.landed) [self p_say:[NSString stringWithFormat:@"Welcome back. You still have %@ of flight videos.", SovPackBytes(self->_trip.bytes)]];
+        if (self->_trip.landed) [self p_say:[NSString stringWithFormat:@"Welcome back. You still have %@ of videos from your flight.", SovPackBytes(self->_trip.bytes)]];
     });
 }
 
@@ -650,9 +650,9 @@ static NSString *const kAlways = @"sov_packAlways";
     [c addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:look];
     [c addObserverForName:SovVideoShownNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:look];
     [SovereignHub addAction:@"Pack for a flight" symbol:@"airplane" order:47 visible:^BOOL { return YES; } handler:^(id model, UIViewController *from) { [SovPackScreen presentFrom:from]; }];
-    [SovereignRegistry addSection:@"Come back to it" rows:@[
-        @{@"key": kAlways, @"title": @"Keep playing offline", @"detail": @"Keeps two hours of good videos on your phone and refreshes them on Wi-Fi while you watch. Lose your connection and For You keeps going.", @"was": @"offline always ready subway tunnel"},
-        @{@"title": @"Pack for a flight", @"detail": @"Hours of good videos that play offline", @"was": @"offline download airplane mode plane travel", @"action": ^(UIViewController *from) { [SovPackScreen presentFrom:from]; }},
+    [SovereignRegistry addSection:@"Come back to this video" rows:@[
+        @{@"key": kAlways, @"title": @"Keep playing offline", @"detail": @"Keeps two hours of good videos on your phone and updates them on Wi-Fi while you watch. If you lose your connection, you can keep watching.", @"was": @"offline always ready subway tunnel"},
+        @{@"title": @"Pack for a flight", @"detail": @"Saves hours of good videos that you can watch without a connection.", @"was": @"offline download airplane mode plane travel", @"action": ^(UIViewController *from) { [SovPackScreen presentFrom:from]; }},
     ]];
     if (SovereignPack.shared.state == SovPackBusy) dispatch_async(dispatch_get_main_queue(), ^{ [SovereignPack.shared p_run]; });    // TikTok was closed in the middle of it
 }

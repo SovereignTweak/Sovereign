@@ -33,6 +33,7 @@ int main(void) { @autoreleasepool {
     __block BOOL locked = NO, away = NO;
     __block double touch = 0.3;
     b.locked = ^{ return locked; }; b.away = ^{ return away; }; b.pause = 0.05; b.sinceTouch = ^{ return touch; };
+    __block BOOL loud = NO; b.outLoud = ^{ return loud; };
     void (^leave)(void) = ^{ p.isPlaying = YES; away = YES; [b left]; run(0.12); };
     void (^back)(void) = ^{ away = NO; [b back]; };
 
@@ -51,6 +52,13 @@ int main(void) { @autoreleasepool {
     locked = YES; [b lockChanged:YES]; [b gone]; run(2); check(p.isPlaying, @"it was, and there was no gap"); locked = NO; back();
     p.isPlaying = YES; away = YES; [b left]; run(0.1); [b gone]; run(0.12); check(!p.isPlaying, @"no finger and no lock: it stops in the background"); back();
     p.isPlaying = YES; away = YES; [b left]; run(2.2); check(!p.isPlaying, @"or after two seconds of something else in front"); back(); touch = 0.3;
+    // without headphones the side button means enough
+    loud = YES; locked = YES; leave(); check(!p.isPlaying, @"locked on the speaker: it stops"); locked = NO; back(); check(p.isPlaying, @"and goes on in TikTok");
+    touch = 20; p.isPlaying = YES; away = YES; [b left]; run(0.1); locked = YES; [b lockChanged:YES]; check(!p.isPlaying, @"at once, not after two seconds");
+    p.isPlaying = YES; [b gone]; run(0.12); check(!p.isPlaying, @"nothing starts by itself on the way");
+    run(0.1); p.isPlaying = YES; run(0.3); check(p.isPlaying, @"play on the lock screen plays"); locked = NO; back(); touch = 0.3;
+    [ud setBool:YES forKey:@"sov_bg_speaker"]; locked = YES; leave(); check(p.isPlaying, @"unless somebody wants the speaker, too"); locked = NO; back(); [ud removeObjectForKey:@"sov_bg_speaker"];
+    loud = NO;
     FakeWindow *w = [FakeWindow new]; w.isPictureInPictureActive = YES; [b madePictureInPicture:w];
     leave(); check(p.isPlaying, @"in its small window it goes on"); back();
     w.isPictureInPictureActive = NO;

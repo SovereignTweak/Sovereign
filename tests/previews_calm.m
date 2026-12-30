@@ -67,9 +67,9 @@ static UIImage *sovFrame(void) {
 }
 
 #define SCREEN(name) @interface name : NSObject @end @implementation name + (UIViewController *)sovPreview
-SCREEN(SovCalmLineLast) { sovSaid(@"Last one. Enjoy it.", @[@"Never mind"]); return nil; } @end
-SCREEN(SovCalmLineDull) { sovSaid(@"Not feeling these? Call it a night?", @[@"Stop here", @"Keep going"]); return nil; } @end
-SCREEN(SovCalmLineGood) { sovSaid(@"That was a good one to end on.", @[@"Stop here", @"Keep going"]); return nil; } @end
+SCREEN(SovCalmLineLast) { sovSaid(@"This is your last video. Enjoy it.", @[@"Never mind"]); return nil; } @end
+SCREEN(SovCalmLineDull) { sovSaid(@"You\u2019ve been skipping a lot of videos. Want to stop scrolling for tonight?", @[@"Stop scrolling", @"Keep scrolling"]); return nil; } @end
+SCREEN(SovCalmLineGood) { sovSaid(@"That was a good video to end on. Want to stop scrolling?", @[@"Stop scrolling", @"Keep scrolling"]); return nil; } @end
 SCREEN(SovCalmLineLarge) { sovLarge(); return [SovCalmLineGood sovPreview]; } @end
 SCREEN(SovCalmRestNight) { sovRest([[SovCalmCard alloc] initWithWhy:SovCalmLast night:YES bedtime:@"11:00 PM"]); return nil; } @end
 SCREEN(SovCalmRestDay) { sovRest([[SovCalmCard alloc] initWithWhy:SovCalmDull night:NO bedtime:@"11:00 PM"]); return nil; } @end

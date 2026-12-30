@@ -243,7 +243,7 @@ UIMenu *sovTopicMenu(SovRule *topic, SovRuleSpan span, void (^then)(SovRule *)) 
     };
     UIMenu *(^group)(NSArray *) = ^(NSArray *items) { return [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:items]; };
 
-    UIAction *usual = item(@"As usual", !on, ^{
+    UIAction *usual = item(@"The usual amount", !on, ^{
         if (!on) return;
         [R remove:@[on] saying:[topic.label stringByAppendingString:@" as usual"]];
         [[UISelectionFeedbackGenerator new] selectionChanged];
@@ -313,7 +313,7 @@ UIMenu *sovTopicMenu(SovRule *topic, SovRuleSpan span, void (^then)(SovRule *)) 
     self.accessoryView = s;
     self.cover.menu = menu;
     self.cover.accessibilityLabel = title;
-    self.cover.accessibilityValue = [NSString stringWithFormat:@"%@, %@", value ?: @"As usual", detail];
+    self.cover.accessibilityValue = [NSString stringWithFormat:@"%@, %@", value ?: @"The usual amount", detail];
 }
 - (void)layoutSubviews {
     [super layoutSubviews];
@@ -399,9 +399,9 @@ static NSString *sovPercent(double share) { return share < 0.01 ? @"under 1%" : 
     return [self typedIn:s] ? nil : _rows.count ? @"In the last 30 days" : nil;
 }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
-    if ([self typedIn:s]) return @"You haven\u2019t seen a video with that topic. It has to be the name TikTok uses.";
+    if ([self typedIn:s]) return @"You haven\u2019t seen a video with that topic. Use the same name TikTok uses.";
     if (!_rows.count || !_seen.videos) return nil;
-    NSMutableString *foot = [NSMutableString stringWithFormat:@"TikTok gave %@ of %@ videos a topic. The rest are never blocked by these rules.", sovNumber(_seen.tagged), sovNumber(_seen.videos)];
+    NSMutableString *foot = [NSMutableString stringWithFormat:@"TikTok gave %@ of %@ videos a topic. These rules never block the other videos.", sovNumber(_seen.tagged), sovNumber(_seen.videos)];
     NSMutableSet *muted = [NSMutableSet set];
     for (SovRule *r in SovereignRules.shared.rules) if (r.kind == SovRuleTopic && r.every < 2 && !r.timed && !r.quietOnly && [self ruleFor:r]) [muted addObject:r.value];
     double share = [_seen share:muted];
@@ -415,7 +415,7 @@ static NSString *sovPercent(double share) { return share < 0.01 ? @"under 1%" : 
         c.selectionStyle = UITableViewCellSelectionStyleNone;
         UIListContentConfiguration *k = [UIListContentConfiguration subtitleCellConfiguration];
         k.text = @"No topics yet";
-        k.secondaryText = [SovereignJournal isOn] ? @"They show up here as you watch. You can also type one above." : @"Remember videos is off, so there\u2019s no list. You can still type one above.";
+        k.secondaryText = [SovereignJournal isOn] ? @"Topics show up here as you watch. You can also type a topic above." : @"Remember videos is off, so Sovereign doesn\u2019t know your topics. You can still type a topic above.";
         k.secondaryTextProperties.color = UIColor.secondaryLabelColor;
         c.contentConfiguration = k;
         return c;
@@ -424,7 +424,7 @@ static NSString *sovPercent(double share) { return share < 0.01 ? @"under 1%" : 
     BOOL typed = [self typedIn:p.section];
     SovTopicCount *row = typed ? nil : _rows[p.row];
     SovRule *topic = typed ? _typed : [SovRule topic:row.name];
-    NSString *often = typed ? @"Tap to choose how much" : !row.videos ? @"Not seen yet"
+    NSString *often = typed ? @"Tap to choose how much you want to see" : !row.videos ? @"You haven\u2019t seen this topic yet"
         : [NSString stringWithFormat:@"%@%@", row.videos == 1 ? @"1 video" : [sovNumber(row.videos) stringByAppendingString:@" videos"],
            _seen.videos >= 20 ? [@", " stringByAppendingString:sovPercent((double)row.videos / _seen.videos)] : @""];
     SovRule *on = [self ruleFor:topic];

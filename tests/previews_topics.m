@@ -192,7 +192,7 @@ static void flip(UITableViewController *c, NSString *title) {
     span.selectedSegmentIndex = 2;
     [span sendActionsForControlEvents:UIControlEventValueChanged];
     ok([R ruleLike:r].expires == 0, @"For good changes it too");
-    pick(anywhere(less, [@"Comedy: " stringByAppendingString:sovRuleHours([R ruleLike:r])]), @"As usual");
+    pick(anywhere(less, [@"Comedy: " stringByAppendingString:sovRuleHours([R ruleLike:r])]), @"The usual amount");
     ok(!R.rules.count && anywhere(less, @"Comedy"), @"and as usual again");
 
     SovTopicsController *all = [[SovTopicsController alloc] initWithSeen:seen()];
@@ -216,7 +216,7 @@ static void flip(UITableViewController *c, NSString *title) {
     [edit loadViewIfNeeded];
     tap(edit, @"At most 1 in 20");
     ok(!cell(edit, @"Starts"), @"no hours yet");
-    flip(edit, @"Only at set times");
+    flip(edit, @"Only at certain times");
     setTime(edit, @"Starts", 23, 30);
     setTime(edit, @"Ends", 6, 15);
     [anywhere(edit, NSCalendar.currentCalendar.standaloneWeekdaySymbols[0]) sendActionsForControlEvents:UIControlEventTouchUpInside];
@@ -225,10 +225,10 @@ static void flip(UITableViewController *c, NSString *title) {
     flip(edit, @"Only in quiet hours");
     a = [R ruleLike:a];
     ok(a.quietOnly && !a.timed, @"quiet hours instead of its own");
-    flip(edit, @"Only at set times");
+    flip(edit, @"Only at certain times");
     a = [R ruleLike:a];
     ok(!a.quietOnly && a.timed && a.starts == 1410, @"and back, with its hours");
-    tap(edit, @"None at all");
+    tap(edit, @"Don\u2019t show me any");
     ok(![R ruleLike:a].every, @"muted");
     tap(edit, @"Delete rule");
     ok(![R ruleLike:a], @"deleted");

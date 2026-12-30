@@ -583,13 +583,13 @@ static NSArray<NSDictionary *> *sovFold(NSArray<NSArray<NSDictionary *> *> *list
 + (void)install {
     [NSUserDefaults.standardUserDefaults registerDefaults:@{kOn: @YES}];
     [SovereignRegistry addSection:@"Experiments" rows:@[
-        @{@"title": @"Experiments on you", @"detail": @"What TikTok\u2019s servers set for your phone, and what\u2019s changed since you last looked.",
+        @{@"title": @"Experiments on you", @"detail": @"Shows which tests TikTok is running on your account, and what has changed since you last looked.",
           @"action": ^(UIViewController *from) {
               UIViewController *screen = [[SovExperimentsScreen alloc] initWithSource:[SovereignExperiments shared]];
               if (from.navigationController) [from.navigationController pushViewController:screen animated:YES];
               else [from presentViewController:sovNav(screen) animated:YES completion:nil];
           }},
-        @{@"key": kOn, @"title": @"Look for changes once a day", @"detail": @"Compares with the day before. Stays on your phone.", @"keep": @YES},
+        @{@"key": kOn, @"title": @"Look for changes once a day", @"detail": @"Checks once a day if TikTok changed any of its tests on you. The results stay on your phone.", @"keep": @YES},
     ]];
     [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue
                                                 usingBlock:^(NSNotification *n) { [[self shared] p_later]; }];
@@ -702,12 +702,12 @@ static NSString *sovYes(BOOL yes, NSString *a, NSString *b) { return yes ? a : b
             BOOL even = ratio > 0 && fabs(1 / ratio - round(1 / ratio)) < 0.01;
             NSString *chance = ratio >= 1 ? @"every time" : even ? [NSString stringWithFormat:@"one time in %.0f", 1 / ratio] : [NSString stringWithFormat:@"%.0f times in 100", ratio * 100];
             NSString *how = gap >= 1 && ratio > 0 ? [NSString stringWithFormat:@" At least %.0f videos apart, and then %@.", gap, chance] : @"";
-            return [@"Asks people TikTok considers less active what they think of a video." stringByAppendingString:how];
+            return [@"TikTok asks people who don\u2019t use it much what they think of a video." stringByAppendingString:how];
         }, @"is_enable"),
         // -[TTKFeedAbnormalRecoveryComponent tryInsertCachedAwemeAtTop], -[TTKFeedAbnormalRecoverManager abnoralRecoveryExpireTimeInSeconds]
         box(@"refresh_recovery_config", @"Coming back to the same video", ^NSString *(id v) {
             double s = sovIn(v, @"background_expire_time_insecond");
-            return [@"If iOS closed TikTok in the background, it opens on the video you were on" stringByAppendingString:s > 0 ? [NSString stringWithFormat:@", for up to %@.", sovSpan(s)] : @"."];
+            return [@"If iOS closed TikTok in the background, TikTok opens on the video you were watching" stringByAppendingString:s > 0 ? [NSString stringWithFormat:@", for up to %@.", sovSpan(s)] : @"."];
         }, @"enable_background_exit_recovery"),
         // TTKFeedInteractionPlayProgressManager, through the Swift readers of its Duration and Playback
         box(@"feed_play_progress_continue_config", @"Picking up where you left off", ^NSString *(id v) {
@@ -718,24 +718,24 @@ static NSString *sovYes(BOOL yes, NSString *a, NSString *b) { return yes ? a : b
         flag(@"background_play_enable", @"Sound with the screen off", @"Keeps a video\u2019s sound playing when you lock your phone or leave TikTok.", ^NSString *(id v) {
             return [v integerValue] == 1 ? @"Until you close it" : sovYes([v integerValue] > 0, @"On", @"Off"); }),
         // showFeedTakoButtonImpl(enterFrom:playlistPreviousPage:), Swift
-        flag(@"tako_entrance_hide_feed", @"AI button on videos", @"The small face above the creator's picture.", ^NSString *(id v) { return sovYes([v boolValue], @"Hidden", @"Shown"); }),
+        flag(@"tako_entrance_hide_feed", @"AI button on videos", @"The small face above the creator\u2019s picture opens TikTok\u2019s AI chat.", ^NSString *(id v) { return sovYes([v boolValue], @"Hidden", @"Shown"); }),
         // +[TTKFeedInteractionUniversalConfig rightContainerChildNodesWithPageContext:]
-        flag(@"dislike_to_main_area", @"Not interested button", @"One tap beside the video, instead of a long press.", ^NSString *(id v) { return sovYes([v integerValue] > 0, @"On", @"Off"); }),
+        flag(@"dislike_to_main_area", @"Not interested button", @"You tap a button next to the video instead of holding the video.", ^NSString *(id v) { return sovYes([v integerValue] > 0, @"On", @"Off"); }),
         // the same list; a C function reads the key
-        flag(@"expose_repost_button", @"Repost button", @"One tap beside the video, instead of the share menu.", ^NSString *(id v) { return sovYes([v integerValue] > 0, @"On", @"Off"); }),
+        flag(@"expose_repost_button", @"Repost button", @"You tap a button next to the video instead of opening the share menu.", ^NSString *(id v) { return sovYes([v integerValue] > 0, @"On", @"Off"); }),
         // -[AWEAntiAddictedTimeManager showEngagementCount], -[TTKFeedEngagementCountHiddenService isHidden]
-        flag(@"hidden_engagement_count_status", @"Numbers under the buttons", @"How many likes, comments, saves and shares a video has. A family setting can hide them too.", ^NSString *(id v) {
+        flag(@"hidden_engagement_count_status", @"Numbers under the buttons", @"Shows how many likes, comments, saves and shares a video has. Family settings can hide these numbers, too.", ^NSString *(id v) {
             NSInteger n = [v integerValue]; return sovYes(n == 1 || n == 2, @"Hidden", @"Shown"); }),
         // +[AWEAppDarkForestSettingManager commentSuggestedSearchStyle]
-        flag(@"comment_suggested_search", @"Search line above comments", @"Suggests something to search for.", ^NSString *(id v) { return sovYes([v integerValue] != 0, @"On", @"Off"); }),
+        flag(@"comment_suggested_search", @"Search line above comments", @"Suggests something to search for above the comments.", ^NSString *(id v) { return sovYes([v integerValue] != 0, @"On", @"Off"); }),
         // +[TTKABTest shouldHideEngagementData], asked by the cells of the search results
-        flag(@"search_should_hide_engagement_data", @"Like counts in search results", @"Whether search shows how many likes a video has.", ^NSString *(id v) { return sovYes([v boolValue], @"Hidden", @"Shown"); }),
+        flag(@"search_should_hide_engagement_data", @"Like counts in search results", @"Decides if search shows how many likes a video has.", ^NSString *(id v) { return sovYes([v boolValue], @"Hidden", @"Shown"); }),
         // -[AWEOfflineVideoDataService deleteUselessCacheWithCompletion:]
         flag(@"offline_mode_expire_interval_hour_settings", @"How long offline videos stay", @"After that, TikTok deletes what you downloaded for offline use.", ^NSString *(id v) { return sovSpan([v doubleValue] * 3600); }),
         // -[TTKFriendsConfigImpl enableRedDotPolling], asked by -[TTKFriendsRedDotAggregateManager startPolling]
-        flag(@"friend_tab_red_dot_with_polling", @"Looking for new red dots", @"The Friends tab keeps checking for anything new.", ^NSString *(id v) { return sovYes([v boolValue], @"On", @"Off"); }),
+        flag(@"friend_tab_red_dot_with_polling", @"Looking for new red dots", @"The Friends tab keeps checking for new posts.", ^NSString *(id v) { return sovYes([v boolValue], @"On", @"Off"); }),
         // -[TTKVideoAutoScrollConfig enabledFYPAutoScroll]
-        flag(@"fyp_auto_scroll", @"TikTok's own auto scroll", @"Whether For You offers it.", ^NSString *(id v) { return sovYes([v boolValue], @"On", @"Off"); }),
+        flag(@"fyp_auto_scroll", @"TikTok's own auto scroll", @"Decides if For You has TikTok\u2019s auto scroll.", ^NSString *(id v) { return sovYes([v boolValue], @"On", @"Off"); }),
     ]; });
     return all;
 }

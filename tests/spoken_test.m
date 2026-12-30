@@ -226,7 +226,7 @@ int main(void) { @autoreleasepool {
     [SovereignSpoken install];
     check([SovereignSpoken isOn], @"on by default");
     NSDictionary *row = [SovHomeCatalog rowForKey:@"sov_spoken"];
-    check([row[@"note"] containsString:@"it gets them once, without cookies, when you open What was said or have muted words"], @"the switch says what it asks for, and where");
+    check([row[@"note"] containsString:@"downloads them once, without your TikTok login, when you open What was said or have muted words"], @"the switch says what it asks for, and where");
     NSString *group = nil;
     for (SovHomeGroup *g in [SovHomeCatalog groups]) for (NSDictionary *s in g.sections) if ([s[@"title"] isEqual:@"What was said"]) group = g.title;
     same(group, @"Your feed", @"its settings are next to the rules");

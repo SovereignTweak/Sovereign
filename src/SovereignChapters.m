@@ -149,8 +149,8 @@ NSString *SovChapterLength(NSInteger videos, double seconds) {
     [NSUserDefaults.standardUserDefaults registerDefaults:@{kChapters: @NO}];
     [SovereignRegistry addSection:@"Chapters" rows:@[
         @{@"key": kChapters, @"title": @"Chapters", @"was": @"title page natural stop finite end caught up group topics doomscroll",
-          @"detail": @"Groups For You into short runs on the same topic, with a quiet page in between. Keep swiping, or stop there.",
-          @"note": @"Starts with the next videos TikTok loads. If they\u2019re too mixed, you won\u2019t see a page."},
+          @"detail": @"Groups your feed into short sets of videos about the same topic. Between them, there\u2019s a quiet page where you can stop scrolling.",
+          @"note": @"Starts with the next videos TikTok loads. If the topics are too mixed, you won\u2019t see any pages."},
     ]];
     SovereignChapters *me = [self shared];
     NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
@@ -421,8 +421,8 @@ static UILabel *sovLabel(NSString *text, UIFontTextStyle style, BOOL bold, UICol
 - (instancetype)initWithSubjects:(NSArray<NSString *> *)subjects after:(NSArray<NSString *> *)before videos:(NSInteger)videos seconds:(double)seconds {
     if (!(self = [super initWithFrame:CGRectZero])) return nil;
     NSString *name = SovChapterName(subjects);
-    _before = before ? [NSString stringWithFormat:@"That was %@.", SovChapterName(before)] : nil;
-    _title = [NSString stringWithFormat:[before isEqual:subjects] ? @"Next: more %@" : @"Next: %@", [before isEqual:subjects] && [name hasPrefix:@"the "] ? [name substringFromIndex:4] : name];
+    _before = before ? [NSString stringWithFormat:@"Those videos were about %@.", SovChapterName(before)] : nil;
+    _title = [NSString stringWithFormat:[before isEqual:subjects] ? @"Next up: more %@" : @"Next up: %@", [before isEqual:subjects] && [name hasPrefix:@"the "] ? [name substringFromIndex:4] : name];
     _text = SovChapterLength(videos, seconds);
     self.maximumContentSizeCategory = UIContentSizeCategoryAccessibilityLarge;
     // Not see-through: it is a page of its own, and the video behind it is still to come.
@@ -445,17 +445,17 @@ static UILabel *sovLabel(NSString *text, UIFontTextStyle style, BOOL bold, UICol
 
     __weak SovChapterCard *me = self;
     UIButtonConfiguration *gray = [UIButtonConfiguration grayButtonConfiguration], *plain = [UIButtonConfiguration plainButtonConfiguration];
-    gray.title = @"Stop here";
+    gray.title = @"Stop scrolling";
     gray.baseForegroundColor = UIColor.whiteColor;
     gray.cornerStyle = UIButtonConfigurationCornerStyleLarge;
-    plain.title = @"Swipe up to keep going";
+    plain.title = @"Swipe up to keep scrolling";
     plain.image = [UIImage systemImageNamed:@"chevron.compact.up"];
     plain.imagePlacement = NSDirectionalRectEdgeTop;
     plain.imagePadding = 4;
     plain.baseForegroundColor = UIColor.secondaryLabelColor;
     UIButton *stop = [UIButton buttonWithConfiguration:gray primaryAction:[UIAction actionWithHandler:^(UIAction *a) { [me p_stop]; }]];
     UIButton *on = [UIButton buttonWithConfiguration:plain primaryAction:[UIAction actionWithHandler:^(UIAction *a) { [me go]; }]];
-    on.accessibilityLabel = @"Go on";
+    on.accessibilityLabel = @"Keep scrolling";
     [stop.heightAnchor constraintGreaterThanOrEqualToConstant:52].active = YES;
     [on.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     UIStackView *buttons = [[UIStackView alloc] initWithArrangedSubviews:@[stop, on]];

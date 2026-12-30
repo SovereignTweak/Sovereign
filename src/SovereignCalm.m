@@ -1,3 +1,4 @@
+#import "SovereignSoft.h"
 #import "SovereignCalm.h"
 #import "SovereignAdvance.h"
 #import "SovereignCore.h"
@@ -13,7 +14,7 @@
 #import "SovereignRecap.h"
 #import "SovereignRoom.h"
 #import "SovereignTide.h"
-#import "SovereignTips.h"
+#import "SovereignMeet.h"
 #import "Settings/SovHomeUI.h"
 #import <AVFoundation/AVFoundation.h>
 #import <objc/message.h>
@@ -33,16 +34,19 @@ static NSString *const kDull = @"sov_calm_dull";
 static NSString *const kGood = @"sov_calm_good";
 static NSString *const kSlow = @"sov_calm_slow";
 static NSString *const kFade = @"sov_calm_fade";
+static NSString *const kSoft = @"sov_calm_soft", *const kPicture = @"sov_calm_color";     // what fades: each has its own switch
+static NSString *const kTold = @"sov_calm_fadeTold";   // that the sound is not broken
 static NSString *const kOver = @"sov_calm_fadeOver";         // minutes it takes
 static NSString *const kBedtime = @"sov_session_cutoff";     // minutes after midnight: one time for Session and for this
 static NSString *const kAfter = @"sov_calm_asleepAfter";     // minutes without a touch
 
-static const NSInteger kGray = 5;                   // videos without any color before the feed rests
+static const NSInteger kGray = 5, kGrayFirst = 20;  // videos without any color before the feed rests; more the first time somebody goes back
 static const NSTimeInterval kHere = 3 * 60;         // touched this recently, somebody is watching
 static const NSTimeInterval kSay = 8;               // how long a line stays
 static const NSTimeInterval kQuiet = 45 * 60;       // between two offers to stop, whichever they are
 static const NSTimeInterval kAnswered = 90 * 60;    // after "Keep going"
-static const NSTimeInterval kSkip = 3;              // left this soon is skipped, as in Stats
+const NSTimeInterval SovSkip = 3;                   // left this soon is skipped, as in Stats
+#define kSkip SovSkip
 static const NSTimeInterval kWatched = 10;          // shorter than this, seeing the end says nothing
 static const NSTimeInterval kStayed = 60;           // and after this long it does not matter whether you saw it
 static const NSTimeInterval kLate = 15 * 60;        // so long before bedtime it is late enough to stop on a good one
@@ -143,8 +147,8 @@ static UIButton *sovButton(NSString *title, UIButtonConfiguration *c, UIFontText
 - (NSString *)text {
     long m = MAX(1, lround([self.to timeIntervalSinceDate:self.from] / 60));
     NSString *ran = [NSString stringWithFormat:@"%ld %@", m, m == 1 ? @"minute" : @"minutes"];
-    if (!self.videos) return [NSString stringWithFormat:@"It was %@. This one kept playing for %@, then it went quiet.", sovTime(self.from), ran];
-    return [NSString stringWithFormat:@"It was %@. TikTok played %ld more %@ in %@, then it went quiet.", sovTime(self.from), (long)self.videos, self.videos == 1 ? @"video" : @"videos", ran];
+    if (!self.videos) return [NSString stringWithFormat:@"It was %@. This video kept playing for %@, and then Sovereign paused it.", sovTime(self.from), ran];
+    return [NSString stringWithFormat:@"It was %@. TikTok played %ld more %@ in %@, and then Sovereign paused it.", sovTime(self.from), (long)self.videos, self.videos == 1 ? @"video" : @"videos", ran];
 }
 @end
 
@@ -179,7 +183,9 @@ static UIButton *sovButton(NSString *title, UIButtonConfiguration *c, UIFontText
 @property (nonatomic) float volume;                 // of the phone, at that time
 // New videos in For You this sitting, and those from before they went on after the card. The two together
 // are always how many there really were: what a skip adds to the first is taken from the second.
-@property (nonatomic) NSInteger drained, drainedBefore;
+@property (nonatomic) NSInteger drained, drainedBefore, returned;      // returned: how often they went back after the stop
+@property (nonatomic) NSInteger turn;                 // of the sound being tried
+@property (nonatomic) BOOL trying;                   // the sound is only being tried
 @property (nonatomic) NSInteger fifths;                        // saved up towards one more or one less, -4 to 4
 @property (nonatomic) BOOL letIn;                             // "Messages only", but they went on for this sitting
 @property (nonatomic) BOOL wet;                               // the water is from here
@@ -226,40 +232,45 @@ static UIButton *sovButton(NSString *title, UIButtonConfiguration *c, UIFontText
 - (SovereignSession *)session { return [SovereignSession shared]; }
 
 + (void)install {
-    [ud() registerDefaults:@{kLast: @YES, kAsleep: @YES, kAfter: @20, kDull: @NO, kGood: @NO, kFade: @NO, kSlow: @NO, kOver: @20, kDrain: @NO, kOnly: @0, kDrainAfter: @20, kDrainHow: @0}];
+    [ud() registerDefaults:@{kSoft: @YES, kPicture: @YES, kLast: @YES, kAsleep: @YES, kAfter: @20, kDull: @NO, kGood: @NO, kFade: @NO, kSlow: @NO, kOver: @20, kDrain: @NO, kOnly: @0, kDrainAfter: @50, kDrainHow: @0}];
     SovereignCalm *me = [self shared];
+    [ud() addObserver:me forKeyPath:kDrain options:NSKeyValueObservingOptionNew | NSKeyValueObservingOptionOld context:NULL];
     // About the video on screen, so with those. One of the two, never both.
-    [SovereignHub addAction:@"This is my last one" symbol:@"moon" order:12 visible:^BOOL { return [SovereignManager on:kLast] && !me.isLast; }
+    [SovereignHub addAction:@"This is my last video" symbol:@"moon" order:12 visible:^BOOL { return [SovereignManager on:kLast] && !me.isLast; }
                     handler:^(id model, UIViewController *from) { [me lastOne:model]; }];
-    [SovereignHub addAction:@"Keep going after this one" symbol:@"play.circle" order:12 visible:^BOOL { return me.isLast; }
+    [SovereignHub addAction:@"Keep scrolling after this video" symbol:@"play.circle" order:12 visible:^BOOL { return me.isLast; }
                     handler:^(id model, UIViewController *from) { [me notLastOne]; }];
-    [SovereignHub addAction:@"Messages only for today" symbol:@"bubble.left.and.bubble.right" order:49 visible:^BOOL { return ![me p_only] || me.letIn; }
+    [SovereignHub addAction:@"Turn off my feed for today" symbol:@"bubble.left.and.bubble.right" order:49 visible:^BOOL { return ![me p_only] || me.letIn; }
                     handler:^(id model, UIViewController *from) { [me onlyMessagesToday]; }];
     [SovereignAfter install];
-    [SovereignRegistry addSection:@"Knowing when to stop" rows:@[
+    [SovereignRegistry addSection:@"Stopping for the day" rows:@[
         @{@"key": kOnly, @"title": @"Messages only", @"detail": @"Turns For You off. Your inbox, search and profiles still work.", @"default": @0, @"was": @"no feed dm chat only hide fyp",
           @"choices": @[@[@"Off", @0], @[@"Always", @2]]},
-        @{@"key": kLast, @"title": @"This is my last one", @"detail": @"In the Sovereign menu. The feed stops when that video ends.", @"keep": @YES},
-        @{@"key": kDrain, @"title": @"Drain the color", @"detail": @"The longer you scroll, the grayer the feed gets. Then it stops.", @"was": @"grayscale black and white gray fade cut off doomscroll doomscrolling addiction",
-          @"note": @"Skipped videos count a little more, finished ones a little less. Five videos after the color is gone, the feed stops. The color comes back while you\u2019re away, all of it after half an hour."},
-        @{@"key": kDrainHow, @"title": @"What you see", @"detail": @"The water starts rising with the first video, and moves when you tilt your phone.", @"needs": kDrain, @"default": @0, @"was": @"rising water tide flood ocean room sky smaller window clock",
-          @"choices": @[@[@"The color goes", @0], @[@"Water rises", @1], @[@"Both", @2], @[@"The room comes back", @3]]},
-        @{@"title": @"Try the water", @"detail": @"Closes this and shows it for ten seconds.", @"action": ^(UIViewController *from) { [me p_tryWater:from]; }},
-        @{@"title": @"Try the room", @"detail": @"Closes this. The video shrinks, and tapping the sky around it leaves the feed.", @"action": ^(UIViewController *from) { [me p_tryRoom:from]; }},
-        @{@"key": kDrainAfter, @"title": @"Color lasts for", @"detail": @"After that it fades over the same number again.", @"needs": kDrain, @"default": @20,
-          @"choices": @[@[@"10 videos", @10], @[@"20 videos", @20], @[@"30 videos", @30], @[@"50 videos", @50]]},
-        @{@"key": @"sov_calm_recap", @"title": @"Show what stayed with you", @"detail": @"When the feed stops, the card shows the videos you really watched, so you can go back or save them.", @"was": @"recap summary evening remember best"},
+        @{@"key": kLast, @"title": @"This is my last video", @"detail": @"In the Sovereign menu. Your feed stops when the video you\u2019re watching ends.", @"keep": @YES},
+        @{@"key": kDrain, @"title": @"Fade TikTok as I scroll", @"detail": @"The longer you scroll, the more the color and sound of your videos fade. Then your feed stops.", @"was": @"grayscale black and white gray fade cut off doomscroll doomscrolling addiction",
+          @"note": @"Videos you skip right away barely count, and ones you finish count a little less. Five videos after everything has faded, your feed stops. If you go back, you get 20 more videos the first time and five each time after that. The color and sound come back while you\u2019re away, completely after half an hour."},
+        @{@"key": kPicture, @"title": @"Fade the picture", @"detail": @"Your videos slowly lose their color, or whatever you pick below. You can turn this off and still fade the sound.", @"needs": kDrain, @"was": @"grayscale gray color black and white"},
+        @{@"key": kDrainHow, @"title": @"How your videos fade", @"detail": @"If you pick the water, it starts rising with your first video and moves when you tilt your phone.", @"needs": kPicture, @"default": @0, @"was": @"rising water tide flood ocean room sky smaller window clock",
+          @"choices": @[@[@"The color fades", @0], @[@"Water rises", @1], @[@"The color fades and water rises", @2], @[@"The video shrinks", @3]]},
+        @{@"key": kSoft, @"title": @"Fade the sound", @"detail": @"The sound slowly gets quieter and more muffled, like it\u2019s coming from the next room. If you picked the water, it sounds like you\u2019re underwater. It also works with the bedtime fade.", @"needs": kDrain, @"was": @"audio sound lull sleep muffle low pass quiet soothing",
+          @"note": @"Starts with the next video that loads."},
+        @{@"title": @"Try the sound", @"detail": @"Closes this screen and switches your video between faded and normal sound every five seconds.", @"action": ^(UIViewController *from) { [me p_trySound:from]; }},
+        @{@"title": @"Try the water", @"detail": @"Closes this screen and shows you the water for ten seconds.", @"action": ^(UIViewController *from) { [me p_tryWater:from]; }},
+        @{@"title": @"Try the shrinking video", @"detail": @"Closes this screen and shrinks your video. Tap the sky around it to leave your feed.", @"action": ^(UIViewController *from) { [me p_tryRoom:from]; }},
+        @{@"key": kDrainAfter, @"title": @"Start fading after", @"detail": @"Then the color takes the same number of videos to fade all the way.", @"needs": kDrain, @"default": @50,
+          @"choices": @[@[@"10 videos", @10], @[@"20 videos", @20], @[@"30 videos", @30], @[@"50 videos", @50], @[@"75 videos", @75], @[@"100 videos", @100]]},
+        @{@"key": @"sov_calm_recap", @"title": @"Show the videos I really watched", @"detail": @"When your feed stops, the card shows the videos you really watched, so you can go back to one or save it.", @"was": @"recap summary evening remember best"},
         SovereignAfter.rows[0], SovereignAfter.rows[1],
-        @{@"key": kAsleep, @"title": @"Notice when you fall asleep", @"detail": @"If nobody touches the phone in the evening or at night, it goes quiet. Later it shows you where you were."},
-        @{@"key": kAfter, @"title": @"After no touch for", @"detail": @"", @"needs": kAsleep, @"default": @20,
+        @{@"key": kAsleep, @"title": @"Notice when you fall asleep", @"detail": @"If you don\u2019t touch your phone for a while in the evening or at night, the video stops. Later, Sovereign shows you where you fell asleep."},
+        @{@"key": kAfter, @"title": @"Stop the video after", @"detail": @"", @"needs": kAsleep, @"default": @20,
           @"choices": @[@[@"10 minutes", @10], @[@"15 minutes", @15], @[@"20 minutes", @20], @[@"30 minutes", @30], @[@"45 minutes", @45]]},
-        @{@"key": kGood, @"title": @"End on a good one", @"detail": @"Near a limit or your bedtime, it offers to stop after one you liked, saved or finished."},
-        @{@"key": kDull, @"title": @"Check in after a lot of skips", @"detail": @"If you skip way more videos in a row than usual, it asks once if you want to stop."},
-        @{@"key": kFade, @"title": @"Fade out at bedtime", @"detail": @"The screen and sound slowly fade, then the feed stops. Tap the video for ten more minutes.", @"skip": @"A matter of taste"},
-        @{@"key": kOver, @"title": @"It takes", @"detail": @"", @"needs": kFade, @"default": @20,
+        @{@"key": kGood, @"title": @"Suggest stopping after a good video", @"detail": @"When you\u2019re close to a limit or your bedtime, Sovereign asks if you want to stop scrolling after a video you liked, saved or finished."},
+        @{@"key": kDull, @"title": @"Check in after a lot of skips", @"detail": @"If you skip way more videos in a row than usual, Sovereign asks once if you want to stop scrolling."},
+        @{@"key": kFade, @"title": @"Fade out at bedtime", @"detail": @"At bedtime, the screen and sound slowly fade and then your feed stops. Tap the video for ten more minutes.", @"skip": @"This depends on what you like"},
+        @{@"key": kOver, @"title": @"How long the bedtime fade takes", @"detail": @"", @"needs": kFade, @"default": @20,
           @"choices": @[@[@"5 minutes", @5], @[@"10 minutes", @10], @[@"20 minutes", @20], @[@"30 minutes", @30], @[@"45 minutes", @45], @[@"1 hour", @60]]},
-        @{@"key": kSlow, @"title": @"Slow the feed after bedtime", @"detail": @"Each new video takes a little longer to load, up to four seconds. Going back stays fast.", @"skip": @"A matter of taste"},
-        @{@"title": @"Bedtime", @"detail": @"Used for everything here and for Stop every night", @"value": ^NSString * { return sovBedtime(); },
+        @{@"key": kSlow, @"title": @"Slow the feed after bedtime", @"detail": @"After your bedtime, each new video takes a little longer to load, up to four seconds. Videos you go back to load right away.", @"skip": @"This depends on what you like"},
+        @{@"title": @"Bedtime", @"detail": @"Sovereign uses this time for everything here and for Stop my feed every night.", @"value": ^NSString * { return sovBedtime(); },
           @"action": ^(UIViewController *from) {
               [from presentViewController:[SovCalmBedtimeSheet sheetThen:^{
                   [me p_newBedtime];
@@ -311,6 +322,7 @@ static UIButton *sovButton(NSString *title, UIButtonConfiguration *c, UIFontText
     if (counts || weighed) [self p_save];
     if (forYou) [self.seen addObject:item];
     [self p_colour:1.5];
+    if (forYou) [self performSelector:@selector(p_explain) withObject:nil afterDelay:1.5];
     [SovereignTide splash];
     if (byHand && forYou && wasForYou && !ours) self.skips = skipped && fresh ? self.skips + 1 : 0;      // one they stayed with, or went back to, starts it over
     self.waited = [self p_makeWait];
@@ -318,7 +330,7 @@ static UIButton *sovButton(NSString *title, UIButtonConfiguration *c, UIFontText
     else { self.ranOn++; [self p_alone:nil now:now]; }
     [self p_clock];
     if (self.isLast && forYou && ![item isEqual:self.lastItem]) { [self rest:SovCalmLast]; return; }
-    if (forYou && [SovereignManager on:kDrain] && SovCalmDrainEnds(self.drained, self.p_lasts)) { [self rest:SovCalmDrained]; return; }
+    if (forYou && [SovereignManager on:kDrain] && self.drained > SovCalmDrainEnd(self.p_lasts, self.returned)) { [self rest:SovCalmDrained]; return; }
     if (!byHand) return;
     if (self.saying == SovCalmGood) [self hush];            // a swipe is an answer
     if (!forYou) return;
@@ -348,13 +360,14 @@ double SovCalmDrain(NSInteger videos, NSInteger lasts) { return lasts > 0 ? MIN(
 double SovCalmWater(NSInteger videos, NSInteger lasts) { return lasts > 0 ? MIN(MAX((double)videos / (2 * lasts), 0), 1) : 0; }
 // Away for a while: some of it comes back, all of it after half an hour.
 NSInteger SovCalmAfter(NSInteger videos, NSTimeInterval away) { return away < 120 ? videos : MAX(lround(videos * (1 - away / SovSessionGap)), 0); }
-BOOL SovCalmDrainEnds(NSInteger videos, NSInteger lasts) { return lasts > 0 && videos > 2 * lasts + kGray; }
-// Skipping is what scrolling without end is made of, so it costs more. One watched for its own
-// sake costs less. Two skips for each one that was watched, and it is as if all counted the same.
+NSInteger SovCalmDrainEnd(NSInteger lasts, NSInteger returned) { return 2 * lasts + (returned == 1 ? kGrayFirst : kGray); }
+// One that was left within seconds was not watched, so it does not count. Not quite nothing, or
+// somebody who only skips would never get to the end: five of them are one. One watched for its
+// own sake costs less.
 NSInteger SovCalmFifths(NSTimeInterval stay, double length) {
     BOOL end = length > 0 && stay >= 0.9 * length;
     if (stay >= kStayed || (stay >= kWatched && end)) return -2;
-    return stay < kSkip && !end ? 1 : 0;
+    return stay < kSkip && !end ? -4 : 0;
 }
 
 // Set to a number, by a break or a new sitting, it is that number and nothing is saved up.
@@ -362,9 +375,9 @@ NSInteger SovCalmFifths(NSTimeInterval stay, double length) {
 
 // The one on screen is left for the next. YES: it changed the count.
 - (BOOL)p_weigh:(NSDate *)now {
-    if (_drained >= 2 * self.p_lasts) return NO;        // nothing left to drain: "five videos later" means five
     NSInteger more = SovCalmFifths([now timeIntervalSinceDate:self.shownAt] - self.waited, self.length);
-    if (more > 0 && [self p_likedNow]) more = 0;        // liked at once is not skipped
+    if (more == -4 && [self p_likedNow]) more = 0;      // liked at once is not skipped
+    if (more != -4 && _drained >= 2 * self.p_lasts) return NO;      // nothing left to drain: "five videos later" means five that were watched
     self.fifths += more;
     NSInteger whole = self.fifths / 5;                  // towards zero, both ways
     if (!whole || _drained + whole < 0) return NO;
@@ -383,7 +396,7 @@ NSInteger SovCalmFifths(NSTimeInterval stay, double length) {
 
 // Only For You: a friend's picture in a message keeps its color.
 - (void)p_colour:(NSTimeInterval)slowly {
-    BOOL on = self.session.feedInFront && [SovereignManager on:kDrain];
+    BOOL on = self.session.feedInFront && [SovereignManager on:kDrain] && [SovereignManager on:kPicture];
     NSInteger how = [ud() integerForKey:kDrainHow];
     [SovereignGray set:on && (how == 0 || how == 2) ? SovCalmDrain(self.drained, self.p_lasts) : 0 for:@"drain" over:slowly];
     BOOL wet = on && (how == 1 || how == 2), small = on && how == 3;
@@ -391,7 +404,102 @@ NSInteger SovCalmFifths(NSTimeInterval stay, double length) {
     self.wet = wet;                                     // water that somebody else let in is not ours to let out
     if (small || self.small) [SovereignRoom set:small ? SovCalmDrain(self.drained, self.p_lasts) : 0 on:[self p_page] over:slowly * 1.5];
     self.small = small;
+    [self p_soften];
 }
+
+#pragma mark - On purpose
+
+- (void)p_off:(NSString *)key say:(NSString *)text {
+    [ud() setBool:NO forKey:key];
+    [SovereignMeet settled:key];                        // whoever turns it off is not asked about it again
+    [self p_colour:0.8];
+    [self tick];
+    __weak SovereignCalm *me = self;
+    [self tell:text undo:^{ [ud() setBool:YES forKey:key]; [me p_colour:0.8]; }];
+}
+- (NSArray<NSDictionary *> *)rightNow {
+    NSMutableArray *all = [NSMutableArray array];
+    __weak SovereignCalm *me = self;
+    NSInteger lasts = self.p_lasts, left = MAX(SovCalmDrainEnd(lasts, self.returned) + 1 - self.drained, 1), how = [ud() integerForKey:kDrainHow];
+    BOOL color = [SovereignManager on:kPicture], far = SovCalmDrain(self.drained, lasts) > 0, water = color && (how == 1 || how == 2);
+    BOOL soft = [SovereignManager on:kSoft] && far, seen = color && (far || (water && self.drained > 0));
+    if ([SovereignManager on:kDrain] && (seen || soft)) {
+        NSString *what = !seen ? nil : how == 1 ? @"The water is rising" : how == 3 ? @"Your videos are shrinking" : @"The color is fading";
+        NSString *both = seen && soft ? [what stringByAppendingString:@" and the sound is getting quieter"] : what ?: @"The sound is getting quieter";
+        NSMutableArray *rows = [NSMutableArray arrayWithObject:@[@"Bring everything back to normal", @"arrow.counterclockwise", [^{ [me startOver]; [me tell:@"Everything is back to normal. TikTok will fade again as you scroll." undo:nil]; } copy]]];
+        // Each of the two on its own, and then all of it.
+        if (seen && soft) {
+            [rows addObject:@[how == 1 ? @"Stop the water" : how == 3 ? @"Stop shrinking my videos" : @"Stop fading the color", how == 1 ? @"drop" : how == 3 ? @"arrow.up.left.and.arrow.down.right" : @"circle.lefthalf.filled",
+                [^{ [me p_off:kPicture say:@"Your videos will look normal now. The sound still fades."]; } copy]]];
+            [rows addObject:@[@"Stop fading the sound", @"speaker.wave.2", [^{ [me p_off:kSoft say:@"Your videos will sound normal now. The picture still fades."]; } copy]]];
+        }
+        [rows addObject:@[@"Stop fading TikTok", @"xmark.circle", [^{ [me p_off:kDrain say:@"TikTok won\u2019t fade anymore."]; } copy]]];
+        [all addObject:@{@"title": [NSString stringWithFormat:@"%@ on purpose, to help you stop scrolling. Your feed stops in about %ld %@.", both, (long)left, left == 1 ? @"video" : @"videos"], @"rows": rows}];
+    }
+    if ([self p_level:self.clock()] > 0) {
+        [all addObject:@{@"title": @"It\u2019s past your bedtime, so the screen and sound are fading on purpose.",
+            @"rows": @[@[@"Don\u2019t fade at bedtime", @"xmark.circle", [^{ [me p_off:kFade say:@"TikTok won\u2019t fade at bedtime anymore."]; } copy]]]}];
+    }
+    if ([SovereignManager on:kSlow] && [self isNight:self.clock()]) {
+        [all addObject:@{@"title": @"It\u2019s past your bedtime, so new videos take longer to load on purpose.",
+            @"rows": @[@[@"Stop slowing down my feed", @"xmark.circle", [^{ [me p_off:kSlow say:@"Videos will load at full speed again."]; } copy]]]}];
+    }
+    if ([SovereignManager on:@"sov_grayscale"]) {
+        [all addObject:@{@"title": @"Gray screen is on.", @"rows": @[@[@"Bring the color back", @"paintpalette", [^{ [me p_off:@"sov_grayscale" say:@"The color is back."]; } copy]]]}];
+    }
+    return all;
+}
+// Once, when it can be noticed for the first time: it is not the phone.
+- (void)p_explain {
+    if ([ud() boolForKey:kTold] || ![SovereignManager on:kDrain] || SovCalmDrain(self.drained, self.p_lasts) < 0.2 || ![self maySpeak]) return;
+    [ud() setBool:YES forKey:kTold];
+    BOOL soft = [SovereignManager on:kSoft], color = [SovereignManager on:kPicture];
+    NSInteger how = [ud() integerForKey:kDrainHow];
+    if (!soft && !color) return;
+    __weak SovereignCalm *me = self;
+    [self say:[NSString stringWithFormat:@"Your phone isn\u2019t broken. The longer you scroll, the %@, to help you stop scrolling.",
+            !color ? @"more the sound fades" : how == 1 ? (soft ? @"higher the water rises and the more the sound fades" : @"higher the water rises")
+            : how == 3 ? (soft ? @"smaller your videos get and the more the sound fades" : @"smaller your videos get") : soft ? @"more the color and sound fade" : @"more the color fades"]
+       symbol:@"circle.lefthalf.filled" color:[UIColor colorWithRed:0.56 green:0.56 blue:0.62 alpha:1] buttons:@[@"Got it", @"Turn this off"] for:12 picked:^(NSInteger i) { if (i == 1) [me p_off:kDrain say:@"TikTok won\u2019t fade anymore."]; }];
+    [SovereignMeet chatted];
+}
+
+// The picture and the sound go together, and at bedtime the sound goes with the light.
+- (void)p_soften {
+    if (self.trying || !self.session.feedInFront || ![SovereignManager on:kSoft]) { if (!self.trying) SovSoftSet(0, 0); return; }
+    BOOL drains = [SovereignManager on:kDrain];
+    double far = drains ? SovCalmDrain(self.drained, self.p_lasts) : 0, sea = self.wet ? SovCalmWater(self.drained, self.p_lasts) : 0;
+    SovSoftSet(MAX(far, [self p_level:self.clock()]), sea * sea);
+}
+// Soft, normal, soft, normal, five seconds each: only next to each other can anybody hear what it does.
+- (void)p_trySound:(UIViewController *)from { [self p_try:from with:^(UIView *page) { [self flashSound:6]; }]; }
+- (void)flashSound:(NSInteger)times {
+    NSInteger how = [ud() integerForKey:kDrainHow], turn = ++self.turn;
+    self.trying = YES;
+    SovSoftHurry(YES);
+    for (NSInteger i = 0; i <= times; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(i * 5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (turn != self.turn) return;
+        BOOL soft = i % 2 == 0;
+        if (i == times || !self.session.feedInFront) { self.turn++; self.trying = NO; SovSoftHurry(NO); [self hush]; [self p_soften]; return; }
+        SovSoftSet(soft, soft && (how == 1 || how == 2));
+        [self say:soft ? @"Soft" : @"Normal" symbol:soft ? @"speaker.wave.1.fill" : @"speaker.wave.3.fill" color:soft ? UIColor.systemIndigoColor : UIColor.systemGrayColor buttons:@[] for:5 picked:nil];
+    });
+}
+// Turned on in the middle of a sitting: a feed that is gray at once, or stops, would be a strange start.
+- (void)observeValueForKeyPath:(NSString *)key ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    id was = change[NSKeyValueChangeOldKey], is = change[NSKeyValueChangeNewKey];
+    BOOL before = [was respondsToSelector:@selector(boolValue)] && [was boolValue], now = [is respondsToSelector:@selector(boolValue)] && [is boolValue];
+    if (!now || before) return;
+    if (NSThread.isMainThread) [self startOver]; else dispatch_async(dispatch_get_main_queue(), ^{ [self startOver]; });
+}
+// How it would sound, while a question about it is on screen.
+- (void)previewSound:(BOOL)on {
+    if (on == self.trying) return;
+    self.trying = on;
+    SovSoftHurry(on);
+    if (on) SovSoftSet(1, 0); else [self p_soften];
+}
+- (void)startOver { self.drained = self.drainedBefore = self.returned = 0; [self p_save]; [self p_colour:1]; }
 
 - (void)p_tryWater:(UIViewController *)from { [self p_try:from with:^(UIView *page) { [SovereignTide showOn:page]; }]; }
 - (void)p_tryRoom:(UIViewController *)from { [self p_try:from with:^(UIView *page) { [SovereignRoom showOn:page]; }]; }
@@ -524,12 +632,13 @@ NSInteger SovCalmFifths(NSTimeInterval stay, double length) {
     if (left >= self.drained) return;
     self.drainedBefore += self.drained - left;          // the card still counts them all
     self.drained = left;
+    if (!left) self.returned = 0;
 }
 
 // Half an hour away: whatever was going on is over.
 - (void)p_startOver {
     self.slowed = 0;
-    self.drained = self.drainedBefore = 0;
+    self.drained = self.drainedBefore = self.returned = 0;
     self.drainedItem = nil;                             // nor is it one of the new ones
     self.letIn = NO;
     self.forYou = NO;                                   // what is there now is not "the next one"
@@ -874,6 +983,7 @@ static dispatch_queue_t sovFiles(void) {
     if ([d2[@"n"] isKindOfClass:NSNumber.class] && [d2[@"at"] isKindOfClass:NSNumber.class] && fabs(self.clock().timeIntervalSince1970 - [d2[@"at"] doubleValue]) < SovSessionGap) {
         self.drained = MAX(self.drained, [d2[@"n"] integerValue]);
         if ([d2[@"before"] isKindOfClass:NSNumber.class]) self.drainedBefore = MAX([d2[@"before"] integerValue], -self.drained);
+        if ([d2[@"back"] isKindOfClass:NSNumber.class]) self.returned = MAX([d2[@"back"] integerValue], 0);
         [self p_backAfter:self.clock().timeIntervalSince1970 - [d2[@"at"] doubleValue]];
     }
     if ([saved[@"quiet"] isKindOfClass:NSNumber.class]) self.quietUntil = [NSDate dateWithTimeIntervalSince1970:[saved[@"quiet"] doubleValue]];
@@ -881,7 +991,7 @@ static dispatch_queue_t sovFiles(void) {
 - (void)p_save {
     NSMutableDictionary *saved = [NSMutableDictionary dictionary];
     saved[@"asleep"] = self.sleep.saved;
-    if (self.drained) saved[@"drain"] = @{@"n": @(self.drained), @"before": @(self.drainedBefore), @"at": @(self.clock().timeIntervalSince1970)};
+    if (self.drained) saved[@"drain"] = @{@"n": @(self.drained), @"before": @(self.drainedBefore), @"back": @(self.returned), @"at": @(self.clock().timeIntervalSince1970)};
     saved[@"quiet"] = self.quietUntil ? @(self.quietUntil.timeIntervalSince1970) : nil;
     UIImage *picture = self.sleep ? self.picture ?: [UIImage imageWithContentsOfFile:[SovereignCalm p_path:@"asleep.jpg"]] : nil;
     dispatch_async(sovFiles(), ^{
@@ -899,7 +1009,7 @@ static dispatch_queue_t sovFiles(void) {
 - (BOOL)isLast { return self.lastItem != nil; }
 
 - (void)lastOne:(id)model {
-    [SovereignTips used:@"last"];
+    [SovereignMeet used:@"last"];
     NSString *item = sovString(model, @"itemID") ?: self.item;
     if (!item) return;
     self.lastItem = item;
@@ -907,7 +1017,7 @@ static dispatch_queue_t sovFiles(void) {
     self.timerEnds = player.sleep == SovSleepTimer ? [self.clock() dateByAddingTimeInterval:player.sleepLeft] : nil;
     if ([sovString([player.player model], @"itemID") isEqual:item]) [player stopAtEndOfVideo];   // a photo post has no end but yours
     __weak SovereignCalm *me = self;
-    [self say:@"Last one. Enjoy it." buttons:@[@"Never mind"] for:5 picked:^(NSInteger i) { [me notLastOne]; }];
+    [self say:@"This is your last video. Enjoy it." buttons:@[@"Never mind"] for:5 picked:^(NSInteger i) { [me notLastOne]; }];
 }
 - (void)notLastOne {
     [self p_forgetLast];
@@ -937,7 +1047,8 @@ static dispatch_queue_t sovFiles(void) {
     card.onBack = ^{
         if (why == SovCalmAsleep) [me forget];
         if (why == SovCalmOnly) me.letIn = YES;         // for this sitting. Half an hour away, and it rests again
-        if (why == SovCalmDrained) {                    // five more, in gray. The one behind the card is the first
+        if (why == SovCalmDrained) {                    // twenty more in gray, and five each time after that. The one behind the card is the first
+            me.returned++;
             me.drainedBefore += me.drained - 2 * me.p_lasts - 1;
             me.drained = 2 * me.p_lasts + 1;
         }
@@ -1009,7 +1120,7 @@ static dispatch_queue_t sovFiles(void) {
     UIViewController *feed = self.session.feedInFront;
     if (!feed || self.session.cover || self.line || self.isLast || self.nodding || self.asleep || [SovereignListen on] || [SovereignListen shared].ending) return NO;
     NSTimeInterval quiet = [self.quietUntil timeIntervalSinceDate:now];
-    if (quiet > 0 && quiet <= kAnswered) return NO;      // more than that: the clock was set back
+    if (now && quiet > 0 && quiet <= kAnswered) return NO;      // more than that: the clock was set back
     if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return NO;
     if (feed.presentedViewController || feed.viewIfLoaded.window.rootViewController.presentedViewController) return NO;
     SEL comments = NSSelectorFromString(@"isCommentPanelShowing");    // B16@0:8
@@ -1017,6 +1128,9 @@ static dispatch_queue_t sovFiles(void) {
 }
 
 - (BOOL)isFree { return [self p_mayOffer:self.clock()]; }
+- (BOOL)maySpeak { return [self p_mayOffer:nil]; }
+- (NSInteger)skippedInARow { return self.skips; }
+- (NSInteger)manySkips { return self.many; }
 
 - (void)p_quietFor:(NSTimeInterval)seconds {
     self.quietUntil = [self.clock() dateByAddingTimeInterval:seconds];
@@ -1027,9 +1141,9 @@ static dispatch_queue_t sovFiles(void) {
     NSDate *now = self.clock();
     if (![self p_mayOffer:now]) return NO;
     [self p_quietFor:kQuiet];
-    NSString *text = why == SovCalmGood ? @"That was a good one to end on." : [self isNight:now] ? @"Not feeling these? Call it a night?" : @"Not feeling these?";
+    NSString *text = why == SovCalmGood ? @"That was a good video to end on. Want to stop scrolling?" : [self isNight:now] ? @"You\u2019ve been skipping a lot of videos. Want to stop scrolling for tonight?" : @"You\u2019ve been skipping a lot of videos. Want to stop scrolling?";
     __weak SovereignCalm *me = self;
-    [self say:text buttons:@[@"Stop here", @"Keep going"] for:seconds picked:^(NSInteger i) {
+    [self say:text buttons:@[@"Stop scrolling", @"Keep scrolling"] for:seconds picked:^(NSInteger i) {
         if (i == 0) [me rest:why];
         else [me p_quietFor:kAnswered];
     }];
@@ -1062,31 +1176,42 @@ static dispatch_queue_t sovFiles(void) {
 #pragma mark - Saying something
 
 - (void)say:(NSString *)text buttons:(NSArray *)titles for:(NSTimeInterval)seconds picked:(void (^)(NSInteger))picked {
+    [self say:text symbol:titles.count ? @"moon.fill" : nil color:UIColor.systemIndigoColor buttons:titles for:seconds picked:picked];
+}
+- (void)say:(NSString *)text symbol:(NSString *)symbol color:(UIColor *)color buttons:(NSArray *)titles for:(NSTimeInterval)seconds picked:(void (^)(NSInteger))picked {
     [self hush];
-    UIView *page = self.session.feedInFront.viewIfLoaded;
+    UIView *page = [self p_page];
     if (!page) return;
-    if ([page isKindOfClass:[UIScrollView class]] && page.superview) page = page.superview;
     __weak SovereignCalm *me = self;
+    __block __weak SovCalmLine *weak = nil;
     SovCalmLine *line = [[SovCalmLine alloc] initWithText:text buttons:titles picked:^(NSInteger i) {
-        [me hush];
-        if (i >= 0 && picked) picked(i);
+        SovCalmLine *asked = weak;
+        if (i < 0) { [me hush]; return; }
+        // The answer may turn the card into its result. If it does not, the card is done.
+        if (picked) picked(i);
+        if (me.line == asked && !asked.became) [me hush];
     }];
-    line.translatesAutoresizingMaskIntoConstraints = NO;
-    [page addSubview:line];
+    weak = line;
+    line.color = color; line.symbol = symbol;
+    [line showOn:page];
     self.line = line;
-    CGFloat above = [page convertPoint:CGPointZero toView:nil].y;
-    NSLayoutConstraint *wide = [line.widthAnchor constraintEqualToAnchor:page.widthAnchor constant:-32];
-    wide.priority = UILayoutPriorityDefaultHigh;
-    [NSLayoutConstraint activateConstraints:@[
-        // Under TikTok's tabs, away from where a thumb swipes: nothing is tapped by accident.
-        [line.topAnchor constraintEqualToAnchor:page.topAnchor constant:page.window.safeAreaInsets.top + 52 - (above > 0 && above < 150 ? above : 0)],
-        [line.centerXAnchor constraintEqualToAnchor:page.centerXAnchor], wide, [line.widthAnchor constraintLessThanOrEqualToConstant:400],
-    ]];
-    line.alpha = 0;
-    [UIView animateWithDuration:0.4 delay:0 options:UIViewAnimationOptionAllowUserInteraction animations:^{ line.alpha = 1; } completion:nil];
     BOOL spoken = UIAccessibilityIsVoiceOverRunning();
     if (spoken) UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, line);
     [self performSelector:@selector(hush) withObject:nil afterDelay:spoken ? 30 : seconds];
+}
+- (void)tell:(NSString *)text undo:(dispatch_block_t)undo {
+    SovCalmLine *line = self.line.low ? self.line : nil;
+    if (!line) {
+        UIView *page = [self p_page];
+        if (!page) return;
+        [self hush];
+        line = [[SovCalmLine alloc] initWithText:text buttons:@[@""] picked:nil];
+        [line become:text good:YES undo:undo];
+        [line showOn:page];
+        self.line = line;
+    } else [line become:text good:YES undo:undo];
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(hush) object:nil];
+    [self performSelector:@selector(hush) withObject:nil afterDelay:undo ? 5 : 3.2];
 }
 
 - (void)hush {
@@ -1095,67 +1220,8 @@ static dispatch_queue_t sovFiles(void) {
     self.saying = SovCalmNone;
     if (!line) return;
     self.line = nil;
-    line.userInteractionEnabled = NO;
-    [UIView animateWithDuration:0.3 animations:^{ line.alpha = 0; } completion:^(BOOL done) { [line removeFromSuperview]; }];
+    [line leave];
 }
-@end
-
-#pragma mark - The line
-
-@implementation SovCalmLine {
-    void (^_picked)(NSInteger);
-    UIStackView *_all;
-    dispatch_block_t _tap;
-}
-- (instancetype)initWithText:(NSString *)text buttons:(NSArray<NSString *> *)titles picked:(void (^)(NSInteger))picked {
-    if (!(self = [super initWithFrame:CGRectZero])) return nil;
-    _text = [text copy];
-    _picked = [picked copy];
-    self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;      // the feed is always dark
-    self.maximumContentSizeCategory = UIContentSizeCategoryAccessibilityLarge;
-    self.layer.cornerRadius = 22;
-    self.layer.cornerCurve = kCACornerCurveContinuous;
-    self.clipsToBounds = YES;
-    sovFill([[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterialDark]], self);
-    __weak SovCalmLine *me = self;
-    NSMutableArray *buttons = [NSMutableArray array];
-    [titles enumerateObjectsUsingBlock:^(NSString *title, NSUInteger i, BOOL *stop) {
-        UIButtonConfiguration *c = [UIButtonConfiguration grayButtonConfiguration];
-        c.cornerStyle = UIButtonConfigurationCornerStyleLarge;
-        c.baseForegroundColor = UIColor.whiteColor;
-        [buttons addObject:sovButton(title, c, UIFontTextStyleSubheadline, 44, ^{ [me pick:i]; })];     // neither stands out
-    }];
-    BOOL big = UIContentSizeCategoryIsAccessibilityCategory(UIScreen.mainScreen.traitCollection.preferredContentSizeCategory);
-    UIStackView *row = sovStack(buttons, big ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal, 8);
-    row.distribution = UIStackViewDistributionFillEqually;
-    UILabel *words = sovLabel(text, UIFontTextStyleBody, 0, UIColor.whiteColor);
-    UIStackView *all = _all = sovStack(titles.count ? @[words, row] : @[words], UILayoutConstraintAxisVertical, 10);
-    [self addSubview:all];
-    [NSLayoutConstraint activateConstraints:@[
-        [all.topAnchor constraintEqualToAnchor:self.topAnchor constant:13], [all.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-10],
-        [all.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:12], [all.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-12],
-    ]];
-    UISwipeGestureRecognizer *away = [[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(accessibilityPerformEscape)];
-    away.direction = UISwipeGestureRecognizerDirectionUp;
-    [self addGestureRecognizer:away];
-    return self;
-}
-- (void)lead:(UIView *)picture tap:(dispatch_block_t)tap {
-    _all.axis = UILayoutConstraintAxisHorizontal;
-    _all.alignment = UIStackViewAlignmentCenter;
-    _all.spacing = 14;
-    for (UILabel *l in _all.arrangedSubviews) l.textAlignment = NSTextAlignmentNatural;
-    [_all insertArrangedSubview:picture atIndex:0];
-    _tap = [tap copy];
-    [self addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(p_tapped)]];
-}
-- (void)p_tapped { dispatch_block_t tap = _tap; [self pick:-1]; if (tap) tap(); }
-- (void)pick:(NSInteger)index {      // -1: put away without an answer
-    void (^picked)(NSInteger) = _picked;
-    _picked = nil;                   // one answer
-    if (picked) picked(index);
-}
-- (BOOL)accessibilityPerformEscape { [self pick:-1]; return YES; }
 @end
 
 #pragma mark - The veil
@@ -1231,7 +1297,7 @@ static char kVeil;
     NSInteger m = [SovereignSession cutoff];
     wheel.date = [NSCalendar.currentCalendar dateBySettingHour:m / 60 minute:m % 60 second:0 ofDate:NSDate.date options:0] ?: NSDate.date;
     [wheel addTarget:self action:@selector(turned:) forControlEvents:UIControlEventValueChanged];
-    UILabel *text = sovLabel(@"Night lasts until 5 in the morning. This is the same time as “Stop at” in Session.", UIFontTextStyleFootnote, 0, UIColor.secondaryLabelColor);
+    UILabel *text = sovLabel(@"Your night lasts until 5 in the morning. This is the same time as \u201CStop my feed at\u201D in Session.", UIFontTextStyleFootnote, 0, UIColor.secondaryLabelColor);
     UIStackView *all = sovStack(@[wheel, text], UILayoutConstraintAxisVertical, 8);
     UIScrollView *scroll = [UIScrollView new];
     sovFill(scroll, self.view);
@@ -1263,14 +1329,21 @@ static UIImage *sovSymbol(NSString *name) {
     _why = why;
     _title = night ? @"Good night" : @"See you later";
     switch (why) {
-        case SovCalmLast:    _text = @"That was your last one."; break;
-        case SovCalmDull:    _text = @"There\u2019ll be better ones later."; break;
-        case SovCalmGood:    _text = @"Good one to end on."; break;
-        case SovCalmDrained: _text = [NSString stringWithFormat:[ud() integerForKey:kDrainHow] == 3 ? @"That was %@ videos. The longer you\u2019re away, the bigger the video gets again." : @"That was %@ videos. The longer you\u2019re away, the more comes back.", time]; break;
-        case SovCalmChapter: _text = @"A good place to stop."; break;
-        case SovCalmLeft:    _text = @"You stopped on your own. That\u2019s the hard part."; break;
+        case SovCalmLast:    _text = @"That was your last video."; break;
+        case SovCalmDull:    _text = @"There\u2019ll be better videos later."; break;
+        case SovCalmGood:    _text = @"That was a good video to end on."; break;
+        case SovCalmDrained: {
+            BOOL color = [SovereignManager on:kPicture], soft = [SovereignManager on:kSoft];
+            _text = [NSString stringWithFormat:!color && !soft ? @"You watched %@ videos. That\u2019s enough for now."
+                : !color ? @"You watched %@ videos. The longer you stay away from your feed, the more normal your videos sound again."
+                : [ud() integerForKey:kDrainHow] == 3 ? @"You watched %@ videos. The longer you stay away from your feed, the bigger your videos get again."
+                : @"You watched %@ videos. The longer you stay away from your feed, the more color comes back.", time];
+            break;
+        }
+        case SovCalmChapter: _text = @"This is a good place to stop scrolling."; break;
+        case SovCalmLeft:    _text = @"You stopped scrolling on your own. That\u2019s the hard part."; break;
         case SovCalmBedtime: _text = [NSString stringWithFormat:@"It\u2019s past %@.", time]; break;
-        case SovCalmOnly:    _title = @"Messages only"; _text = [ud() integerForKey:kOnly] == 1 ? @"The feed is off until tomorrow. Your inbox, search and profiles still work." : @"The feed is off. Your inbox, search and profiles still work."; break;
+        case SovCalmOnly:    _title = @"Messages only"; _text = [ud() integerForKey:kOnly] == 1 ? @"Your feed is off until tomorrow. Your inbox, search and profiles still work." : @"Your feed is off. Your inbox, search and profiles still work."; break;
         default: break;
     }
     if (why == SovCalmOnly) { [self p_restWith:sovSymbol(@"bubble.left.and.bubble.right") more:nil]; return self; }
@@ -1281,8 +1354,8 @@ static UIImage *sovSymbol(NSString *name) {
     if (!(self = [super initWithFrame:CGRectZero])) return nil;
     _why = SovCalmPicked;
     _title = @"That\u2019s it";
-    _text = looked > seen ? [NSString stringWithFormat:@"The best %ld out of %ld videos.", (long)seen, (long)looked] : [NSString stringWithFormat:@"%ld good ones.", (long)seen];
-    [self p_restWith:sovSymbol(@"sparkles") more:[NSString stringWithFormat:@"%ld more good ones", (long)seen]];
+    _text = looked > seen ? [NSString stringWithFormat:@"The best %ld out of %ld videos.", (long)seen, (long)looked] : [NSString stringWithFormat:@"%ld good videos.", (long)seen];
+    [self p_restWith:sovSymbol(@"sparkles") more:[NSString stringWithFormat:@"%ld more good videos", (long)seen]];
     return self;
 }
 - (void)p_restWith:(UIImage *)picture more:(NSString *)more {
@@ -1300,12 +1373,12 @@ static UIImage *sovSymbol(NSString *name) {
     if (strip) { UIView *last = words.arrangedSubviews.lastObject; [words addArrangedSubview:strip]; [words setCustomSpacing:28 afterView:last]; }
     UIButtonConfiguration *quiet = [UIButtonConfiguration plainButtonConfiguration];
     quiet.baseForegroundColor = UIColor.secondaryLabelColor;
-    UIButton *back = sovButton(@"Back to the feed", quiet, UIFontTextStyleBody, 44, ^{ if (me.onBack) me.onBack(); });
+    UIButton *back = sovButton(@"Back to my feed", quiet, UIFontTextStyleBody, 44, ^{ if (me.onBack) me.onBack(); });
     NSMutableArray *buttons = [NSMutableArray arrayWithObject:back];
     if (more) {
-        UIButtonConfiguration *gray = [UIButtonConfiguration grayButtonConfiguration];
-        gray.baseForegroundColor = UIColor.whiteColor;
-        gray.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+        UIButtonConfiguration *gray = [UIButtonConfiguration filledButtonConfiguration];
+        gray.baseForegroundColor = UIColor.whiteColor; gray.baseBackgroundColor = [UIColor colorWithWhite:1 alpha:0.16];
+        gray.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
         [buttons insertObject:sovButton(more, gray, UIFontTextStyleHeadline, 52, ^{ if (me.onMore) me.onMore(); }) atIndex:0];
     }
     [self p_lay:words buttons:sovStack(buttons, UILayoutConstraintAxisVertical, 8) spare:@[^{ symbol.hidden = YES; }, ^{ strip.small = YES; }, ^{ after.hidden = YES; }, ^{ strip.hidden = YES; }]];
@@ -1353,13 +1426,14 @@ static UIImage *sovSymbol(NSString *name) {
     [words setCustomSpacing:14 afterView:title];
     [words setCustomSpacing:18 afterView:rows[rows.count - 2]];
 
-    UIButtonConfiguration *plain = [UIButtonConfiguration plainButtonConfiguration], *gray = [UIButtonConfiguration grayButtonConfiguration];
+    UIButtonConfiguration *plain = [UIButtonConfiguration plainButtonConfiguration], *gray = [UIButtonConfiguration filledButtonConfiguration];
+    gray.baseBackgroundColor = [UIColor colorWithWhite:1 alpha:0.16];
     plain.baseForegroundColor = UIColor.secondaryLabelColor;
     gray.baseForegroundColor = UIColor.whiteColor;
-    gray.cornerStyle = UIButtonConfigurationCornerStyleLarge;
-    UIButton *there = sovButton(@"Go back there", gray, UIFontTextStyleHeadline, 52, ^{ if (me.onThere) me.onThere(); });
+    gray.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
+    UIButton *there = sovButton(@"Go back to that video", gray, UIFontTextStyleHeadline, 52, ^{ if (me.onThere) me.onThere(); });
     there.hidden = here;
-    UIButton *back = sovButton(here ? @"Back to the feed" : @"Start fresh", plain, UIFontTextStyleBody, 44, ^{ if (me.onBack) me.onBack(); });
+    UIButton *back = sovButton(here ? @"Back to my feed" : @"Start with a new video", plain, UIFontTextStyleBody, 44, ^{ if (me.onBack) me.onBack(); });
     [self p_lay:words buttons:sovStack(@[there, back], UILayoutConstraintAxisVertical, 8) spare:@[^{ top.hidden = YES; }]];
 
     // Nothing that shines, until somebody is there to read it.
@@ -1374,7 +1448,7 @@ static UIImage *sovSymbol(NSString *name) {
     _black.isAccessibilityElement = YES;
     _black.accessibilityViewIsModal = YES;
     _black.accessibilityTraits = UIAccessibilityTraitButton;
-    _black.accessibilityLabel = @"The feed is taking a break";
+    _black.accessibilityLabel = @"Your feed is taking a break";
     return self;
 }
 - (void)p_stirred { if (self.onStir) self.onStir(); }

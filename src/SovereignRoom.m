@@ -1,5 +1,6 @@
 #import <Network/Network.h>
 #import "SovereignRoom.h"
+#import "SovereignGlass.h"
 #import <objc/message.h>
 
 static const double kSmallest = 0.6;                        // of its size, at the end
@@ -234,13 +235,13 @@ static UIImage *sovPicture(CGSize size, double sun, BOOL rising, double moon, do
     _door = [UIControl new];
     _door.isAccessibilityElement = YES;
     _door.accessibilityTraits = UIAccessibilityTraitButton;
-    _door.accessibilityLabel = @"Leave the feed";
+    _door.accessibilityLabel = @"Leave my feed";
     [_door addTarget:self action:@selector(p_leave) forControlEvents:UIControlEventTouchUpInside];
     [self addSubview:_door];
     _time = [UILabel new];
     _time.font = [UIFont systemFontOfSize:kTimeSize weight:UIFontWeightThin];
     _leave = [UILabel new];
-    _leave.text = @"Tap the sky to leave";
+    _leave.text = @"Tap the sky to leave your feed";
     _leave.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
     _leave.adjustsFontForContentSizeCategory = YES;
     _leave.maximumContentSizeCategory = UIContentSizeCategoryExtraExtraLarge;
@@ -340,9 +341,11 @@ static UIImage *sovPicture(CGSize size, double sun, BOOL rising, double moon, do
     double much = s.width > s.height ? 0 : _now;           // on its side, the video has the whole screen
     // Down to TikTok's bar with the tabs.
     CGRect whole = _videos ? _table.frame : CGRectMake(0, 0, s.width, s.height - (self.window ? self.window.safeAreaInsets.bottom + 49 : 0));
+    // When that is glass the list goes on behind it (SovereignGlass.h). The picture ends up clear of the tabs.
+    double under = MAX(CGRectGetMaxY(whole) - SovTabsTop(page), 0), above = MAX(MIN(kAbove, 1 - (under + 10) / MAX(whole.size.height * (1 - kSmallest), 1)), 0);
     double small = 1 - (1 - kSmallest) * much;
     CGSize fits = CGSizeMake(whole.size.width * small, whole.size.height * small);
-    _seen = CGRectMake(whole.origin.x + (whole.size.width - fits.width) / 2, whole.origin.y + (whole.size.height - fits.height) * kAbove, fits.width, fits.height);
+    _seen = CGRectMake(whole.origin.x + (whole.size.width - fits.width) / 2, whole.origin.y + (whole.size.height - fits.height) * above, fits.width, fits.height);
 
     [CATransaction begin];
     [CATransaction setDisableActions:YES];

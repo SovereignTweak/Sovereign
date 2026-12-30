@@ -274,26 +274,27 @@
 //   -shouldShowAnchorViewWithoutCondition   B16@0:8
 //   +hasAnchorDataWithModel:                B24@0:8@16
 // ---------------------------------------------------------------------------
+// Two switches: what sells something is an ad. Where a video was filmed, its sound and its effect are
+// not, and people look for them, so those only go when you say so.
+static BOOL sovHidesLink(id model) {
+	if ([SovereignManager on:@"sov_killPlaces"]) return YES;
+	return [SovereignManager on:@"sov_killAnchors"] && ([SovereignVerdict verdictForModel:model].signals & (SovSignalShop | SovSignalAd | SovSignalPseudoAd)) != 0;
+}
+
 %hook AWEPlayInteractionAnchorElement
 
 - (BOOL)shouldShowAnchorView {
-	if ([SovereignManager on:@"sov_killAnchors"]) {
-		return NO;
-	}
+	if (sovHidesLink(sovValue(self, @"model"))) return NO;
 	return %orig;
 }
 
 - (BOOL)shouldShowAnchorViewWithoutCondition {
-	if ([SovereignManager on:@"sov_killAnchors"]) {
-		return NO;
-	}
+	if (sovHidesLink(sovValue(self, @"model"))) return NO;
 	return %orig;
 }
 
 + (BOOL)hasAnchorDataWithModel:(id)model {
-	if ([SovereignManager on:@"sov_killAnchors"]) {
-		return NO;
-	}
+	if (sovHidesLink(model)) return NO;
 	return %orig;
 }
 
@@ -305,7 +306,7 @@
 %hook TTKPOIFeedRegionTagElement
 
 - (BOOL)shouldShowTagView {
-	if ([SovereignManager on:@"sov_killAnchors"]) return NO;
+	if ([SovereignManager on:@"sov_killPlaces"]) return NO;
 	return %orig;
 }
 
@@ -321,7 +322,7 @@
 	if (![view isKindOfClass:[UIView class]]) view = nil;
 	BOOL place = [NSStringFromClass([view class]) containsString:@"POI"] || [[key description].lowercaseString containsString:@"poi"];
 	for (UIView *v in view.subviews) place |= [NSStringFromClass([v class]) containsString:@"POI"];
-	sovHideElement(self, place && [SovereignManager on:@"sov_killAnchors"]);
+	sovHideElement(self, place && [SovereignManager on:@"sov_killPlaces"]);
 }
 
 %end

@@ -17,7 +17,7 @@ mkdir -p tests/.obj
 n=0; until mkdir $dir.lock 2>/dev/null; do n=$((n+1)); [ $n -lt 1200 ] || { echo "somebody else is compiling" >&2; exit 1; }; sleep 0.1; done
 trap 'rmdir $dir.lock 2>/dev/null' EXIT; trap 'exit 1' INT TERM
 frameworks="-lsqlite3 -framework Foundation -framework UIKit -framework Photos -framework SafariServices -framework QuartzCore -framework AVFoundation
-  -framework CoreGraphics -framework UniformTypeIdentifiers -framework Security -framework LocalAuthentication -framework JavaScriptCore -framework Network"
+  -framework CoreGraphics -framework UniformTypeIdentifiers -framework Security -framework LocalAuthentication -framework JavaScriptCore -framework Network -framework ImageIO"
 objlist=
 objs $dir "$flags" src/*.m $(ls src/*.c 2>/dev/null) src/Settings/*.m
 lib=$PWD/$dir/libsov.dylib

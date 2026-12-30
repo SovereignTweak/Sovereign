@@ -4,6 +4,7 @@
 #import "SovHomeToday.h"
 #import "../SovereignGuard.h"
 #import "../SovereignJournal.h"
+#import "../SovereignWelcome.h"
 
 @implementation SovHomeScreen {
     UISearchController *_search;
@@ -64,19 +65,27 @@
             @"action": ^(UIViewController *from) { [news read:note from:from]; [me rebuild]; }}];
     }
     if ([SovereignNews on] && news.newer) {
-        [attention addObject:@{@"title": [NSString stringWithFormat:@"Sovereign %@ is out", news.newer], @"detail": news.line ?: @"Get it on GitHub.",
+        [attention addObject:@{@"title": [NSString stringWithFormat:@"Sovereign %@ is available", news.newer], @"detail": news.line ?: @"You can download it from GitHub.",
             @"glyph": @"arrow.down.circle.fill", @"color": UIColor.systemBlueColor, @"action": ^(UIViewController *_) { [news open]; }}];
+    }
+    NSDictionary *better = SovereignGuard.isOff ? nil : [SovereignWelcome offer];
+    if (better) {
+        [attention addObject:@{@"title": @"Sovereign has new recommended settings", @"detail": @"Your own settings didn\u2019t change. You can see the differences and switch over any you like.",
+            @"glyph": @"sparkles", @"color": UIColor.systemYellowColor, @"push": ^UIViewController *{
+                [SovereignWelcome offered];
+                return [[SovHomeChangesScreen alloc] initWithName:@"New recommended settings" intro:@"These are the settings new people start with, where yours are different." changes:[SovHomeCatalog changesTo:better] leftAlone:nil];
+            }}];
     }
     NSInteger fights = [SovHomeCatalog conflicts].count;
     if (fights) {
-        [attention addObject:@{@"title": @"Settings that conflict", @"detail": fights == 1 ? @"One pair. Choose which to keep." : [NSString stringWithFormat:@"%ld pairs. Choose which to keep.", (long)fights],
+        [attention addObject:@{@"title": @"Settings that conflict", @"detail": fights == 1 ? @"Two of your settings work against each other. Choose which one to keep." : [NSString stringWithFormat:@"%ld pairs of settings work against each other. Choose which ones to keep.", (long)fights],
             @"glyph": @"arrow.left.arrow.right.circle.fill", @"color": UIColor.systemOrangeColor, @"push": ^UIViewController *{ return [SovHomeConflictsScreen new]; }}];
     }
     // Only what is in use: a missing piece of something switched off can wait in Health.
     NSInteger hurt = [[self health].broken filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"used == YES"]].count;
     if (hurt) {
         [attention addObject:@{@"title": hurt == 1 ? @"1 thing you use isn\u2019t fully working" : [NSString stringWithFormat:@"%ld things you use aren\u2019t fully working", (long)hurt],
-            @"detail": @"TikTok changed something they need.", @"glyph": @"stethoscope", @"color": UIColor.systemOrangeColor,
+            @"detail": @"TikTok changed something these features need.", @"glyph": @"stethoscope", @"color": UIColor.systemOrangeColor,
             @"push": ^UIViewController *{ return [me healthScreen]; }}];
     }
     if (attention.count) [all addObject:@{@"rows": attention}];
@@ -87,11 +96,11 @@
         [groups addObject:@{@"title": g.title, @"detail": g.summary ?: @"", @"symbol": g.symbol, @"color": g.color,
             @"push": ^UIViewController *{ return [[SovHomeGroupScreen alloc] initWithGroup:g.title]; }}];
     }
-    [all addObject:@{@"title": @"Everything, if you like to tinker", @"rows": groups}];
+    [all addObject:@{@"title": @"All settings", @"rows": groups}];
     [all addObject:@{@"title": @"Tools", @"rows": [self tools]}];
     if (!SovereignGuard.isOff) {
         [all addObject:@{@"rows": @[@{@"title": @"Turn Sovereign off", @"tint": UIColor.systemRedColor, @"action": ^(UIViewController *_) { [me askToTurnOff]; }}],
-            @"footer": @"TikTok runs as if Sovereign weren\u2019t there. Your settings are saved, and this screen stays put."}];
+            @"footer": @"TikTok works as if you didn\u2019t have Sovereign. Your settings are saved, and you can still open this screen."}];
     }
     return all;
 }
@@ -99,10 +108,10 @@
 - (NSArray *)tools {
     __weak typeof(self) me = self;
     return @[
-        @{@"title": @"Presets", @"detail": @"Recommended, just the ads, calm, private, or everything on.", @"symbol": @"slider.horizontal.3", @"color": UIColor.systemBlueColor, @"push": ^UIViewController *{ return [SovHomePresetsScreen new]; }},
-        @{@"title": @"Backup", @"detail": @"Save your settings and rules, restore them, or start over.", @"was": @"export import reset", @"symbol": @"externaldrive.fill", @"color": UIColor.systemGreenColor, @"push": ^UIViewController *{ return [SovHomeBackupScreen new]; }},
-        @{@"title": @"Health", @"detail": @"What works in this version of TikTok.", @"was": @"broken missing version", @"symbol": @"stethoscope", @"color": UIColor.systemPinkColor, @"push": ^UIViewController *{ return [me healthScreen]; }},
-        @{@"title": @"About", @"detail": @"Version, and the people behind it.", @"was": @"credits thanks raul saeed bhtiktok", @"symbol": @"heart.fill", @"color": UIColor.systemGrayColor, @"push": ^UIViewController *{ return [SovHomeAboutScreen new]; }},
+        @{@"title": @"Presets", @"detail": @"Change many settings at once: Recommended, Just the ads, Calm, Private or Everything on.", @"symbol": @"slider.horizontal.3", @"color": UIColor.systemBlueColor, @"push": ^UIViewController *{ return [SovHomePresetsScreen new]; }},
+        @{@"title": @"Backup", @"detail": @"Save your settings and rules, restore them or start over.", @"was": @"export import reset", @"symbol": @"externaldrive.fill", @"color": UIColor.systemGreenColor, @"push": ^UIViewController *{ return [SovHomeBackupScreen new]; }},
+        @{@"title": @"Health", @"detail": @"Shows what works in this version of TikTok.", @"was": @"broken missing version", @"symbol": @"stethoscope", @"color": UIColor.systemPinkColor, @"push": ^UIViewController *{ return [me healthScreen]; }},
+        @{@"title": @"About", @"detail": @"Your version of Sovereign, and who made it.", @"was": @"credits thanks raul saeed bhtiktok", @"symbol": @"heart.fill", @"color": UIColor.systemGrayColor, @"push": ^UIViewController *{ return [SovHomeAboutScreen new]; }},
     ];
 }
 
@@ -116,7 +125,7 @@
 
 - (void)askToTurnOff {
     UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Turn Sovereign off?"
-        message:@"Ads and everything else come back until you turn it back on here." preferredStyle:UIAlertControllerStyleAlert];
+        message:@"Ads and everything else come back until you turn Sovereign back on here." preferredStyle:UIAlertControllerStyleAlert];
     [a addAction:[UIAlertAction actionWithTitle:@"Turn off" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *_) { [SovereignGuard turnOff]; }]];
     [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:a animated:YES completion:nil];
@@ -129,17 +138,17 @@
     NSArray<SovHomeChange *> *back = itself && good ? [[SovHomeCatalog changesTo:good] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"title != nil"]] : @[];
     NSMutableArray *rows = [NSMutableArray array];
     [rows addObject:@{@"title": @"Sovereign is off", @"glyph": @"shield.slash.fill", @"color": UIColor.systemOrangeColor,
-        @"detail": !itself ? @"You turned it off. TikTok is running without it."
-            : back.count ? @"TikTok crashed twice while opening. Here\u2019s what you changed since it last opened fine."
-            : @"TikTok crashed twice while opening. You haven\u2019t changed any settings since it last opened fine, so it may be TikTok itself."}];
+        @"detail": !itself ? @"You turned Sovereign off. TikTok is running without it."
+            : back.count ? @"TikTok crashed twice while it was opening. Here\u2019s what you changed since it last worked."
+            : @"TikTok crashed twice while it was opening. You haven\u2019t changed any settings since it last worked, so the problem may be TikTok itself."}];
     if (back.count) {
-        [rows addObject:@{@"title": @"Undo the changes and turn it back on", @"tint": UIColor.systemBlueColor, @"action": ^(UIViewController *_) {
-            [SovHomeCatalog apply:back named:@"Goes back to the last time it worked"];
+        [rows addObject:@{@"title": @"Undo my changes and turn Sovereign back on", @"tint": UIColor.systemBlueColor, @"action": ^(UIViewController *_) {
+            [SovHomeCatalog apply:back named:@"Goes back to your settings from the last time TikTok worked"];
             [SovereignGuard turnOn];
         }}];
     }
-    [rows addObject:@{@"title": back.count ? @"Turn it on anyway" : @"Turn Sovereign on", @"tint": UIColor.systemBlueColor, @"action": ^(UIViewController *_) { [SovereignGuard turnOn]; }}];
-    NSMutableArray *all = [@[@{@"rows": rows, @"footer": itself ? @"If TikTok crashes twice again, Sovereign turns itself off again." : @"Lock TikTok is off too."}] mutableCopy];
+    [rows addObject:@{@"title": back.count ? @"Turn Sovereign on anyway" : @"Turn Sovereign on", @"tint": UIColor.systemBlueColor, @"action": ^(UIViewController *_) { [SovereignGuard turnOn]; }}];
+    NSMutableArray *all = [@[@{@"rows": rows, @"footer": itself ? @"If TikTok crashes twice again, Sovereign turns itself off again." : @"Lock TikTok is off, too."}] mutableCopy];
     if (back.count) {
         NSMutableArray *list = [NSMutableArray array];
         for (SovHomeChange *c in back) {
