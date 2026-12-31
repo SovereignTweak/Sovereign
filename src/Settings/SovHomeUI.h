@@ -3,7 +3,7 @@
 //   @"symbol", @"color"   an icon in a colored tile. @"glyph": the bare symbol
 //   @"push"               ^UIViewController *(void)
 //   @"tint"               title color, for buttons
-//   @"tick"               @YES / @NO: a checkmark that the action toggles
+//   @"tick"               @YES / @NO: a checkmark that the action toggles. @"one": it is one of several answers
 //   @"dot"                a small colored dot before the title
 //   @"cell"               a ready-made cell
 #import <UIKit/UIKit.h>

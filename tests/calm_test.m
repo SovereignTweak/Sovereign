@@ -842,6 +842,18 @@ int main(void) { @autoreleasepool {
     check([stops() containsString:@"sound again"] && ![stops() containsString:@"color"], [@"only the sound: the stop does not talk about color: " stringByAppendingString:stops()]);
     set(@"sov_calm_color", @YES); check([stops() containsString:@"color comes back"], stops());
     press(@"Stop fading the sound"); check(SovSoftAmount() == 0 && ![ud boolForKey:@"sov_calm_soft"] && [[odd().firstObject objectForKey:@"title"] hasPrefix:@"The color is fading on purpose"], @"or the other way around"); [C hush]; set(@"sov_calm_soft", @YES);
+    // The card that asks how long says so, too.
+    NSString *(^ahead)(NSInteger) = ^(NSInteger seen) { [C setValue:@(seen) forKey:@"drained"]; return [C fadeAhead]; };
+    [ud setBool:YES forKey:@"sov_calm_drain"]; [ud setInteger:50 forKey:@"sov_calm_drainAfter"];
+    check([ahead(0) isEqual:@"TikTok fades after 50 videos"] && [ahead(12) isEqual:@"TikTok fades after 38 more videos"] && [ahead(49) isEqual:@"TikTok fades after 1 more video"] && [ahead(60) isEqual:@"TikTok will keep fading"], ahead(12));
+    [ud setInteger:2 forKey:@"sov_calm_drainHow"]; check([ahead(0) isEqual:@"The water rises as you scroll"], ahead(0)); [ud setInteger:0 forKey:@"sov_calm_drainHow"];
+    [ud setBool:NO forKey:@"sov_calm_color"]; check([ahead(0) isEqual:@"TikTok fades after 50 videos"], @"the sound alone fades as well");
+    [ud setBool:NO forKey:@"sov_calm_soft"]; check([ahead(0) isEqual:@"Your feed stops after 105 videos"], ahead(0)); [ud setBool:YES forKey:@"sov_calm_color"]; [ud setBool:YES forKey:@"sov_calm_soft"];
+    NSString *(^options)(void) = ^{ NSMutableArray *all = [NSMutableArray array], *todo = [NSMutableArray arrayWithObject:[[SovSessionAskCard alloc] initWithVideos:30 minutes:15 last:SovPlanVideos]];
+        while (todo.count) { UIView *v = todo.firstObject; [todo removeObjectAtIndex:0]; [todo addObjectsFromArray:v.subviews]; if ([v isKindOfClass:UIButton.class]) [all addObject:[NSString stringWithFormat:@"%@/%@", ((UIButton *)v).configuration.title, ((UIButton *)v).configuration.subtitle ?: @""]]; }
+        return [all componentsJoinedByString:@", "]; };
+    ahead(0); check([options() isEqual:@"30 videos/, 15 minutes/, Until I stop scrolling/TikTok fades after 50 videos"], options());
+    [ud setBool:NO forKey:@"sov_calm_drain"]; check(!ahead(0) && [options() hasSuffix:@"Until I stop scrolling/"], options()); [ud setInteger:10 forKey:@"sov_calm_drainAfter"];
     set(@"sov_grayscale", @YES); check([[odd().lastObject objectForKey:@"title"] isEqual:@"Gray screen is on."], @"the gray screen as well"); press(@"Bring the color back"); check(![ud boolForKey:@"sov_grayscale"], @"and back"); [C hush];
     fresh(); swipe(20);
     for (int k = 0; k < 20; k++) { pass(5); swipe(20); }

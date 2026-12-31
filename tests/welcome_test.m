@@ -61,12 +61,6 @@ int main(void) { @autoreleasepool {
     printf("-- the settings\n");
     NSDictionary *first = [SovHomeCatalog presets].firstObject;
     check([first[@"title"] isEqual:@"Recommended"] && [first[@"values"][@"sov_noLive"] boolValue] && ![first[@"values"][@"sov_calm_drain"] boolValue] && [first[@"values"][@"sov_saveButton"] boolValue] && ![first[@"values"][@"sov_ghost"] boolValue], @"\"Recommended\" is how it starts");
-    NSArray *basics = [SovHomeCatalog basics];
-    check(basics.count >= 7 && basics.count <= 10, [NSString stringWithFormat:@"%lu basics", (unsigned long)basics.count]);
-    [SovHomeCatalog set:NO row:basics[0]];
-    check(![ud() boolForKey:@"sov_ads"] && ![ud() boolForKey:@"sov_skipShopVideos"] && ![ud() boolForKey:@"sov_idfaZero"], @"one switch for all ads");
-    [SovHomeCatalog set:YES row:basics[0]];
-    check([ud() boolForKey:@"sov_ads"] && [ud() boolForKey:@"sov_killSearchAds"], @"and back");
 
     printf("-- the cards\n");
     SovWelcomeScreen *s = [SovWelcomeScreen new];

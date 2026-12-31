@@ -36,9 +36,9 @@ People who sideload TikTok run into these a lot, with any tweak:
 
 These are Sovereign, and each one is a switch:
 
-- **Find contacts comes up empty.** TikTok can't see your address book: *Privacy* > *Keep your contacts private*.
-- **The sound stops when you lock your phone.** Without headphones, that's on purpose: *Playing and saving* >
-  *Keep playing on the speaker, too*.
+- **Find contacts comes up empty.** TikTok can't see your address book: *Privacy* > *My contacts*.
+- **The sound stops when you lock your phone.** Without headphones, that's on purpose: *Playing and saving* > *It always
+  plays*.
 - **The Shop, LIVEs or videos you've seen are gone from For You.** *Ads and shopping* and *Your feed*.
 
 ## TikTok won't open

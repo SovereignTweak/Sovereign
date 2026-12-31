@@ -10,6 +10,7 @@
 #import "SovereignSession.h"
 #import "SovereignSpoken.h"
 #import "Settings/SovHomeUI.h"
+#import "Settings/SovHomeAskScreen.h"
 #import <objc/message.h>
 #import <sqlite3.h>
 #import <stdatomic.h>
@@ -1644,7 +1645,7 @@ UIView *sovJournalEmpty(NSString *symbol, NSString *title, NSString *text) { ret
         [SovereignRulesUI showRulesFrom:self];
     }]];
     if (e.kind == SovKindFilter || e.kind == SovKindCopy) [a addAction:[UIAlertAction actionWithTitle:@"Open feed settings" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
-        [self.navigationController pushViewController:[[SovHomeGroupScreen alloc] initWithGroup:@"Your feed"] animated:YES];
+        [self.navigationController pushViewController:[[SovHomeAskScreen alloc] initWithPage:@"Your feed"] animated:YES];
     }]];
     if (!yours) for (NSArray<NSString *> *s in [SovJournalBlocked switchesFor:e]) {
         [a addAction:[UIAlertAction actionWithTitle:[@"Stop blocking " stringByAppendingString:s[1]] style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) {

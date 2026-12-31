@@ -78,6 +78,7 @@ NSTimeInterval SovCalmWait(NSInteger nth);
 // What is different on purpose right now: @{@"title": what and why, @"rows": @[@[words, symbol, what it does], ..]}. For the
 // crown's menu, so that nobody has to wonder whether their sound or their screen is broken.
 - (NSArray<NSDictionary *> *)rightNow;
+- (NSString *)fadeAhead;                      // what the fade will do to somebody who sets no limit, for the card that asks. nil: it is off
 - (void)previewSound:(BOOL)on;
 - (void)startOver;                            // the fading feed was just turned on: it counts from here
 - (BOOL)holdsNight;                           // the cutoff waits: it is still getting dark

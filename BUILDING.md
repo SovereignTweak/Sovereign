@@ -4,7 +4,7 @@ You need a Mac with Xcode, and [Theos](https://theos.dev) with the iOS 16.5 SDK.
 
 ```sh
 export THEOS=$HOME/theos
-make package FINALPACKAGE=1               # packages/tweak.sovereign_1.1_iphoneos-arm.deb
+make package FINALPACKAGE=1               # packages/tweak.sovereign_1.2_iphoneos-arm.deb
 mind/build.sh "$PWD/packages/SovereignMind.dylib"   # needs Xcode 26 or later
 make clean && make package DIAG=1         # the same tweak with the feed recorder on
 ```

@@ -194,7 +194,7 @@ static NSAttributedString *warning(NSString *text) {
 
     self.isAccessibilityElement = !isText && !isChoice;
     self.accessibilityLabel = r[@"title"];
-    self.accessibilityValue = isSwitch ? (on ? @"On" : @"Off") : r[@"tick"] ? ([r[@"tick"] boolValue] ? @"Included" : @"Not changed") : value;
+    self.accessibilityValue = isSwitch ? (on ? @"On" : @"Off") : r[@"tick"] ? ([r[@"tick"] boolValue] ? (r[@"one"] ? @"Selected" : @"Included") : r[@"one"] ? nil : @"Not changed") : value;
     self.accessibilityHint = [@[detail ?: @"", note ?: @""] componentsJoinedByString:@" "];
     self.accessibilityTraits = (isSwitch || r[@"action"] || r[@"push"] ? UIAccessibilityTraitButton : UIAccessibilityTraitStaticText)
         | (waits ? UIAccessibilityTraitNotEnabled : 0);

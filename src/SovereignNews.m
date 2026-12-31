@@ -2,7 +2,7 @@
 #import "SovereignInspector.h"
 #import "SovereignManager.h"
 
-NSString *const SovVersion = @"1.1";
+NSString *const SovVersion = @"1.2";
 NSNotificationName const SovNewsNotification = @"SovNews";
 static NSString *const kOn = @"sov_news", *const kState = @"sov_newsState";
 static NSString *const kAsk = @"https://api.github.com/repos/SovereignTweak/Sovereign/releases/latest";      // no drafts, no test versions

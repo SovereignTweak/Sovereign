@@ -41,9 +41,9 @@ typedef NSDictionary<NSString *, id> SovHomeRow;
 extern NSString *const SovHomeRulesKey;
 
 @interface SovHomeCatalog : NSObject
-+ (NSArray<SovHomeRow *> *)basics;                    // the few that most people ever want, for the top of the first screen
 + (NSArray<SovHomeGroup *> *)groups;                  // built-in rows plus whatever modules registered
 + (SovHomeRow *)rowForKey:(NSString *)key;
++ (SovHomeRow *)rowTitled:(NSString *)title;          // one that has no key, like "Find a video"
 + (NSString *)titleForKey:(NSString *)key;
 + (NSArray<NSDictionary *> *)search:(NSString *)text; // @{@"title": group, @"rows"}, only groups with a match
 
@@ -51,6 +51,7 @@ extern NSString *const SovHomeRulesKey;
 + (BOOL)isOn:(NSString *)key;
 + (NSString *)waitsFor:(SovHomeRow *)row;             // the switch to turn on first, or nil. What that one needs counts, too
 + (void)set:(BOOL)on row:(SovHomeRow *)row;
++ (void)write:(NSDictionary<NSString *, id> *)values; // several at once, any kind of value
 
 // Switches working against each other right now.
 + (NSArray<NSDictionary *> *)conflicts;               // @{@"a", @"b", @"text"}: keys

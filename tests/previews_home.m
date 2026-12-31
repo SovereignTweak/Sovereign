@@ -52,6 +52,7 @@ void sovInstallModules(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         [SovereignCopies install];
+        for (NSString *n in @[@"SovereignCalm", @"SovereignAfter", @"SovereignMeet", @"SovereignPack", @"SovereignBreath", @"SovereignChapters", @"SovereignTidy"]) if ([NSClassFromString(n) respondsToSelector:@selector(install)]) [NSClassFromString(n) performSelector:@selector(install)];
         [[SovereignLens shared] install];
         [SovereignRules install];
         [SovereignPlayer install];
@@ -115,6 +116,21 @@ SCREEN(HomeComments, , GROUP(@"Comments and profiles"))
 SCREEN(HomeCamera, , GROUP(@"Camera and posting"))
 SCREEN(HomeRegion, on(@[@"sov_regionOn"]), GROUP(@"Region and extras"))
 
+// The pages as questions, from the top and further down.
+#define ASK(title) [[NSClassFromString(@"SovHomeAskScreen") alloc] performSelector:@selector(initWithPage:) withObject:title]
+SCREEN(AskAds, , ASK(@"Ads and shopping"))
+SCREEN(AskFeed, on(@[@"sov_drop_ai"]), ASK(@"Your feed"))
+SCREEN(AskCalm, on(@[@"sov_calm_drain", @"sov_session_night"]), ASK(@"Calm"))
+SCREEN(AskCalmBoth, on(@[@"sov_calm_drain", @"sov_session"]), ASK(@"Calm"))
+SCREEN(AskScreen, , ASK(@"Screen and buttons"))
+SCREEN(AskStage, on(@[@"sov_hideShareElement"]), ([[NSClassFromString(@"SovHomeAskScreen") alloc] performSelector:@selector(initWithPage:at:) withObject:@"Screen and buttons" withObject:@"What do you want on a video?"]))
+SCREEN(AskPlaying, , ASK(@"Playing and saving"))
+SCREEN(AskPrivacy, on(@[@"sov_locationStarve"]), ASK(@"Privacy"))
+SCREEN(AskComments, , ASK(@"Comments and profiles"))
+SCREEN(AskHistory, , ASK(@"History"))
+SCREEN(AskCamera, , ASK(@"Camera and posting"))
+SCREEN(AskRegion, , ASK(@"Region and extras"))
+
 // The end of a long list.
 static UIViewController *end(UIViewController *nav) {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
@@ -131,6 +147,25 @@ END(HomeEnd, , nil)
 END(HomeCalmEnd, on(@[@"sov_session"]), GROUP(@"Calm"))
 END(HomeRegionEnd, , GROUP(@"Region and extras"))
 END(HomeFeedEnd, , GROUP(@"Your feed"))
+END(AskAdsEnd, , ASK(@"Ads and shopping"))
+END(AskCalmEnd, on(@[@"sov_calm_drain"]), ASK(@"Calm"))
+END(AskScreenEnd, , ASK(@"Screen and buttons"))
+END(AskPlayingEnd, , ASK(@"Playing and saving"))
+END(AskPrivacyEnd, , ASK(@"Privacy"))
+
+// A phone for every picture, standing still and moving.
+@interface AskPhones : NSObject @end @implementation AskPhones
++ (UIViewController *)sovPreview {
+    UIViewController *vc = [UIViewController new]; vc.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
+    Class phone = NSClassFromString(@"SovHomePhone"); NSArray *arts = [[phone performSelector:@selector(arts)] sortedArrayUsingSelector:@selector(compare:)];
+    CGFloat w = 58; NSUInteger k = 0;
+    for (NSString *a in arts) {
+        UIView *p = [[phone alloc] performSelector:@selector(initWithArt:) withObject:a]; p.translatesAutoresizingMaskIntoConstraints = YES; [p removeConstraints:p.constraints];
+        p.frame = CGRectMake(12 + (k % 6) * (w + 5), 62 + (k / 6) * 130, w, w * 1.9); [vc.view addSubview:p]; if (getenv("SOV_MOVES")) [p setValue:@YES forKey:@"moving"];
+        UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(12 + (k % 6) * (w + 5), 62 + (k / 6) * 130 + w * 1.9, w, 12)]; l.text = a; l.font = [UIFont systemFontOfSize:9]; l.textAlignment = NSTextAlignmentCenter; [vc.view addSubview:l]; k++;
+    }
+    return vc;
+} @end
 
 // Only what is wrong, on one screen: a warning under a switch, and the question before a risky one.
 @interface HomeRisk : NSObject @end
@@ -191,6 +226,11 @@ SCREEN(HomeOff, crashed(), nil)
     return nav;
 }
 @end
+#define LARGE(name, page) @interface name : NSObject @end @implementation name \
+    + (void)sovPrepare { sovSampleDay(); sovInstallModules(); on(@[@"sov_calm_drain"]); } \
+    + (UIViewController *)sovPreview { UIViewController *nav = under(ASK(page)); if (@available(iOS 17, *)) nav.traitOverrides.preferredContentSizeCategory = UIContentSizeCategoryAccessibilityLarge; return nav; } @end
+LARGE(AskLargeCalm, @"Calm")
+LARGE(AskLargeFeed, @"Your feed")
 @interface HomeLargeFront : NSObject @end
 @implementation HomeLargeFront
 + (void)sovPrepare { sovSampleDay(); sovInstallModules(); }

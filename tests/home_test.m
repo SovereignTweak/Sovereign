@@ -70,11 +70,10 @@ int main(void) { @autoreleasepool {
         if (r[@"needs"] && ![SovHomeCatalog rowForKey:r[@"needs"]]) check(NO, [@"needs a row that is not there: " stringByAppendingString:key]);
     }
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults; NSDictionary *how = [SovHomeCatalog rowForKey:@"sov_calm_drainHow"];
-    NSString *(^basics)(void) = ^{ return [[[SovHomeCatalog basics] valueForKey:@"title"] componentsJoinedByString:@", "]; };
     [d setBool:NO forKey:@"sov_calm_drain"]; [d setBool:YES forKey:@"sov_calm_color"];
-    check([[SovHomeCatalog waitsFor:how] isEqual:@"sov_calm_drain"] && ![basics() containsString:@"Fade the"], @"nothing fades: how it fades waits for that, not for the color");
-    [d setBool:YES forKey:@"sov_calm_drain"]; check(![SovHomeCatalog waitsFor:how] && [basics() containsString:@"Fade the picture, How your videos fade, Fade the sound"], basics());
-    [d setBool:NO forKey:@"sov_calm_color"]; check([[SovHomeCatalog waitsFor:how] isEqual:@"sov_calm_color"] && [basics() containsString:@"Fade the picture, Fade the sound"], basics());
+    check([[SovHomeCatalog waitsFor:how] isEqual:@"sov_calm_drain"], @"nothing fades: how it fades waits for that, not for the color");
+    [d setBool:YES forKey:@"sov_calm_drain"]; check(![SovHomeCatalog waitsFor:how], @"both on: it does not wait");
+    [d setBool:NO forKey:@"sov_calm_color"]; check([[SovHomeCatalog waitsFor:how] isEqual:@"sov_calm_color"], @"no picture: it waits for that");
     [d removeObjectForKey:@"sov_calm_color"]; [d removeObjectForKey:@"sov_calm_drain"];
     check(rows > 100, [NSString stringWithFormat:@"%lu rows, each with a reader", (unsigned long)rows]);
     pid_t pid; int status = 1;

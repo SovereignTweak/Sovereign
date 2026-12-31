@@ -417,6 +417,16 @@ NSInteger SovCalmFifths(NSTimeInterval stay, double length) {
     __weak SovereignCalm *me = self;
     [self tell:text undo:^{ [ud() setBool:YES forKey:key]; [me p_colour:0.8]; }];
 }
+- (NSString *)fadeAhead {
+    if (![SovereignManager on:kDrain]) return nil;
+    NSInteger how = [ud() integerForKey:kDrainHow], lasts = self.p_lasts, left = lasts - self.drained;
+    BOOL color = [SovereignManager on:kPicture];
+    if (color && (how == 1 || how == 2)) return @"The water rises as you scroll";       // from the first video on
+    NSString *what = @"TikTok fades";
+    if (!color && ![SovereignManager on:kSoft]) { what = @"Your feed stops"; left = MAX(SovCalmDrainEnd(lasts, self.returned) - self.drained, 1); }
+    else if (left <= 0) return @"TikTok will keep fading";
+    return [NSString stringWithFormat:@"%@ after %ld %@%@", what, (long)left, self.drained > 0 ? @"more " : @"", left == 1 ? @"video" : @"videos"];
+}
 - (NSArray<NSDictionary *> *)rightNow {
     NSMutableArray *all = [NSMutableArray array];
     __weak SovereignCalm *me = self;

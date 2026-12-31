@@ -1014,6 +1014,20 @@ static const CGFloat kBetween = 28;       // the words and the buttons
         SovPlan plan = (SovPlan)[c[0] integerValue];
         UIButton *b = sovButton(c[1], plan == last, ^{ [weakSelf pick:plan remember:YES]; });
         if (plan == last) b.accessibilityHint = @"Your last choice";
+        // No limit is not the end of it while the fade is on: two things that stop a feed, on one card.
+        NSString *fade = plan == SovPlanOpen ? [[SovereignCalm shared] fadeAhead] : nil;
+        if (fade) {
+            UIButtonConfiguration *two = b.configuration;
+            two.subtitle = fade; two.titleAlignment = UIButtonConfigurationTitleAlignmentCenter; two.titlePadding = 2;
+            two.contentInsets = NSDirectionalEdgeInsetsMake(10, 16, 10, 16);
+            UIColor *quiet = [(plan == last ? UIColor.blackColor : UIColor.whiteColor) colorWithAlphaComponent:0.65];
+            two.subtitleTextAttributesTransformer = ^NSDictionary *(NSDictionary *in) {
+                NSMutableDictionary *a = [in mutableCopy];
+                a[NSFontAttributeName] = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote]; a[NSForegroundColorAttributeName] = quiet;
+                return a;
+            };
+            b.configuration = two;
+        }
         [rows addObject:b];
     }
     UIStackView *stack = sovStack(rows, UILayoutConstraintAxisVertical, 10);

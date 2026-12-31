@@ -93,7 +93,7 @@ asleep, and you can turn that off too.
 
 - Video, photos, sound, links and the caption, from the arrow on a video.
 - *Save in HD* gets the file from tikwm.com, which learns the video's ID.
-- **Photos in comments:** hold one, or tap its three dots, and there's *Save photo*.
+- **Photos in comments:** hold one, or tap its three dots, and there's *Save photo*, without TikTok's name on it.
 - **Photos and videos in messages:** the download button is there for what others send you, too. What's meant to
   disappear still does.
 - **Stickers:** tap one, then the arrow, or hold it. The ones that move are saved as GIFs.
@@ -123,8 +123,10 @@ asleep, and you can turn that off too.
 Tap the crown, or the first row of TikTok's own settings.
 
 - What was blocked today, and why.
-- The basics, which is all most people need, and about 100 more switches for clutter, comments, the camera and
-  region.
+- **Questions instead of switches:** "How should your feed end?" has three answers with small moving pictures, and you tap
+  one. "What don't you want to see?" is a few tiles. To hide a button, you tap it on a picture of a video. The first page says
+  how everything is set right now.
+- Every single switch is still there, at the bottom of each page.
 - **Glass look:** TikTok built a glass tab bar, menus and pop-ups for iOS 26 but only shows them to a few people. You can
   turn them on. Off from the start.
 - **Presets:** Recommended, Just the ads, Calm, Private, and Everything on. You see every change first, and you can undo it.

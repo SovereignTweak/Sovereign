@@ -358,9 +358,9 @@ static NSString *placeFor(NSDictionary *section) {
         @[@"Ads and shopping", @[@"ads", @"advert", @"shop", @"sponsor"]],
         @[@"History", @[@"remember", @"history", @"journal"]],
         @[@"Calm", @[@"session", @"time", @"calm", @"break", @"limit", @"bedtime"]],
-        @[@"Playing and saving", @[@"player", @"playing", @"playback", @"speed", @"download", @"caption", @"sound", @"to the point"]],
+        @[@"Playing and saving", @[@"player", @"playing", @"playback", @"speed", @"download", @"caption", @"sound", @"to the point", @"pack"]],
         @[@"Privacy", @[@"privacy", @"track", @"stealth"]],
-        @[@"Screen and buttons", @[@"button", @"screen", @"hub"]],
+        @[@"Screen and buttons", @[@"button", @"screen", @"hub", @"crown"]],
         @[@"Your feed", @[@"rule", @"mute", @"feed", @"filter", @"quiet", @"good ones"]],
         @[@"Comments and profiles", @[@"comment", @"profile"]],
         @[@"Camera and posting", @[@"camera", @"creator", @"upload"]],
@@ -448,34 +448,12 @@ NSDictionary<NSString *, NSString *> *SovOldNames(void);          // SovereignMo
     cachedFor = modules.count;
 }
 
-// One switch here can stand for many: turning it off or on takes all of them along.
-+ (NSArray<SovHomeRow *> *)basics {
-    [self p_build];
-    NSArray *ads = adKeys();
-    NSMutableArray *rows = [NSMutableArray arrayWithObject:@{@"key": ads[0], @"also": [ads subarrayWithRange:NSMakeRange(1, ads.count - 1)], @"title": @"Block ads and Shop", @"detail": @"Blocks ads in your feed, search, comments and LIVE, even when TikTok doesn\u2019t label them."}];
-    void (^add)(NSString *, NSString *, NSString *) = ^(NSString *key, NSString *title, NSString *detail) {
-        NSMutableDictionary *r = [cachedRows[key] mutableCopy];
-        if (!r) return;
-        r[@"title"] = title; r[@"detail"] = detail;
-        [rows addObject:r];
-    };
-    add(@"sov_noLive", @"No LIVEs in your feed", @"Hides LIVEs, except from people you follow. The LIVE tab is still there.");
-    add(@"sov_dedupe", @"No repeat videos", @"Videos you've already seen don't show up again.");
-    add(@"sov_drop_ai", @"No AI videos", @"Hides videos that are labeled or tagged as AI.");
-    add(@"sov_calm_drain", @"Help me stop scrolling", @"The longer you scroll, the more TikTok fades. Then your feed stops.");
-    if ([self isOn:@"sov_calm_drain"]) {
-        add(@"sov_calm_color", @"Fade the picture", @"");
-        if ([self isOn:@"sov_calm_color"]) add(@"sov_calm_drainHow", @"How your videos fade", @"");
-        add(@"sov_calm_soft", @"Fade the sound", @"");
-    }
-    add(@"sov_nextByItself", @"Go to the next video by itself", @"When a video ends, TikTok goes to the next one.");
-    add(@"sov_bg_audio", @"Play with the screen off", @"Your video keeps playing when you lock your phone, with headphones or in the car.");
-    add(@"sov_lock", @"Lock TikTok", @"Asks for Face ID or your passcode when you open TikTok.");
-    return rows;
-}
-
 + (NSArray<SovHomeGroup *> *)groups { [self p_build]; return cachedGroups; }
 + (NSDictionary *)rowForKey:(NSString *)key { [self p_build]; return key ? cachedRows[key] : nil; }
++ (NSDictionary *)rowTitled:(NSString *)title {
+    for (SovHomeGroup *g in self.groups) for (NSDictionary *r in g.rows) if ([r[@"title"] isEqual:title]) return r;
+    return nil;
+}
 + (NSString *)titleForKey:(NSString *)key {
     NSString *title = [self rowForKey:key][@"title"];
     if (title) return title;
@@ -530,6 +508,14 @@ static void settle(void) {
 + (void)set:(BOOL)on row:(SovHomeRow *)row {
     store(row[@"key"], @(on));
     for (NSString *other in row[@"also"]) store(other, @(on));
+    settle();
+}
+
++ (void)write:(NSDictionary<NSString *, id> *)values {
+    for (NSString *k in values) {
+        store(k, values[k]);
+        for (NSString *other in [self rowForKey:k][@"also"]) store(other, values[k]);
+    }
     settle();
 }
 
@@ -598,8 +584,7 @@ static NSString *whyLeftAlone(NSDictionary *r) {
     for (NSString *k in adKeys()) justAds[k] = @YES;
 
     NSMutableDictionary *calm = [NSMutableDictionary dictionary];
-    // The session module's question does the work of the older limit and checkpoints.
-    for (NSString *k in @[@"sov_session"]) calm[k] = @YES;
+    calm[@"sov_session"] = @NO;     // the fade ends the feed here. Both at once is one too many
     for (NSString *k in [adKeys() arrayByAddingObjectsFromArray:@[@"sov_loopKiller",
              @"sov_killRedDots", @"sov_killNudge", @"sov_vanityCountBlackout", @"sov_silenceLivePush", @"sov_killBubbles",
              @"sov_killGuides", @"sov_noStrangerInjection", @"sov_noAccountPages", @"sov_killFeedSearchBar"]]) calm[k] = @YES;

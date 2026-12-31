@@ -41,13 +41,13 @@
 **Also in there:** save videos, photos and sounds. Get asked before you send or repost something by
 accident. Search everything you've watched. Read messages and watch stories quietly. Translate
 comments. Mute a creator, a sound or a word. Skip with your headphones or your voice.
-And about 100 more switches, or just pick a preset. **[See everything](FEATURES.md)**
+Change all of it by answering a few simple questions, or just pick a preset. **[See everything](FEATURES.md)**
 
 ## What it really looks like
 
 | | | | |
 | --- | --- | --- | --- |
-| ![Settings](images/settings.jpg) | ![Get to the point](images/point.jpg) | ![Pack for a flight](images/flight.jpg) | ![How far you scrolled](images/distance.jpg) |
+| ![How should your feed end?](images/settings.jpg) | ![Tap a button to hide it](images/buttons.jpg) | ![Get to the point](images/point.jpg) | ![How far you scrolled](images/distance.jpg) |
 
 <sub>Real screens, made-up numbers.</sub>
 

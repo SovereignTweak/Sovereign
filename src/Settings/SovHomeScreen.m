@@ -1,5 +1,7 @@
 #import "../SovereignNews.h"
 #import "SovHomeScreen.h"
+#import "SovHomeAsk.h"
+#import "SovHomeAskScreen.h"
 #import "SovHomeHealth.h"
 #import "SovHomeToday.h"
 #import "../SovereignGuard.h"
@@ -17,7 +19,7 @@
     _search = [[UISearchController alloc] initWithSearchResultsController:nil];
     _search.searchResultsUpdater = self;
     _search.obscuresBackgroundDuringPresentation = NO;
-    _search.searchBar.placeholder = @"Search every switch";
+    _search.searchBar.placeholder = @"Search settings";
     self.navigationItem.searchController = _search;
     self.navigationItem.hidesSearchBarWhenScrolling = NO;
     self.definesPresentationContext = YES;
@@ -32,7 +34,12 @@
 }
 
 - (NSArray *)found:(NSString *)text {
-    NSMutableArray *all = [[SovHomeCatalog search:text] mutableCopy];
+    NSMutableArray *all = [NSMutableArray array], *asks = [NSMutableArray array];
+    for (NSDictionary *q in [SovHomeAsk search:text]) {
+        [asks addObject:@{@"title": q[@"ask"], @"detail": [q[@"now"] length] ? q[@"now"] : q[@"page"], @"push": ^UIViewController *{ return [[SovHomeAskScreen alloc] initWithPage:q[@"page"] at:q[@"ask"]]; }}];
+    }
+    if (asks.count) [all addObject:@{@"title": @"Questions", @"rows": asks}];
+    [all addObjectsFromArray:[SovHomeCatalog search:text]];
     NSMutableArray *screens = [NSMutableArray array];
     for (NSDictionary *r in [self tools]) {
         NSString *hay = [NSString stringWithFormat:@"%@ %@ %@", r[@"title"], r[@"detail"] ?: @"", r[@"was"] ?: @""];
@@ -90,13 +97,14 @@
     }
     if (attention.count) [all addObject:@{@"rows": attention}];
 
-    if (!SovereignGuard.isOff) [all addObject:@{@"title": @"Basics", @"rows": [SovHomeCatalog basics]}];
     NSMutableArray *groups = [NSMutableArray array];
     for (SovHomeGroup *g in [SovHomeCatalog groups]) {
-        [groups addObject:@{@"title": g.title, @"detail": g.summary ?: @"", @"symbol": g.symbol, @"color": g.color,
-            @"push": ^UIViewController *{ return [[SovHomeGroupScreen alloc] initWithGroup:g.title]; }}];
+        // How it is now says more than what is in there.
+        BOOL asks = [SovHomeAsk questionsFor:g.title].count > 0;
+        [groups addObject:@{@"title": g.title, @"detail": [SovHomeAsk summaryFor:g.title] ?: g.summary ?: @"", @"symbol": g.symbol, @"color": g.color,
+            @"push": ^UIViewController *{ return asks ? [[SovHomeAskScreen alloc] initWithPage:g.title] : [[SovHomeGroupScreen alloc] initWithGroup:g.title]; }}];
     }
-    [all addObject:@{@"title": @"All settings", @"rows": groups}];
+    [all addObject:@{@"title": @"Settings", @"rows": groups}];
     [all addObject:@{@"title": @"Tools", @"rows": [self tools]}];
     if (!SovereignGuard.isOff) {
         [all addObject:@{@"rows": @[@{@"title": @"Turn Sovereign off", @"tint": UIColor.systemRedColor, @"action": ^(UIViewController *_) { [me askToTurnOff]; }}],
